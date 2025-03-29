@@ -16,6 +16,8 @@
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
-    "@nuxtjs/tailwindcss": "^6.13.2"
+    "@element-plus/nuxt": "^1.1.1",
+    "@nuxtjs/tailwindcss": "^6.13.2",
+    "element-plus": "^2.9.7"
   }
 }
