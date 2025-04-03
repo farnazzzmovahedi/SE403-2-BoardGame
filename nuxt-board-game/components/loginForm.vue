@@ -1,7 +1,75 @@
 <template>
-<div></div>
-</template>
+  <div class="flex items-center flex-col gap-y-10 w-3/12 m-auto">
+    <div class="flex items-center flex-col">
+        <div>
+        <img
+            src="assets/images/logo.png"
+            class="w-32"
+        ></img>
+        </div>
+                <div class="flex-col items-center justify-center">
+                    <div class="font-semibold">به بوردینو خوش آمدید</div>
+                    <div class="font-light">ایمیل و رمز خود را وارد کنید</div>
+                </div>
+    </div>
 
-<script setup></script>
+    <div class="flex mb-4 bg-gray-100 p-1 rounded-2xl w-10/12 items-center justify-center">
+      <button 
+        v-for="tab in tabs" 
+        :key="tab" 
+        @click="activeTab = tab" 
+        class="p-2 text-center rounded-2xl transition-colors size-max w-full items-center flex justify-center"
+        :class="activeTab === tab ? 'bg-blue-500 text-white ' : 'bg-transparent text-gray-700'">
+        {{ tab }}
+      </button>
+    </div>
+    <div class="w-full">
+      <el-form v-if="activeTab === 'ورود'" :model="loginForm" ref="loginFormRef" label-width="80px" label-position="top" class="w-full">
+      <el-form-item label="ایمیل" prop="email" :rules="[{ required: true, message: 'ایمیل را وارد کنید', trigger: 'blur' }]">
+        <el-input class="w-full" :style="{ '--el-input-border-radius': '0.7rem' }" v-model="loginForm.email" type="email"  />
+      </el-form-item>
+      
+      <el-form-item label="رمز عبور" prop="password" :rules="[{ required: true, message: 'رمز عبور را وارد کنید', trigger: 'blur' }]">
+        <el-input class="w-full" :style="{ '--el-input-border-radius': '0.7rem' }" v-model="loginForm.password" type="password"  show-password />
+      </el-form-item>
+      <el-form-item>
+      <div class="!ltr">رمز را <span class="text-blue-500"><Nuxt-link to="/forgot-password" >فراموش</Nuxt-link></span> کردم!</div>
+      </el-form-item>
+      <el-form-item>
+        <el-button class="w-full !rounded-xl"  type="primary" @click="handleLogin">ورود</el-button>
+      </el-form-item>
+    </el-form>
+    
+    <el-form v-else>
+      <!-- فرم ثبت‌نام اینجا خواهد بود -->
+      ثبت نام
+    </el-form>
+
+    </div>
+  </div>
+</template> 
+
+<script setup>
+import { ref } from 'vue';
+
+const tabs = ['ورود', 'ثبت نام'];
+const activeTab = ref('ورود');
+const loginForm = ref({
+  email: '',
+  password: ''
+});
+const loginFormRef = ref(null);
+
+const handleLogin = () => {
+  loginFormRef.value.validate((valid) => {
+    if (valid) {
+      console.log('ورود موفق!');
+      // اینجا می‌توان درخواست API ارسال کرد
+    } else {
+      console.log('خطا در ورود!');
+    }
+  });
+};
+</script>
 
 <style scoped></style>
