@@ -1,6 +1,6 @@
 <template>
   <div class="flex items-center flex-col gap-y-10 w-3/12 m-auto">
-    <div class="flex items-center flex-col">
+    <div class="flex items-center justify-center">
         <div>
         <img
             src="assets/images/logo.png"

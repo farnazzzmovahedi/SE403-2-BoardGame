@@ -27,14 +27,13 @@
       <div><el-divider></el-divider></div>
 
       <el-menu-item
-        class="flex flex-row justify-center items-c"
+        class="flex flex-row justify-center items-center gap-5"
         route="/ddw"
         index="2"
       >
-        <div class="h-full">
-          <Icon name="ph:squares-four-fill"></Icon>
-        </div>
-        <div v-show="!isCollapse">Dashboard</div>
+          <Icon size="30" name="ph:squares-four-fill"></Icon>
+
+        <div v-show="!isCollapse">داشبورد اصلی</div>
       </el-menu-item>
 
       <div v-if="isCollapse"><el-divider></el-divider></div>

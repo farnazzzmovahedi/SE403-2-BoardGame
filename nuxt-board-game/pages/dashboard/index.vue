@@ -1,5 +1,5 @@
 <template>
-<div class="flex justify-end">
+<div class="flex justify-start">
 <SideBar></SideBar>
 </div>
 </template>
