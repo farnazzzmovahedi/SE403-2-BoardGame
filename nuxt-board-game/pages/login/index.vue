@@ -1,5 +1,7 @@
 <template>
-  <div>login page</div>
+  <div >
+  <LoginForm></LoginForm>
+  </div>
 </template>
 
 <script setup></script>
