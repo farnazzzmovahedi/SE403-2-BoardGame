@@ -1,5 +1,5 @@
 <template>
-  <div class="sidebar bg-[#f8f8ff]">
+  <div class="sidebar bg-white px-8">
     <el-menu
       default-active="2"
       class="el-menu-vertical-demo"
@@ -12,30 +12,89 @@
       :hideTimeout="0"
     >
       <div class="flex flex-nowrap justify-between items-center">
-        <el-menu-item class="overflow-hidden gap-2">
-          <el-icon class="mb-1">
-            <a href="/" class="router-link-active w-full h-full">
-              <img
-                alt="Logo"
-                src="data:image/svg+xml,%3c?xml%20version='1.0'%20encoding='UTF-8'?%3e%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20125.68%20125.68'%3e%3cg%20fill='%23fff'%3e%3crect%20width='25.14'%20height='25.14'/%3e%3crect%20y='50.27'%20width='25.14'%20height='25.14'/%3e%3crect%20y='100.54'%20width='25.14'%20height='25.14'/%3e%3crect%20x='50.27'%20width='25.14'%20height='25.14'/%3e%3crect%20x='100.54'%20width='25.14'%20height='25.14'/%3e%3crect%20x='50.27'%20y='50.27'%20width='25.14'%20height='25.14'/%3e%3crect%20x='100.54'%20y='50.27'%20width='25.14'%20height='25.14'/%3e%3crect%20x='50.27'%20y='100.54'%20width='25.14'%20height='25.14'/%3e%3crect%20x='100.54'%20y='100.54'%20width='25.14'%20height='25.14'/%3e%3c/g%3e%3c/svg%3e"
-              />
-            </a>
-          </el-icon>
-          <span v-if="!isCollapse" class="font-bold">PAYAMPARDAZ - NARIN</span>
+        <el-menu-item class="mt-8 flex gap-3">
+          <Icon name="material-symbols:circle"></Icon>
+          <div class="flex flex-col">
+            <div class="h-10 flex justify-center items-center">
+              مسئول کافه بردگیم
+            </div>
+            <div
+              v-if="!isCollapse"
+              class="font-bold h-10 flex justify-center items-center"
+            >
+              علی بکائی
+            </div>
+          </div>
         </el-menu-item>
       </div>
       <div><el-divider></el-divider></div>
+      <div class="gap-4 flex flex-col">
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5 mt-10"
+          route="/ddw"
+          index="1"
+        >
+          <Icon size="30" name="ic:round-space-dashboard"></Icon>
 
-      <el-menu-item
-        class="flex flex-row justify-center items-center gap-5"
-        route="/ddw"
-        index="2"
-      >
-          <Icon size="30" name="ph:squares-four-fill"></Icon>
+          <div class="font-medium" v-show="!isCollapse">داشبورد اصلی</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="2"
+        >
+          <Icon size="30" name="tabler:chair-director"></Icon>
 
-        <div v-show="!isCollapse">داشبورد اصلی</div>
-      </el-menu-item>
+          <div class="font-medium" v-show="!isCollapse">میزها</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="3"
+        >
+          <Icon size="30" name="game-icons:rolling-dices"></Icon>
 
+          <div class="font-medium" v-show="!isCollapse">بازی‌ها</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="4"
+        >
+          <Icon size="30" name="ic:sharp-fastfood"></Icon>
+
+          <div class="font-medium" v-show="!isCollapse">منوی غذایی</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="5"
+        >
+          <Icon size="30" name="fluent:money-calculator-20-filled"></Icon>
+
+          <div class="font-medium" v-show="!isCollapse">
+            امور مالی و فاکتورینگ
+          </div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="6"
+        >
+          <Icon size="25" name="simple-icons:googleanalytics"></Icon>
+
+          <div class="font-medium" v-show="!isCollapse">گزارش‌‌دهی و تحلیل</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/ddw"
+          index="7"
+        >
+          <Icon size="30" name="material-symbols:settings-rounded"></Icon>
+
+          <div class="font-medium" v-show="!isCollapse">تنظیمات</div>
+        </el-menu-item>
+      </div>
       <div v-if="isCollapse"><el-divider></el-divider></div>
 
       <div v-else-if="isCollapse"><el-divider></el-divider></div>
@@ -91,9 +150,33 @@ const handleClose = () => {
   display: inline-block !important;
 }
 .el-menu-item:hover {
-  background-color: black;
+  background-color: rgb(154, 251, 244);
+  border-radius: 1rem;
+}
+.el-menu-item {
+  color: rgba(132, 131, 130, 1);
+  background-color: rgba(248, 248, 255, 1);
+  border-radius: 1rem;
+
+}
+
+.is-active {
+  background-image: linear-gradient(
+    to right,
+    #4cb8c4 0%,
+    #3cd3ad 51%,
+    #4cb8c4 100%
+  );
 }
 .is-active {
-  background-color: rgba(133, 172, 255, 0.82);
+  text-align: center;
+  text-transform: uppercase;
+  transition: 0.5s;
+  background-size: 200% auto;
+  color: white;
+  box-shadow: 0 0 20px #eee;
+  background-color: rgba(34, 232, 219, 0.82);
+  color: rgba(75, 75, 75, 1) !important;
+  border-radius: 1rem;
 }
 </style>
