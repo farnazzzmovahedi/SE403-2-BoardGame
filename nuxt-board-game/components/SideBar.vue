@@ -1,9 +1,9 @@
 <template>
-  <div class="sidebar bg-white px-8">
+  <div class="sidebar bg-white px-8 relative z-10">
     <Icon
-      class="left-64 fixed text-slate-900 cursor-pointer"
+      class="top-10 right-[-13px] absolute text-slate-900 cursor-pointer z-20"
       @click="handleCollapse"
-      size="20"
+      size="30"
       :name="
         isCollapse
           ? 'ion:ios-arrow-dropleft-circle'
