@@ -1,5 +1,15 @@
 <template>
   <div class="sidebar bg-white px-8">
+    <Icon
+      class="left-64 fixed text-slate-900 cursor-pointer"
+      @click="handleCollapse"
+      size="20"
+      :name="
+        isCollapse
+          ? 'ion:ios-arrow-dropleft-circle'
+          : 'ion:ios-arrow-dropright-circle'
+      "
+    ></Icon>
     <el-menu
       default-active="2"
       class="el-menu-vertical-demo"
@@ -12,12 +22,30 @@
       :hideTimeout="0"
     >
       <div class="flex flex-nowrap justify-between items-center">
-        <el-menu-item class="mt-8 flex gap-3">
-          <Icon name="material-symbols:circle"></Icon>
-          <div class="flex flex-col">
-            <div class="h-10 flex justify-center items-center">
-              مسئول کافه بردگیم
-            </div>
+        <div class="mt-8 flex gap-3 text-black items-center">
+          <div
+            class="w-12 h-12 rounded-full overflow-hidden cursor-pointer border border-gray-300"
+          >
+            <el-image
+              ref="profileImage"
+              :src="profileSrc"
+              fit="cover"
+              class="w-full h-full"
+            >
+              <template #error>
+                <div
+                  class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm"
+                >
+                  N/A
+                </div>
+              </template>
+            </el-image>
+          </div>
+          <div
+            v-if="!isCollapse"
+            class="flex flex-col justify-start items-start"
+          >
+            <div class="">مسئول کافه بردگیم</div>
             <div
               v-if="!isCollapse"
               class="font-bold h-10 flex justify-center items-center"
@@ -25,7 +53,7 @@
               علی بکائی
             </div>
           </div>
-        </el-menu-item>
+        </div>
       </div>
       <div><el-divider></el-divider></div>
       <div class="gap-4 flex flex-col">
@@ -99,17 +127,13 @@
 
       <div v-else-if="isCollapse"><el-divider></el-divider></div>
 
-      <el-menu-item
+      <!-- <el-menu-item
         @click="handleCollapse"
-        :class="[
-          'bottom-0 fixed mb-5',
-          { 'w-[253px]': !isCollapse, 'w-[64px]': isCollapse },
-        ]"
+        class="fixed w-auto"
       >
-        <el-icon v-if="!isCollapse"><DArrowLeft /></el-icon>
-        <el-icon v-if="isCollapse"><DArrowRight /></el-icon>
-        <span>Collapse Sidebar</span>
-      </el-menu-item>
+        <Icon size="30" v-if="isCollapse" name="ion:ios-arrow-dropleft-circle"></Icon>
+        <Icon size="30" v-if="isCollapse" name="ion:ios-arrow-dropleft-circle"></Icon>
+      </el-menu-item> -->
     </el-menu>
   </div>
 </template>
@@ -157,7 +181,6 @@ const handleClose = () => {
   color: rgba(132, 131, 130, 1);
   background-color: rgba(248, 248, 255, 1);
   border-radius: 1rem;
-
 }
 
 .is-active {
