@@ -1,4 +1,4 @@
-:root {
+/* :root {
   --el-color-primary: rgba(0, 134, 119, 0.56);
   --el-color-secondary: #6c757d;
   --el-bg-color: #ffffff;
@@ -16,13 +16,7 @@
 .el-button {
   background-color: rgba(0, 168, 150, 1) !important;
   color: rgb(255, 255, 255) !important;
-}
-
-.el-input {
-  background-color: var(--el-bg-color) !important;
-  color: var(--el-text-color-primary) !important;
-}
-
+} */
 
 
 @font-face {
