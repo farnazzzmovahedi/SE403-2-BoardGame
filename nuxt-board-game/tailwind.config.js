@@ -4,7 +4,7 @@ export default {
     "./pages/**/*.{vue,js,ts}",
     "./components/**/*.{vue,js,ts}",
     "./layouts/**/*.{vue,js,ts}",
-    "./app.vue"
+    "./app.vue",
   ],
   theme: {
     extend: {
@@ -15,4 +15,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

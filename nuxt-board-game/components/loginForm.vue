@@ -1,6 +1,7 @@
 <template>
   <div class="flex items-center flex-col w-3/12 m-auto justify-center ">
     <div class="flex items-center flex-col">
+
         <div>
         <img
             src="@/assets/images/logo.png"

@@ -1,15 +1,17 @@
 <template>
-  <div class="flex flex-col h-screen w-screen p-6">
-  <div class="absolute ">
-    <ThemeSwitch></ThemeSwitch>
-  </div>
-    <div class="p-10 h-max flex-1">
-      <!-- Default slot instead of named slot -->
-      <slot></slot>
+  <div class="flex h-screen w-screen justify-start gap-10 pl-10 pt-10 box-border bg-ghostWhite">
+    <div>
+      <SideBar></SideBar>
+    </div>
+    <div class="flex flex-col w-full gap-10 mt-10">
+      <header class=" mr-10">
+        نوار بالایی
+      </header>
+      <div class="rounded-tl-[2.5rem] p-5 bg-white h-screen">
+        <slot></slot>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup></script>
-
-<style scoped></style>

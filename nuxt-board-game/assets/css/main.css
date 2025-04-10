@@ -1,5 +1,5 @@
-:root {
-  --el-color-primary: #ffee00;
+/* :root {
+  --el-color-primary: rgba(0, 134, 119, 0.56);
   --el-color-secondary: #6c757d;
   --el-bg-color: #ffffff;
   --el-text-color-primary: #333;
@@ -16,12 +16,6 @@
 .el-button {
   background-color: rgba(0, 168, 150, 1) !important;
   color: rgb(255, 255, 255) !important;
-}
-
-/* .el-button--large{
-
-  height: 40px !important;
-} */
 
 
 
