@@ -14,7 +14,7 @@
                 </div>
     </div>
 
-    <div class="flex mb-4 bg-primary p-1 rounded-2xl w-10/12 items-center justify-center mt-10">
+    <!-- <div class="flex mb-4 bg-primary p-1 rounded-2xl w-10/12 items-center justify-center mt-10">
       <button 
         v-for="tab in tabs" 
         :key="tab" 
@@ -23,7 +23,7 @@
         :class="activeTab === tab ? 'bg-white text-black ' : 'bg-transparent text-gray-700'">
         {{ tab }}
       </button>
-    </div>
+    </div> -->
     <div class="w-full">
       <el-form v-if="activeTab === 'کارکنان'" :model="loginForm" ref="loginFormRef" label-width="80px" label-position="top" class="w-full">
       <el-form-item label="ایمیل" prop="email" :rules="[{ required: true, message: 'ایمیل را وارد کنید', trigger: 'blur' }]">
