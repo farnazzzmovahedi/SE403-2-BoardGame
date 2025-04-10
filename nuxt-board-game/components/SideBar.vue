@@ -57,7 +57,7 @@
       <div><el-divider></el-divider></div>
       <div class="gap-4 flex flex-col">
         <el-menu-item
-          class="flex flex-row justify-start items-center gap-5 mt-10"
+          class="flex flex-row justify-start items-center gap-5"
           route="/ddw"
           index="1"
         >
@@ -128,13 +128,7 @@
         <img class="w-20" src="@\assets\images\logo.png"></img>
         <div class="text-[#282828C2] font-bold text-xl">بوردینو</div>
       </div>
-      <!-- <el-menu-item
-        @click="handleCollapse"
-        class="fixed w-auto"
-      >
-        <Icon size="30" v-if="isCollapse" name="ion:ios-arrow-dropleft-circle"></Icon>
-        <Icon size="30" v-if="isCollapse" name="ion:ios-arrow-dropleft-circle"></Icon>
-      </el-menu-item> -->
+
     </el-menu>
   </div>
 </template>
@@ -158,7 +152,7 @@ const handleClose = () => {
 <style scoped>
 .sidebar {
   max-width: 270px;
-  height: 100vh;
+  height: 91vh;
   color: white;
 }
 

@@ -10,6 +10,7 @@ export default {
     extend: {
       colors: {
         primary: "rgba(0, 168, 150, 1)", // Or use a CSS variable if you want (see below)
+        ghostWhite: "#F8F8FF"
       },
     },
   },

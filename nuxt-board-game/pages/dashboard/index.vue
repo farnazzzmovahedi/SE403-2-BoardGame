@@ -1,7 +1,5 @@
 <template>
-<div class="flex justify-start bg-slate-600 h-screen w-screen">
-<SideBar></SideBar>
-</div>
+  <h1>داشبورد</h1>
 </template>
 
 <script setup></script>
