@@ -8,9 +8,9 @@
             class="w-32 fill-primary"
         ></img>
         </div>
-                <div class="flex-col items-center justify-center">
-                    <div class="font-semibold">به بوردینو خوش آمدید</div>
-                    <div class="font-light">ایمیل و رمز خود را وارد کنید</div>
+                <div class="flex flex-col items-center justify-center gap-4 mb-10">
+                    <div class="font-semibold text-2xl text[#000000C2]">به بوردینو خوش آمدید</div>
+                    <div class="font-light text[#0000008A]">ایمیل و رمز خود را وارد کنید</div>
                 </div>
     </div>
 
