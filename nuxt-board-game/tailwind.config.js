@@ -4,10 +4,14 @@ export default {
     "./pages/**/*.{vue,js,ts}",
     "./components/**/*.{vue,js,ts}",
     "./layouts/**/*.{vue,js,ts}",
-    "./app.vue"
+    "./app.vue",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        primary: "rgba(0, 168, 150, 1)", // Or use a CSS variable if you want (see below)
+      },
+    },
   },
   plugins: [],
-}
+};

@@ -1,7 +1,7 @@
 <template>
-  <div class="sidebar bg-white px-8 relative z-10">
+  <div class="sidebar bg-white px-8 relative z-10 overflow-y-visible overflow-x- rounded-3xl">
     <Icon
-      class="top-10 right-[-13px] absolute text-slate-900 cursor-pointer z-20"
+      class="top-10 right-[-10px] absolute text-[#2bafa0] cursor-pointer z-20"
       @click="handleCollapse"
       size="30"
       :name="
@@ -11,17 +11,16 @@
       "
     ></Icon>
     <el-menu
-      default-active="2"
+      default-active="1"
       class="el-menu-vertical-demo"
       :collapse="isCollapse"
       menu-trigger="click"
       @open="handleOpen"
       @close="handleClose"
       popper-effect="light"
-      :showTimeout="0"
-      :hideTimeout="0"
+
     >
-      <div class="flex flex-nowrap justify-between items-center">
+      <div class="flex flex-nowrap justify-center items-center">
         <div class="mt-8 flex gap-3 text-black items-center">
           <div
             class="w-12 h-12 rounded-full overflow-hidden cursor-pointer border border-gray-300"
@@ -45,10 +44,10 @@
             v-if="!isCollapse"
             class="flex flex-col justify-start items-start"
           >
-            <div class="">مسئول کافه بردگیم</div>
+            <h3 class="text-[#24222066] text-xs">مسئول کافه بردگیم</h3>
             <div
               v-if="!isCollapse"
-              class="font-bold h-10 flex justify-center items-center"
+              class="font-bold h-10 flex justify-center items-center text-[#242220]"
             >
               علی بکائی
             </div>
@@ -123,10 +122,12 @@
           <div class="font-medium" v-show="!isCollapse">تنظیمات</div>
         </el-menu-item>
       </div>
-      <div v-if="isCollapse"><el-divider></el-divider></div>
+      <div ><el-divider></el-divider></div>
 
-      <div v-else-if="isCollapse"><el-divider></el-divider></div>
-
+      <div class="flex flex-col justify-center items-center ">
+        <img class="w-20" src="@\assets\images\logo.png"></img>
+        <div class="text-[#282828C2] font-bold text-xl">بوردینو</div>
+      </div>
       <!-- <el-menu-item
         @click="handleCollapse"
         class="fixed w-auto"
@@ -174,7 +175,7 @@ const handleClose = () => {
   display: inline-block !important;
 }
 .el-menu-item:hover {
-  background-color: rgb(154, 251, 244);
+  background-color: rgb(195, 231, 228);
   border-radius: 1rem;
 }
 .el-menu-item {
@@ -185,10 +186,13 @@ const handleClose = () => {
 
 .is-active {
   background-image: linear-gradient(
-    to right,
-    #4cb8c4 0%,
-    #3cd3ad 51%,
-    #4cb8c4 100%
+    0deg,
+    hsl(176deg 71% 81%) 0%,
+    hsl(176deg 49% 71%) 20%,
+    hsl(176deg, 43%, 67%) 40%,
+    hsl(176deg 43% 67%) 60%,
+    hsl(176deg 51% 70%) 80%,
+    hsl(175deg 73% 79%) 100%
   );
 }
 .is-active {
