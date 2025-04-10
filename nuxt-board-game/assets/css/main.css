@@ -18,10 +18,10 @@
   color: rgb(255, 255, 255) !important;
 }
 
-.el-input {
-  background-color: var(--el-bg-color) !important;
-  color: var(--el-text-color-primary) !important;
-}
+/* .el-button--large{
+
+  height: 40px !important;
+} */
 
 
 

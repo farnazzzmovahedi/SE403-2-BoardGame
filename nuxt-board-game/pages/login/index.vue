@@ -1,5 +1,11 @@
+<script setup>
+definePageMeta({
+  layout: false
+})
+</script>
+
 <template>
-  <div >
+  <div class="bg-ghostWhite h-screen w-screen h-screen w-screen flex items-center justify-center">
   <LoginForm></LoginForm>
   </div>
 </template>
