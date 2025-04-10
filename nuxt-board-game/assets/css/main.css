@@ -12,11 +12,11 @@
   --el-bg-color: #1a1a1a;
   --el-text-color-primary: #f8f9fa;
 }
-
+*/
 .el-button {
   background-color: rgba(0, 168, 150, 1) !important;
   color: rgb(255, 255, 255) !important;
-
+}
 
 
 @font-face {
