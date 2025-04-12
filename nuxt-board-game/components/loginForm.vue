@@ -69,16 +69,38 @@ const loginForm = ref({
 });
 const loginFormRef = ref(null);
 
-const handleLogin = () => {
-  loginFormRef.value.validate((valid) => {
-    if (valid) {
-      console.log('ورود موفق!');
-      // اینجا می‌توان درخواست API ارسال کرد
-    } else {
-      console.log('خطا در ورود!');
+const handleLogin = async () => {
+  loginFormRef.value.validate(async (valid) => {i ;
+    if (!valid) return;
+
+    try {
+      const { data, error } = await useFetch('/api/login', {
+        method: 'POST',
+        body: loginForm.value
+      });
+
+      if (error.value) {
+        ElMessage.error(error.value.data.message || 'ورود ناموفق بود');
+        return;
+      }
+
+      // موفقیت در ورود
+      const token = data.value.token;
+      const user = data.value.user;
+
+      // ذخیره توکن در localStorage یا cookie
+      localStorage.setItem('token', token);
+
+      // ریدایرکت یا رفتن به صفحه داشبورد
+      navigateTo('/dashboard');
+      ElMessage.success('ورود موفقیت‌آمیز بود');
+
+    } catch (err) {
+      ElMessage.error('مشکلی پیش آمده، لطفاً دوباره تلاش کنید');
     }
   });
 };
+
 </script>
 
 <style scoped></style>
