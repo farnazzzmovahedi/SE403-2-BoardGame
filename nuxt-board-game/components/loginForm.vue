@@ -90,7 +90,7 @@ const handleLogin = async () => {
   loginFormRef.value.validate(async (valid) => {
     if (!valid) return;
     try {
-      await login(loginForm.value.email, loginForm.value.password);
+      await login(loginForm.value.username, loginForm.value.password);
       ElMessage.success('ورود موفق بود');
     } catch (err) {
       ElMessage.error('اطلاعات ورود اشتباه است');

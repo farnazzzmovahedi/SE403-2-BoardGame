@@ -6,13 +6,16 @@ export const useAuth = () => {
   const accessToken = useState<string | null>('accessToken', () => null);
   const refreshToken = useState<string | null>('refreshToken', () => null);
 
+  const config = useRuntimeConfig();
+  const apiBase = config.public.apiBase;
+
   const router = useRouter();
 
-  const login = async (email: string, password: string) => {
+  const login = async (username: string, password: string) => {
     try {
-      const { data, error } = await useFetch<LoginResponse>('/api/token/', {
+      const { data, error } = await useFetch<LoginResponse>(`${apiBase}token/`, {
         method: 'POST',
-        body: { email, password },
+        body: { username, password },
         watch: false,
       });
 
@@ -47,3 +50,5 @@ export const useAuth = () => {
     logout,
   };
 };
+
+
