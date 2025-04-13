@@ -2,6 +2,7 @@
 from django.urls import path
 from . import views
 
+
 urlpatterns = [
-    # بعداً APIهای دیگه رو اینجا اضافه می‌کنیم
+    path('me/', views.UserProfileView.as_view(), name='user-profile'),
 ]
