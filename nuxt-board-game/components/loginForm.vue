@@ -84,34 +84,17 @@ const loginForm = ref({
 })
 const loginFormRef = ref(null)
 
+const { login } = useAuth();
+
 const handleLogin = async () => {
   loginFormRef.value.validate(async (valid) => {
-    if (!valid) return
-
+    if (!valid) return;
     try {
-      const { data, error } = await useFetch(`${config.public.apiBase}token/`, {
-        method: 'POST',
-        body: loginForm.value
-      })
-
-      if (error.value) {
-        ElMessage.error(error.value?.data?.detail || 'ورود ناموفق بود')
-        return
-      }
-
-      // فرض: بک‌اندت JWT token می‌ده
-      const token = data.value?.access
-      if (token) {
-        localStorage.setItem('token', token)
-        ElMessage.success('ورود موفقیت‌آمیز بود')
-        navigateTo('/dashboard')
-      } else {
-        ElMessage.error('توکن دریافت نشد!')
-      }
-
+      await login(loginForm.value.email, loginForm.value.password);
+      ElMessage.success('ورود موفق بود');
     } catch (err) {
-      ElMessage.error('مشکلی در ارتباط با سرور پیش آمد')
+      ElMessage.error('اطلاعات ورود اشتباه است');
     }
-  })
-}
+  });
+};
 </script>
