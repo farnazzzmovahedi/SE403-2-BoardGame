@@ -1,12 +1,9 @@
-from django.db import models
-
-# Create your models here.
-
 # cafe/models.py
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import AbstractUser
 
-# جدول Games (برای کامل کردن روابط CafeGame و GameUsage)
+
 class Game(models.Model):
     game_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -15,7 +12,7 @@ class Game(models.Model):
     def str(self):
         return self.name
 
-# جدول Cafes
+
 class Cafe(models.Model):
     cafe_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -25,24 +22,22 @@ class Cafe(models.Model):
     def str(self):
         return self.name
 
-# جدول Users
-class User(models.Model):
+
+class User(AbstractUser):
     ROLE_CHOICES = (
         ('admin', 'Admin'),
         ('owner', 'Owner'),
         ('staff', 'Staff'),
     )
     user_id = models.AutoField(primary_key=True)
-    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE, null=True, blank=True)
-    username = models.CharField(max_length=50, unique=True)
-    password = models.CharField(max_length=255)  # بهتره از auth جنگو استفاده بشه
+    cafe = models.ForeignKey('Cafe', on_delete=models.CASCADE, null=True, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
     created_at = models.DateTimeField(default=timezone.now)
 
-    def str(self):
+    def __str__(self):
         return self.username
 
-# جدول Table
+
 class Table(models.Model):
     STATUS_CHOICES = (
         ('available', 'Available'),
