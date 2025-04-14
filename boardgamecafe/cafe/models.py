@@ -54,7 +54,7 @@ class Table(models.Model):
     def str(self):
         return f"{self.table_number} - {self.cafe.name}"
 
-# جدول Reservation
+
 class Reservation(models.Model):
     STATUS_CHOICES = (
         ('reserved', 'Reserved'),
@@ -73,7 +73,7 @@ class Reservation(models.Model):
     def str(self):
         return f"Reservation by {self.customer_name}"
 
-# جدول Session
+
 class Session(models.Model):
     STATUS_CHOICES = (
         ('active', 'Active'),
@@ -90,7 +90,7 @@ class Session(models.Model):
     def str(self):
         return f"Session at {self.table}"
 
-# جدول CafeGame
+
 class CafeGame(models.Model):
     cafe_game_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
@@ -100,7 +100,6 @@ class CafeGame(models.Model):
         return f"{self.game.name} at {self.cafe.name}"
 
 
-# جدول GameUsage
 class GameUsage(models.Model):
     game_usage_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
@@ -111,7 +110,7 @@ class GameUsage(models.Model):
     def str(self):
         return f"Usage of {self.game.name} at {self.cafe.name}"
 
-# جدول Invoice
+
 class Invoice(models.Model):
     invoice_id = models.AutoField(primary_key=True)
     session = models.ForeignKey(Session, on_delete=models.CASCADE)
