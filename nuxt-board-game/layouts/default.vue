@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-const { accessToken, user, fetchUser } = useAuth();
+const { fetchUser } = useAuth();
 
 onMounted(() => {
     fetchUser();
