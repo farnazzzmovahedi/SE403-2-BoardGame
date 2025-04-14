@@ -4,3 +4,7 @@ export type LoginResponse = {
     refresh: string;
   };
   
+
+export type UserResponse = {
+  
+}
