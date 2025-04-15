@@ -49,7 +49,11 @@ export const useAuth = () => {
   };
 
   const fetchUser = async () => {
+    console.log("momomomom");
+
     if (!accessToken.value || user.value) return;
+    console.log("heheheheh");
+    
 
     const { data, error } = await useFetch<UserResponse>(`${apiBase}me/`, {
       headers: {
