@@ -5,7 +5,7 @@ definePageMeta({
 </script>
 
 <template>
-  <div class="bg-ghostWhite h-screen w-screen h-screen w-screen flex items-center justify-center">
+  <div class="bg-ghostWhite h-screen w-screen flex items-center justify-center">
   <LoginForm></LoginForm>
   </div>
 </template>

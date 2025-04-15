@@ -45,7 +45,7 @@
 
       
       <el-form-item>
-        <el-button size="large" class="w-full !rounded-xl !h-10 "  type="primary" @click="handleLogin">ورود</el-button>
+        <el-button size="large" class="w-full !rounded-xl !h-10 !border-primary !bg-primary text-white"  type="primary" @click="handleLogin">ورود</el-button>
       </el-form-item>
     </el-form>
     
