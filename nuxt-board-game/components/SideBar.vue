@@ -44,7 +44,7 @@
             v-if="!isCollapse"
             class="flex flex-col justify-start items-start"
           >
-            <h3 class="text-[#24222066] text-xs">مسئول کافه بردگیم</h3>
+            <h3 class="text-[#24222066] text-xs">{{ user.role }}</h3>
             <div
               v-if="!isCollapse"
               class="font-bold h-10 flex justify-center items-center text-[#242220]"
