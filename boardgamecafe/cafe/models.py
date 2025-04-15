@@ -25,9 +25,9 @@ class Cafe(models.Model):
 
 class User(AbstractUser):
     ROLE_CHOICES = (
-        ('admin', 'Admin'),
-        ('owner', 'Owner'),
-        ('staff', 'Staff'),
+        ('admin', 'ادمین'),
+        ('owner', 'صاحب کافه'),
+        ('staff', 'کارمند'),
     )
     user_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey('Cafe', on_delete=models.CASCADE, null=True, blank=True)
