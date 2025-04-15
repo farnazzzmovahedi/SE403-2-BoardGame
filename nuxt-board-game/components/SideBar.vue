@@ -49,7 +49,7 @@
               v-if="!isCollapse"
               class="font-bold h-10 flex justify-center items-center text-[#242220]"
             >
-              علی بکائی
+              {{ user.username }}
             </div>
           </div>
         </div>
@@ -135,6 +135,7 @@
 
 <script setup>
 import { ref } from "vue";
+const { user } = useAuth();
 
 const isCollapse = ref(true);
 const handleCollapse = () => {
