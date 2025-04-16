@@ -6,7 +6,7 @@ from .models import User, Cafe
 class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafe
-        fields = '__all__'
+        fields = ['cafe_id', 'name', 'address']
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -14,4 +14,4 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = '__all__'
+        fields = ['user_id', 'cafe', 'email', 'username', 'role', 'first_name', 'last_name']
