@@ -49,7 +49,7 @@
               v-if="!isCollapse"
               class="font-bold h-10 flex justify-center items-center text-[#242220]"
             >
-              {{ user.username }}
+              {{ user.first_name + " " + user.last_name }}
             </div>
           </div>
         </div>
