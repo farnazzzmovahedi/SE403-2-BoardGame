@@ -1,12 +1,9 @@
-from django.db import models
-
-# Create your models here.
-
 # cafe/models.py
 from django.db import models
 from django.utils import timezone
+from django.contrib.auth.models import AbstractUser
 
-# جدول Games (برای کامل کردن روابط CafeGame و GameUsage)
+
 class Game(models.Model):
     game_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -15,7 +12,7 @@ class Game(models.Model):
     def str(self):
         return self.name
 
-# جدول Cafes
+
 class Cafe(models.Model):
     cafe_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
@@ -25,24 +22,22 @@ class Cafe(models.Model):
     def str(self):
         return self.name
 
-# جدول Users
-class User(models.Model):
+
+class User(AbstractUser):
     ROLE_CHOICES = (
-        ('admin', 'Admin'),
-        ('owner', 'Owner'),
-        ('staff', 'Staff'),
+        ('admin', 'ادمین'),
+        ('owner', 'صاحب کافه'),
+        ('staff', 'کارمند'),
     )
     user_id = models.AutoField(primary_key=True)
-    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE, null=True, blank=True)
-    username = models.CharField(max_length=50, unique=True)
-    password = models.CharField(max_length=255)  # بهتره از auth جنگو استفاده بشه
+    cafe = models.ForeignKey('Cafe', on_delete=models.CASCADE, null=True, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
     created_at = models.DateTimeField(default=timezone.now)
 
-    def str(self):
+    def __str__(self):
         return self.username
 
-# جدول Table
+
 class Table(models.Model):
     STATUS_CHOICES = (
         ('available', 'Available'),
@@ -59,7 +54,7 @@ class Table(models.Model):
     def str(self):
         return f"{self.table_number} - {self.cafe.name}"
 
-# جدول Reservation
+
 class Reservation(models.Model):
     STATUS_CHOICES = (
         ('reserved', 'Reserved'),
@@ -78,7 +73,7 @@ class Reservation(models.Model):
     def str(self):
         return f"Reservation by {self.customer_name}"
 
-# جدول Session
+
 class Session(models.Model):
     STATUS_CHOICES = (
         ('active', 'Active'),
@@ -95,7 +90,7 @@ class Session(models.Model):
     def str(self):
         return f"Session at {self.table}"
 
-# جدول CafeGame
+
 class CafeGame(models.Model):
     cafe_game_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
@@ -105,7 +100,6 @@ class CafeGame(models.Model):
         return f"{self.game.name} at {self.cafe.name}"
 
 
-# جدول GameUsage
 class GameUsage(models.Model):
     game_usage_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
@@ -116,7 +110,7 @@ class GameUsage(models.Model):
     def str(self):
         return f"Usage of {self.game.name} at {self.cafe.name}"
 
-# جدول Invoice
+
 class Invoice(models.Model):
     invoice_id = models.AutoField(primary_key=True)
     session = models.ForeignKey(Session, on_delete=models.CASCADE)
