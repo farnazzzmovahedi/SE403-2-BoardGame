@@ -12,12 +12,12 @@ export interface Cafe {
   created_at: string;
 }
 
+
 export interface UserResponse {
   user_id: number;
   cafe: Cafe | null;
   email: string;
   username: string;
-  password: string;
   role: string;
   first_name: string;
   last_name: string;
