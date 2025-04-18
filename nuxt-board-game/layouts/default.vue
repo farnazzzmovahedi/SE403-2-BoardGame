@@ -10,6 +10,12 @@
       <div class="rounded-tl-[2.5rem] p-5 bg-white h-screen">
         <slot></slot>
       </div>
+      <ItemCard
+      image="@\assets\images\wingspan.png"
+      title="Mehrazin marzough"
+      players="2-6"
+      duration="2"
+    />
     </div>
   </div>
 </template>
