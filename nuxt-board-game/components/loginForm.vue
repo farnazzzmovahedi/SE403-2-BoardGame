@@ -15,7 +15,6 @@
 
     <div class="w-full">
       <el-form
-        v-if="activeTab === 'کارکنان'"
         :model="loginForm"
         ref="loginFormRef"
         label-width="80px"
@@ -76,11 +75,6 @@
           </button>
         </el-form-item>
       </el-form>
-
-      <el-form v-else>
-        <!-- فرم ثبت‌نام -->
-        صاحب کافه
-      </el-form>
     </div>
   </div>
 </template>
@@ -91,8 +85,6 @@ import { ElMessage } from "element-plus";
 
 const config = useRuntimeConfig();
 
-const tabs = ["کارکنان", "صاحب کافه"];
-const activeTab = ref("کارکنان");
 const loginForm = ref({
   username: "",
   password: "",

@@ -1,5 +1,3 @@
-
-
 <template>
   <div class="bg-ghostWhite h-screen w-screen flex items-center justify-center">
     <LoginForm></LoginForm>
@@ -8,13 +6,14 @@
 
 <script setup>
 definePageMeta({
-  layout: false
+  layout: false,
 });
 
-const { logout } = useAuth()
+const { logout } = useAuth();
 
 onMounted(() => {
-  logout()
+  logout();
+});
 </script>
 
 <style></style>
