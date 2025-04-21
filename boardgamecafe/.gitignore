@@ -4,6 +4,7 @@
 *.pyc
 *.pyo
 __pycache__/
+/pycache/*
 media
 
 # Backup files # 
