@@ -1,0 +1,60 @@
+<template>
+  <div class="relative w-60 max-w-xs flex justify-center">
+    <!-- Blue circle behind the white card -->
+    <div
+      class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"
+    ></div>
+
+    <!-- Card -->
+    <div
+      class="bg-white rounded-3xl shadow-md pt-20 pb-6 px-5 z-10 flex flex-col items-center w-full h-full"
+    >
+      <!-- Image in front of the card -->
+      <img
+        src="@\assets\images\wingspan.png"
+        alt="box image"
+        class="absolute -top-12 w-32 h-32 object-contain z-20"
+      />
+
+      <!-- Title -->
+      <h2 class="text-lg font-semibold text-center text-gray-800 mb-2 mt-4">
+        {{ title }}
+      </h2>
+
+      <!-- Info -->
+      <div class="flex justify-center gap-10 text-sm text-gray-600 w-full px-4 mb-4">
+        <div class="flex items-center gap-1">
+          <span>{{ players }} نفر</span>
+          <i class="fas fa-user-group text-gray-500"></i>
+        </div>
+        <div class="flex items-center gap-1">
+          <span>{{ duration }} ساعت</span>
+          <i class="fas fa-clock text-gray-500"></i>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-4 w-full justify-center">
+        <button
+          class="px-4 py-1 bg-teal-600 text-white rounded-xl hover:bg-teal-700 w-24"
+        >
+          توضیحات
+        </button>
+        <button
+          class="px-4 py-1 border border-teal-500 text-teal-500 rounded-xl hover:bg-teal-100 w-24"
+        >
+          ویرایش
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+defineProps({
+  image: String,
+  title: String,
+  players: String,
+  duration: String,
+});
+</script>
