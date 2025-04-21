@@ -9,9 +9,7 @@
         <div class="font-semibold text-2xl text[#000000C2]">
           به بوردینو خوش آمدید
         </div>
-        <div class="font-light text[#0000008A]">
-          ایمیل و رمز خود را وارد کنید
-        </div>
+        <div class="font-light text-grayText">ایمیل و رمز خود را وارد کنید</div>
       </div>
     </div>
 
@@ -59,7 +57,7 @@
           />
         </el-form-item>
 
-        <el-form-item class="!ltr">
+        <el-form-item>
           <div class="text-left">
             رمز را
             <span class="text-primary">
@@ -115,3 +113,9 @@ const handleLogin = async () => {
   });
 };
 </script>
+
+<style scoped>
+.el-form-item__content {
+  flex-direction: row-reverse;
+}
+</style>
