@@ -70,13 +70,12 @@
         </el-form-item>
 
         <el-form-item>
-          <el-button
-            size="large"
-            class="w-full !rounded-xl !h-10"
-            type="primary"
+          <button
             @click="handleLogin"
-            >ورود</el-button
+            class="w-full rounded-xl h-10 bg-primary text-white hover:bg-primary-dark transition duration-300"
           >
+            ورود
+          </button>
         </el-form-item>
       </el-form>
 
@@ -93,6 +92,9 @@ import { ref } from "vue";
 import { ElMessage } from "element-plus";
 
 const config = useRuntimeConfig();
+
+const tabs = ["کارکنان", "صاحب کافه"];
+const activeTab = ref("کارکنان");
 const loginForm = ref({
   username: "",
   password: "",
