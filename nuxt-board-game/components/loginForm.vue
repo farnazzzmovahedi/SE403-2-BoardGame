@@ -57,7 +57,7 @@
           />
         </el-form-item>
 
-        <el-form-item>
+        <el-form-item class="-mt-2">
           <div class="text-left">
             رمز را
             <span class="text-primary">
@@ -114,8 +114,8 @@ const handleLogin = async () => {
 };
 </script>
 
-<style scoped>
+<style>
 .el-form-item__content {
-  flex-direction: row-reverse;
+  flex-direction: row-reverse !important;
 }
 </style>
