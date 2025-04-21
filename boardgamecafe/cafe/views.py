@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .serializers import UserSerializer, GameSerializer
 from rest_framework import generics
-from .models import Game
-
+from .models import Game, CafeGame
+from django.http import Http404
 
 class UserProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -16,6 +16,18 @@ class UserProfileView(APIView):
         return Response(serializer.data)
 
 
+
 class GameListView(generics.ListAPIView):
     queryset = Game.objects.all()
     serializer_class = GameSerializer
+
+
+class CafeGamesView(APIView):
+    def get(self, request, cafe_id):
+        try:
+            cafe_games = CafeGame.objects.filter(cafe_id=cafe_id)
+            games = [cafe_game.game for cafe_game in cafe_games]
+            serializer = GameSerializer(games, many=True)
+            return Response(serializer.data)
+        except CafeGame.DoesNotExist:
+            raise Http404("Cafe or games not found")
