@@ -17,7 +17,6 @@
 
     <div class="w-full">
       <el-form
-        v-if="activeTab === 'کارکنان'"
         :model="loginForm"
         ref="loginFormRef"
         label-width="80px"
@@ -80,10 +79,6 @@
         </el-form-item>
       </el-form>
 
-      <el-form v-else>
-        <!-- فرم ثبت‌نام -->
-        صاحب کافه
-      </el-form>
     </div>
   </div>
 </template>
