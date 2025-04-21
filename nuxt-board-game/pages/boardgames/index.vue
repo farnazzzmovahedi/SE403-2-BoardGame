@@ -31,11 +31,11 @@ import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 
-const { accessToken } = useAuth();
+const { accessToken, user} = useAuth();
 
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
-const cafeId = 2; // یا از route params بگیر
+const cafeId = user.value?.cafe?.cafe_id; // یا از route params بگیر
 
 const boardGames = ref<Boardgame[]>([]);
 const currentPage = ref(1);
@@ -51,7 +51,7 @@ onMounted(async () => {
     const token = accessToken.value || localStorage.getItem('accessToken');
 
     const { data, error } = await useFetch<Boardgame[]>(
-      `${apiBase}cafes/2/games/`,
+      `${apiBase}cafes/${cafeId}/games/`,
       {
         method: 'POST',
         headers: {

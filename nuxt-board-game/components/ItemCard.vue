@@ -55,6 +55,6 @@ defineProps({
   image: String,
   title: String,
   players: String,
-  duration: String,
+  duration: Number,
 });
 </script>
