@@ -5,8 +5,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-
-from cafe.views import GameListView
+from cafe.views import GameListView, CafeGamesView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
