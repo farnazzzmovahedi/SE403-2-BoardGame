@@ -1,10 +1,36 @@
 # cafe/admin.py
-from django.contrib import admin
 from .models import Cafe, Table, User, Reservation, Session, CafeGame, GameUsage, Invoice, Game, SessionCustomer, MenuItem, SessionGame, SessionMenuItem
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
+
+class UserAdmin(BaseUserAdmin):
+    list_display = ('username', 'role', 'is_active', 'is_staff')
+    list_filter = ('role', 'is_active', 'is_staff')
+
+    fieldsets = (
+        (None, {'fields': ('username', 'password')}),
+        ('Personal info', {'fields': ('first_name', 'last_name', 'email')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Custom fields', {'fields': ('role', 'cafe', 'created_at')}),
+    )
+
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('username', 'password1', 'password2', 'role', 'cafe', 'is_active', 'is_staff'),
+        }),
+    )
+
+    readonly_fields = ('created_at',)
+
+    search_fields = ('username', 'email')
+    ordering = ('username',)
+
+
+admin.site.register(User, UserAdmin)
 admin.site.register(Cafe)
 admin.site.register(Table)
-admin.site.register(User)
 admin.site.register(Reservation)
 admin.site.register(Session)
 admin.site.register(CafeGame)

@@ -1,0 +1,14 @@
+{
+  "extends": "./.nuxt/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["node_modules/@types", "node_modules/@nuxt/types"],
+    "types": ["@types/node"], // برای پشتیبانی از process.env
+    "strict": true, // حفظ تنظیمات strict
+    "baseUrl": ".",
+    "paths": {
+      "~/*": ["./*"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["nuxt.config.ts", "**/*.ts", "**/*.tsx", "**/*.vue", "types"]
+}
