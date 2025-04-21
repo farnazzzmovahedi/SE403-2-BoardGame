@@ -1,11 +1,11 @@
-/* :root {
-  --el-color-primary: rgba(0, 134, 119, 0.56);
+ :root {
+  --el-color-primary: rgba(0 ,168 ,150 ,1) !important;
   --el-color-secondary: #6c757d;
   --el-bg-color: #ffffff;
   --el-text-color-primary: #333;
   --el-button--primary: #ffee00;
 }
-
+/*
 .dark {
   --el-color-primary: #b4c5d6;
   --el-color-secondary: #adb5bd;

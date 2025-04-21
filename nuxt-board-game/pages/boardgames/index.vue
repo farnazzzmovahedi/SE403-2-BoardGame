@@ -1,0 +1,76 @@
+<template>
+  <div class="py-20 px-10">
+    <div
+      class="grid gap-y-28 gap-x-36 grid-cols-4 grid-rows-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mb-8"
+    >
+      <ItemCard
+        v-for="game in paginatedBoardGames"
+        :key="game.game_id"
+        :image="'/images/boardgame-placeholder.png'"
+        :title="game.name"
+        :players="`${game.min_players} تا ${game.max_players}`"
+        :duration="Math.ceil(game.play_time_minutes / 60)"
+      />
+    </div>
+
+    <el-pagination
+      background
+      layout="prev, pager, next"
+      :page-size="pageSize"
+      :total="boardGames.length"
+      v-model:current-page="currentPage"
+      class="flex justify-center bottom-0 relative items-center"
+      style="direction: ltr"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from "vue";
+import { useAuth } from "~/composables/useAuth";
+import type { Boardgame } from "~/types/api";
+import { useRuntimeConfig } from "#app";
+
+const { accessToken } = useAuth();
+
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
+const cafeId = 2; // یا از route params بگیر
+
+const boardGames = ref<Boardgame[]>([]);
+const currentPage = ref(1);
+const pageSize = 8;
+
+const paginatedBoardGames = computed(() => {
+  const start = (currentPage.value - 1) * pageSize;
+  return boardGames.value.slice(start, start + pageSize);
+});
+
+onMounted(async () => {
+  try {
+    const { data, error } = await useFetch<Boardgame[]>(
+      `${apiBase}cafes/${cafeId}/games/`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      }
+    );
+
+    if (error.value) {
+      console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
+      return;
+    }
+
+    boardGames.value = data.value ?? [];
+  } catch (err) {
+    console.error("خطای ناگهانی:", err);
+  }
+});
+</script>
+
+<style scoped>
+.el-pagination {
+  --el-pagination-border-radius: 1rem;
+}
+</style>
