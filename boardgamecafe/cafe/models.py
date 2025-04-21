@@ -7,9 +7,17 @@ from django.contrib.auth.models import AbstractUser
 class Game(models.Model):
     game_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
+    year_published = models.IntegerField()
+    min_players = models.IntegerField()
+    max_players = models.IntegerField()
+    play_time_minutes = models.IntegerField()
+    BGG_rank = models.IntegerField()
+    complexity_average = models.FloatField()
+    mechanics = models.CharField(max_length=255)  # برای لیست مکانیک‌ها، می‌تونه متن باشه
+    domains = models.CharField(max_length=255)  # برای لیست دامنه‌ها، می‌تونه متن باشه
     created_at = models.DateTimeField(default=timezone.now)
 
-    def str(self):
+    def __str__(self):
         return self.name
 
 

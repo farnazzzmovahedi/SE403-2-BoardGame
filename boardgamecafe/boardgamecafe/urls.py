@@ -6,6 +6,8 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
+from cafe.views import GameListView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('cafe.urls')),
