@@ -6,7 +6,7 @@
       <SideBar></SideBar>
     </div>
     <div class="flex flex-col w-full gap-10">
-      <nav-bar></nav-bar>
+      <NavBar></NavBar>
       <div class="rounded-tl-[2.5rem] p-5 bg-white h-screen">
         <slot></slot>
       </div>
@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import NavBar from '~/components/NavBar.vue';
+
 const { fetchUser } = useAuth();
 
 onMounted(() => {
