@@ -28,7 +28,7 @@ class GameSerializer(serializers.ModelSerializer):
             'year_published',
             'min_players',
             'max_players',
-            'play_time',
+            'play_time_minutes',
             'min_age',
             'users_rated',
             'rating_average',

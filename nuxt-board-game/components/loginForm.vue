@@ -76,8 +76,6 @@ import { ElMessage } from 'element-plus'
 
 const config = useRuntimeConfig()
 
-const tabs = ['کارکنان', 'صاحب کافه']
-const activeTab = ref('کارکنان')
 const loginForm = ref({
   username: '',
   password: ''

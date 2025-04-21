@@ -8,7 +8,7 @@
         :key="game.game_id"
         :image="'/images/boardgame-placeholder.png'"
         :title="game.name"
-        :players="`${game.min_players} تا ${game.max_players}`"
+        :players="`${game.min_players}-${game.max_players}`"
         :duration="Math.ceil(game.play_time_minutes / 60)"
       />
     </div>
@@ -48,12 +48,15 @@ const paginatedBoardGames = computed(() => {
 
 onMounted(async () => {
   try {
+    const token = accessToken.value || localStorage.getItem('accessToken');
+
     const { data, error } = await useFetch<Boardgame[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
+      `${apiBase}cafes/2/games/`,
       {
+        method: 'POST',
         headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+          Authorization: `Bearer ${token}`,
+        }
       }
     );
 
@@ -67,6 +70,7 @@ onMounted(async () => {
     console.error("خطای ناگهانی:", err);
   }
 });
+
 </script>
 
 <style scoped>
