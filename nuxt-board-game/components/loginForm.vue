@@ -67,12 +67,12 @@
         </el-form-item>
 
         <el-form-item>
-          <button
+          <el-button
             @click="handleLogin"
-            class="w-full rounded-xl h-10 bg-primary text-white hover:bg-primary-dark transition duration-300"
+            class="w-full !rounded-xl !h-10 bg-primary text-white hover:bg-primary-dark transition duration-300 "
           >
             ورود
-          </button>
+          </el-button>
         </el-form-item>
       </el-form>
     </div>
