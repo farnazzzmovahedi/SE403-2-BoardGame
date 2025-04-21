@@ -4,14 +4,20 @@
       <div>
         <img src="@/assets/images/logo.png" class="w-32 fill-primary" />
       </div>
-      <div class="flex-col items-center justify-center text-center">
-        <div class="font-semibold text-2xl">به بوردینو خوش آمدید</div>
-        <div class="font-light">ایمیل و رمز خود را وارد کنید</div>
+
+      <div class="flex flex-col items-center justify-center gap-4 mb-10">
+        <div class="font-semibold text-2xl text[#000000C2]">
+          به بوردینو خوش آمدید
+        </div>
+        <div class="font-light text[#0000008A]">
+          ایمیل و رمز خود را وارد کنید
+        </div>
       </div>
     </div>
 
-    <div class="w-full mt-6">
+    <div class="w-full">
       <el-form
+        v-if="activeTab === 'کارکنان'"
         :model="loginForm"
         ref="loginFormRef"
         label-width="80px"
@@ -20,7 +26,7 @@
       >
         <el-form-item
           label="ایمیل"
-          prop="email"
+          prop="username"
           :rules="[
             { required: true, message: 'ایمیل را وارد کنید', trigger: 'blur' },
           ]"
@@ -28,8 +34,8 @@
           <el-input
             class="w-full h-10"
             :style="{ '--el-input-border-radius': '0.7rem' }"
-            v-model="loginForm.email"
-            type="email"
+            v-model="loginForm.username"
+            type="string"
           />
         </el-form-item>
 
@@ -66,13 +72,17 @@
         <el-form-item>
           <el-button
             size="large"
-            class="w-full !rounded-xl !h-10 !border-primary !bg-primary text-white"
+            class="w-full !rounded-xl !h-10"
             type="primary"
             @click="handleLogin"
+            >ورود</el-button
           >
-            ورود
-          </el-button>
         </el-form-item>
+      </el-form>
+
+      <el-form v-else>
+        <!-- فرم ثبت‌نام -->
+        صاحب کافه
       </el-form>
     </div>
   </div>
@@ -80,38 +90,26 @@
 
 <script setup>
 import { ref } from "vue";
+import { ElMessage } from "element-plus";
 
+const config = useRuntimeConfig();
 const loginForm = ref({
-  email: "",
+  username: "",
   password: "",
 });
 const loginFormRef = ref(null);
 
+const { login } = useAuth();
+
 const handleLogin = async () => {
   loginFormRef.value.validate(async (valid) => {
     if (!valid) return;
-
     try {
-      const { data, error } = await useFetch("/api/login", {
-        method: "POST",
-        body: loginForm.value,
-      });
-
-      if (error.value) {
-        ElMessage.error(error.value.data.message || "ورود ناموفق بود");
-        return;
-      }
-
-      const token = data.value.token;
-      localStorage.setItem("token", token);
-
-      navigateTo("/dashboard");
-      ElMessage.success("ورود موفقیت‌آمیز بود");
+      await login(loginForm.value.username, loginForm.value.password);
+      ElMessage.success("ورود موفق بود");
     } catch (err) {
-      ElMessage.error("مشکلی پیش آمده، لطفاً دوباره تلاش کنید");
+      ElMessage.error("اطلاعات ورود اشتباه است");
     }
   });
 };
 </script>
-
-<style scoped></style>
