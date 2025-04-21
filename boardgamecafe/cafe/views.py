@@ -23,8 +23,14 @@ class GameListView(generics.ListAPIView):
 
 
 class CafeGamesView(APIView):
-    def get(self, request, cafe_id):
+    def post(self, request):
+
+        cafe_id = request.data.get('cafe_id')
+        if not cafe_id:
+            return Response({"error": "cafe_id is required"}, status=400)
+
         try:
+            # گرفتن بازی‌های کافه با آیدی داده‌شده
             cafe_games = CafeGame.objects.filter(cafe_id=cafe_id)
             games = [cafe_game.game for cafe_game in cafe_games]
             serializer = GameSerializer(games, many=True)
