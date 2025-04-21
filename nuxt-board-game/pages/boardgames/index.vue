@@ -5,11 +5,11 @@
     >
       <ItemCard
         v-for="game in paginatedBoardGames"
-        :key="game.id"
-        :image="game.image"
-        :title="game.title"
-        :players="game.players"
-        :duration="game.duration"
+        :key="game.game_id"
+        :image="'/images/boardgame-placeholder.png'"
+        :title="game.name"
+        :players="`${game.min_players} تا ${game.max_players}`"
+        :duration="Math.ceil(game.play_time_minutes / 60)"
       />
     </div>
 
@@ -26,22 +26,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
+import { useAuth } from "~/composables/useAuth";
+import type { Boardgame } from "~/types/api";
+import { useRuntimeConfig } from "#app";
 
-const boardGames = Array.from({ length: 40 }, (_, i) => ({
-  id: i + 1,
-  image: "@/assets/images/logo.png", // یا URL واقعی
-  title: `بردگیم شماره ${i + 1}`,
-  players: `${2 + (i % 4)}`, // بین 2 تا 5 نفر
-  duration: `${1 + (i % 3)}`, // بین 1 تا 3 ساعت
-}));
+const { accessToken } = useAuth();
 
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
+const cafeId = 2; // یا از route params بگیر
+
+const boardGames = ref<Boardgame[]>([]);
 const currentPage = ref(1);
 const pageSize = 8;
 
 const paginatedBoardGames = computed(() => {
   const start = (currentPage.value - 1) * pageSize;
-  return boardGames.slice(start, start + pageSize);
+  return boardGames.value.slice(start, start + pageSize);
+});
+
+onMounted(async () => {
+  try {
+    const { data, error } = await useFetch<Boardgame[]>(
+      `${apiBase}cafes/${cafeId}/games/`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      }
+    );
+
+    if (error.value) {
+      console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
+      return;
+    }
+
+    boardGames.value = data.value ?? [];
+  } catch (err) {
+    console.error("خطای ناگهانی:", err);
+  }
 });
 </script>
 
