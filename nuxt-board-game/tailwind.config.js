@@ -8,10 +8,12 @@ export default {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: "rgba(0 ,168 ,150 ,1)",
-        ghostWhite: "#F8F8FF",
-      },
+      colors:{
+        primary : "rgba(0 ,168 ,150 ,1)",
+        "primary-dark": "#006257",
+        grayText: "#6E6E6E",
+        ghostWhite: "#F8F8FF" 
+      }
     },
   },
   plugins: [],
