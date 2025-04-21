@@ -1,13 +1,16 @@
 <template>
-  <div class="p-10">
-    <div class="grid grid-cols-4 grid-rows-2 gap-7 mb-8">
-      <div
+  <div class="py-20 px-10">
+    <div
+      class="grid gap-y-28 gap-x-36 grid-cols-4 grid-rows-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mb-8"
+    >
+      <ItemCard
         v-for="game in paginatedBoardGames"
         :key="game.id"
-        class="h-40 bg-gray-200 rounded-xl shadow-md flex items-center justify-center"
-      >
-        <span class="text-gray-600">بردگیم {{ game.id }}</span>
-      </div>
+        :image="game.image"
+        :title="game.title"
+        :players="game.players"
+        :duration="game.duration"
+      />
     </div>
 
     <el-pagination
@@ -27,6 +30,10 @@ import { ref, computed } from "vue";
 
 const boardGames = Array.from({ length: 40 }, (_, i) => ({
   id: i + 1,
+  image: "@/assets/images/logo.png", // یا URL واقعی
+  title: `بردگیم شماره ${i + 1}`,
+  players: `${2 + (i % 4)}`, // بین 2 تا 5 نفر
+  duration: `${1 + (i % 3)}`, // بین 1 تا 3 ساعت
 }));
 
 const currentPage = ref(1);
@@ -39,8 +46,7 @@ const paginatedBoardGames = computed(() => {
 </script>
 
 <style scoped>
-.el-pagination{
-    --el-pagination-border-radius: 1rem;
+.el-pagination {
+  --el-pagination-border-radius: 1rem;
 }
-
 </style>
