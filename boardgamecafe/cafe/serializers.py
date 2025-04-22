@@ -37,6 +37,5 @@ class GameSerializer(serializers.ModelSerializer):
             'owned_users',
             'mechanics',
             'domains',
-            'description',
-            'created_at'
+            'description'
         ]
