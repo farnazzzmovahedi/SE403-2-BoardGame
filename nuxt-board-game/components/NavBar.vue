@@ -13,34 +13,40 @@
       <input
         type="text"
         :placeholder="isBoardgamesPage ? 'جست و جوی بازی‌ها...' : 'جست و جوی غذا'"
-        class="w-full px-10 py-2 pr-10 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#2bafa0] shadow"
+        class="w-full px-10 py-2 pr-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-[#2bafa0] shadow-md"
       />
-      <Icon
-        name="hugeicons:search-02"
-        class="absolute left-3 top-2.5 text-gray-500"
-        size="20"
-      />
-      <Icon
-        name="system-uicons:filtering"
-        class="absolute right-3 top-2.5 text-gray-500"
-        size="20"
-      />
+
+      <!-- Search Button -->
+      <button
+        class="absolute left-3 top-2.5 text-gray-500 hover:text-[#2bafa0] transition-colors"
+        @click="onSearchClick"
+      >
+        <Icon name="hugeicons:search-02" size="20" />
+      </button>
+
+      <!-- Filter Button -->
+      <button
+        class="absolute right-3 top-2.5 text-gray-500 hover:text-[#2bafa0] transition-colors"
+        @click="onFilterClick"
+      >
+        <Icon name="system-uicons:filtering" size="20" />
+      </button>
     </div>
 
     <!-- Notification Icon -->
     <div class="relative cursor-pointer">
       <div
-        class="w-12 h-12 rounded-full bg-white flex items-center justify-center relative"
+        class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
       >
         <Icon
           name="material-symbols:notifications-rounded"
-          size="40"
+          size="30"
           class="text-[#2bafa0]"
         />
         <span
-          class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
+          class="absolute top-0 left-0 bg-[#ffee00] text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
         >
-          12
+        {{ notificationCount }}
         </span>
       </div>
     </div>
@@ -66,4 +72,22 @@ const pageTitles = {
 const pageTitle = computed(() => pageTitles[route.path] || 'داشبورد اصلی')
 const isBoardgamesPage = computed(() => route.path === '/boardgames')
 const isMenuPage = computed(() => route.path === '/menu')
+
+const onSearchClick = () => {
+  console.log('Search clicked')
+  // Trigger search logic here
+}
+
+const onFilterClick = () => {
+  console.log('Filter clicked')
+  // Trigger filter UI/modal here
+}
+
+defineProps({
+  notificationCount: {
+    type: Number,
+    required: true,
+    default: 12
+  }
+})
 </script>
