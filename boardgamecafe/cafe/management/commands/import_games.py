@@ -44,8 +44,7 @@ class Command(BaseCommand):
                     owned_users=row['Owned Users'],
                     mechanics=row['Mechanics'],
                     domains=row['Domains'],
-                    description='',
-                    created_at=timezone.now()
+                    description=''
                 )
             except Exception as e:
                 self.stdout.write(self.style.ERROR(f'Error importing game at index {index}: {e}'))
