@@ -33,21 +33,33 @@
       </button>
     </div>
 
-    <!-- Notification Icon -->
-    <div class="relative cursor-pointer">
-      <div
-        class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
+    <!-- Insert and Notification Buttons Container -->
+    <div class="flex items-center gap-4">
+      <!-- Insert Button -->
+      <button
+        v-if="isBoardgamesPage || isMenuPage"
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center"
+        @click="onInsertClick"
       >
-        <Icon
-          name="material-symbols:notifications-rounded"
-          size="30"
-          class="text-[#2bafa0]"
-        />
-        <span
-          class="absolute top-0 left-0 bg-[#ffee00] text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
+        <Icon name="material-symbols:add-circle" size="24" />
+      </button>
+
+      <!-- Notification Icon -->
+      <div class="relative cursor-pointer">
+        <div
+          class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
         >
-        {{ notificationCount }}
-        </span>
+          <Icon
+            name="material-symbols:notifications-rounded"
+            size="30"
+            class="text-[#2bafa0]"
+          />
+          <span
+            class="absolute top-0 left-0 bg-[#ffee00] text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
+          >
+          {{ notificationCount }}
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -81,6 +93,11 @@ const onSearchClick = () => {
 const onFilterClick = () => {
   console.log('Filter clicked')
   // Trigger filter UI/modal here
+}
+
+const onInsertClick = () => {
+  console.log('Insert clicked')
+  // Trigger insert logic here
 }
 
 defineProps({
