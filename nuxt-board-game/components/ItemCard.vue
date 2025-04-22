@@ -23,13 +23,13 @@
 
       <!-- Info -->
       <div class="flex justify-center gap-10 text-sm text-gray-600 w-full px-4 mb-4">
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 whitespace-nowrap">
+          <Icon name="material-symbols:group" class="text-gray-500 w-5 h-5" />
           <span>{{ players }} نفر</span>
-          <i class="fas fa-user-group text-gray-500"></i>
         </div>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 whitespace-nowrap">
+          <Icon name="material-symbols:alarm" class="text-gray-500 w-5 h-5" />
           <span>{{ duration }} ساعت</span>
-          <i class="fas fa-clock text-gray-500"></i>
         </div>
       </div>
 
