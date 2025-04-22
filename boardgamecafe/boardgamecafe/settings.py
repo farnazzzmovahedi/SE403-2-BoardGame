@@ -135,6 +135,6 @@ SIMPLE_JWT = {
 AUTH_USER_MODEL = 'cafe.User'
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",  # دامنه فرانت‌اندت (مثلاً React)
+    "http://localhost:3000",  # دامنه فرانت
     "http://127.0.0.1:3000",
 ]

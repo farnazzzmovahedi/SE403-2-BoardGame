@@ -1,15 +1,19 @@
 <template>
-  <div class="relative w-full max-w-xs flex justify-center">
+  <div class="relative w-60 max-w-xs flex justify-center">
     <!-- Blue circle behind the white card -->
-    <div class="absolute -top-8 w-40 h-40 bg-teal-100 rounded-full z-0"></div>
+    <div
+      class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"
+    ></div>
 
     <!-- Card -->
-    <div class="bg-white rounded-3xl shadow-md pt-20 pb-6 px-5 w-full z-10 flex flex-col items-center relative">
+    <div
+      class="bg-white rounded-3xl shadow-md pt-20 pb-6 px-5 z-10 flex flex-col items-center w-full h-full"
+    >
       <!-- Image in front of the card -->
       <img
-        :src="image"
+        src="@\assets\images\wingspan.png"
         alt="box image"
-        class="absolute -top-12 w-28 h-28 object-contain z-20"
+        class="absolute -top-12 w-32 h-32 object-contain z-20"
       />
 
       <!-- Title -->
@@ -18,7 +22,7 @@
       </h2>
 
       <!-- Info -->
-      <div class="flex justify-between text-sm text-gray-600 w-full px-4 mb-4">
+      <div class="flex justify-center gap-10 text-sm text-gray-600 w-full px-4 mb-4">
         <div class="flex items-center gap-1">
           <span>{{ players }} نفر</span>
           <i class="fas fa-user-group text-gray-500"></i>
@@ -31,11 +35,15 @@
 
       <!-- Buttons -->
       <div class="flex gap-4 w-full justify-center">
-        <button class="px-4 py-1 border border-teal-500 text-teal-500 rounded-full hover:bg-teal-100">
-          ویرایش
-        </button>
-        <button class="px-4 py-1 bg-teal-600 text-white rounded-full hover:bg-teal-700">
+        <button
+          class="px-4 py-1 bg-teal-600 text-white rounded-xl hover:bg-teal-700 w-24"
+        >
           توضیحات
+        </button>
+        <button
+          class="px-4 py-1 border border-teal-500 text-teal-500 rounded-xl hover:bg-teal-100 w-24"
+        >
+          ویرایش
         </button>
       </div>
     </div>
@@ -47,6 +55,6 @@ defineProps({
   image: String,
   title: String,
   players: String,
-  duration: String,
+  duration: Number,
 });
 </script>

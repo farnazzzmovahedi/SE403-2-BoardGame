@@ -12,7 +12,7 @@ class UserAdmin(BaseUserAdmin):
         (None, {'fields': ('username', 'password')}),
         ('Personal info', {'fields': ('first_name', 'last_name', 'email')}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Custom fields', {'fields': ('role', 'cafe', 'created_at')}),
+        ('Custom fields', {'fields': ('role', 'cafe')}),
     )
 
     add_fieldsets = (
@@ -21,8 +21,6 @@ class UserAdmin(BaseUserAdmin):
             'fields': ('username', 'password1', 'password2', 'role', 'cafe', 'is_active', 'is_staff'),
         }),
     )
-
-    readonly_fields = ('created_at',)
 
     search_fields = ('username', 'email')
     ordering = ('username',)

@@ -11,6 +11,7 @@
       "
     ></Icon>
     <el-menu
+      router
       default-active="1"
       class="el-menu-vertical-demo"
       :collapse="isCollapse"
@@ -58,7 +59,7 @@
       <div class="gap-4 flex flex-col">
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/dashboard"
           index="1"
         >
           <Icon size="30" name="ic:round-space-dashboard"></Icon>
@@ -67,7 +68,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/tables"
           index="2"
         >
           <Icon size="30" name="tabler:chair-director"></Icon>
@@ -76,7 +77,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/boardgames"
           index="3"
         >
           <Icon size="30" name="game-icons:rolling-dices"></Icon>
@@ -85,7 +86,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/menu"
           index="4"
         >
           <Icon size="30" name="ic:sharp-fastfood"></Icon>
@@ -94,7 +95,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/fin"
           index="5"
         >
           <Icon size="30" name="fluent:money-calculator-20-filled"></Icon>
@@ -114,7 +115,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/report"
           index="7"
         >
           <Icon size="30" name="material-symbols:settings-rounded"></Icon>
