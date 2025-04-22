@@ -26,4 +26,22 @@ export default defineNuxtConfig({
       "postcss-rtl": {}, // پشتیبانی از راست‌چین
     },
   },
+  app: {
+    head: {
+      style: [
+        {
+          children: `
+            html, body, #__nuxt {
+              overflow: hidden !important;
+              height: 100vh !important;
+              width: 100vw !important;
+              margin: 0 !important;
+              padding: 0 !important;
+              position: fixed !important;
+            }
+          `
+        }
+      ]
+    }
+  }
 });

@@ -154,7 +154,7 @@ const handleClose = () => {
 <style scoped>
 .sidebar {
   max-width: 270px;
-  height: 91vh;
+  height: 100vh;
   color: white;
 }
 
