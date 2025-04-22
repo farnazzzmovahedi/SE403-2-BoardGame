@@ -7,6 +7,7 @@ from rest_framework import generics
 from .models import Game, CafeGame
 from django.http import Http404
 
+
 class UserProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -14,7 +15,6 @@ class UserProfileView(APIView):
         user = request.user
         serializer = UserSerializer(user)
         return Response(serializer.data)
-
 
 
 class GameListView(generics.ListAPIView):

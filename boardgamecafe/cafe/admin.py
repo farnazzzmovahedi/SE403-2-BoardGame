@@ -22,8 +22,6 @@ class UserAdmin(BaseUserAdmin):
         }),
     )
 
-    # readonly_fields = ('created_at',)
-
     search_fields = ('username', 'email')
     ordering = ('username',)
 

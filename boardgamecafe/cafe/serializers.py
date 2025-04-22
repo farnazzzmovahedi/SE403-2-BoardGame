@@ -11,7 +11,6 @@ class CafeSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     cafe = CafeSerializer()
-    # role = serializers.CharField(source='get_role_display', read_only=True)  # اضافه کردن برچسب فارسی
 
     class Meta:
         model = User
