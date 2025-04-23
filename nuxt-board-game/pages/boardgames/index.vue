@@ -14,6 +14,7 @@
     </div>
 
     <el-pagination
+      v-if="boardGames.length != 0"
       background
       layout="prev, pager, next"
       :page-size="pageSize"
@@ -22,6 +23,10 @@
       class="flex justify-center bottom-0 relative items-center"
       style="direction: ltr"
     />
+    <div class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center" v-else>
+      <Icon size="100" class="text-primary" name="material-symbols:sad-tab"> </Icon>
+      <h1 class="text-grayText">موردی یافت نشد</h1>
+    </div>
   </div>
 </template>
 
@@ -31,7 +36,7 @@ import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 
-const { accessToken, user} = useAuth();
+const { accessToken, user } = useAuth();
 
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
@@ -48,15 +53,15 @@ const paginatedBoardGames = computed(() => {
 
 onMounted(async () => {
   try {
-    const token = accessToken.value || localStorage.getItem('accessToken');
+    const token = accessToken.value || localStorage.getItem("accessToken");
 
     const { data, error } = await useFetch<Boardgame[]>(
       `${apiBase}cafes/${cafeId}/games/`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-        }
+        },
       }
     );
 
@@ -70,7 +75,6 @@ onMounted(async () => {
     console.error("خطای ناگهانی:", err);
   }
 });
-
 </script>
 
 <style scoped>
