@@ -13,11 +13,11 @@
       >
         <Icon
           name="fa6-solid:bell"
-          size="40"
+          size="25"
           class="text-[#2bafa0]"
         />
         <span
-          class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
+          class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-6 h-6 flex items-center justify-center rounded-full"
         >
           12
         </span>
