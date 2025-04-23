@@ -12,7 +12,9 @@
     <div v-if="isBoardgamesPage || isMenuPage" class="relative w-1/2">
       <input
         type="text"
-        :placeholder="isBoardgamesPage ? 'جست و جوی بازی‌ها...' : 'جست و جوی غذا'"
+        :placeholder="
+          isBoardgamesPage ? 'جست و جوی بازی‌ها...' : 'جست و جوی غذا'
+        "
         class="w-full px-10 py-2 pr-10 rounded-xl border focus:outline-none focus:ring-2 focus:ring-[#2bafa0] shadow-md"
       />
 
@@ -41,69 +43,66 @@
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center"
         @click="onInsertClick"
       >
-        <Icon name="material-symbols:add-circle" size="24" />
+        <Icon name="material-symbols:add-circle-rounded" size="30" />
       </button>
 
-    <!-- Notification Icon -->
-    <div class="relative cursor-pointer">
-      <div
-        class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
-      >
-        <Icon
-          name="fa6-solid:bell"
-          size="25"
-          class="text-[#2bafa0]"
-        />
-        <span
-          class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-6 h-6 flex items-center justify-center rounded-full"
+      <!-- Notification Icon -->
+      <div class="relative cursor-pointer">
+        <div
+          class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
         >
-          12
-        </span>
+          <Icon name="fa6-solid:bell" size="25" class="text-[#2bafa0]" />
+          <span
+            class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
+          >
+            12
+          </span>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed } from "vue";
+import { useRoute } from "vue-router";
 
-const route = useRoute()
+const route = useRoute();
 
 const pageTitles = {
-  '/dashboard': 'داشبورد اصلی',
-  '/tables': 'میزها',
-  '/boardgames': 'بازی‌ها',
-  '/menu': 'منوی غذایی',
-  '/fin': 'امور مالی و فاکتورینگ',
-  '/ddw': 'گزارش‌دهی و تحلیل',
-  '/report': 'تنظیمات'
-}
+  "/dashboard": "داشبورد اصلی",
+  "/tables": "میزها",
+  "/boardgames": "بازی‌ها",
+  "/menu": "منوی غذایی",
+  "/fin": "امور مالی و فاکتورینگ",
+  "/ddw": "گزارش‌دهی و تحلیل",
+  "/report": "تنظیمات",
+};
 
-const pageTitle = computed(() => pageTitles[route.path] || 'داشبورد اصلی')
-const isBoardgamesPage = computed(() => route.path === '/boardgames')
-const isMenuPage = computed(() => route.path === '/menu')
+const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
+const isBoardgamesPage = computed(() => route.path === "/boardgames");
+const isMenuPage = computed(() => route.path === "/menu");
 
 const onSearchClick = () => {
-  console.log('Search clicked')
+  console.log("Search clicked");
   // Trigger search logic here
-}
+};
 
 const onFilterClick = () => {
-  console.log('Filter clicked')
+  console.log("Filter clicked");
   // Trigger filter UI/modal here
-}
+};
 
 const onInsertClick = () => {
-  console.log('Insert clicked')
+  console.log("Insert clicked");
   // Trigger insert logic here
-}
+};
 
 defineProps({
   notificationCount: {
     type: Number,
     required: true,
-    default: 12
-  }
-})
+    default: 12,
+  },
+});
 </script>
