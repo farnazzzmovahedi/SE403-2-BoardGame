@@ -12,7 +12,7 @@
         class="w-12 h-12 rounded-full bg-white flex items-center justify-center relative"
       >
         <Icon
-          name="material-symbols:notifications-rounded"
+          name="fa6-solid:bell"
           size="40"
           class="text-[#2bafa0]"
         />
