@@ -1,6 +1,7 @@
 # cafe/models.py
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from games.models import Game
 
 
 class Cafe(models.Model):
@@ -12,6 +13,32 @@ class Cafe(models.Model):
     def __str__(self):
         return self.name
 
+
+class CafeGame(models.Model):
+    cafe_game_id = models.AutoField(primary_key=True)
+    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
+    game = models.ForeignKey(Game, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.game.name} at {self.cafe.name}"
+
+
+class TableStatus(models.Model):
+    name = models.CharField(max_length=20, unique=True, primary_key=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Table(models.Model):
+    table_id = models.AutoField(primary_key=True)
+    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
+    status = models.ForeignKey(TableStatus, on_delete=models.CASCADE, default='در دسترس')
+    table_number = models.IntegerField()
+    capacity = models.IntegerField()
+
+    def __str__(self):
+        return f"{self.table_number} - {self.cafe.name}"
 
 # class MenuItem(models.Model):
 #     menu_item_id = models.AutoField(primary_key=True)
@@ -39,5 +66,3 @@ class Cafe(models.Model):
 #         if not self.item_price_at_time:
 #             self.item_price_at_time = self.menu_item.price
 #         super().save(*args, **kwargs)
-
-

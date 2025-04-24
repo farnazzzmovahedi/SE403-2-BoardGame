@@ -1,6 +1,5 @@
 from django.contrib import admin
-from games.models import CafeGame, Game
+from games.models import Game
 
-admin.site.register(CafeGame)
 admin.site.register(Game)
 

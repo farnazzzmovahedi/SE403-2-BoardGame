@@ -21,12 +21,3 @@ class Game(models.Model):
 
     def __str__(self):
         return self.name
-
-
-class CafeGame(models.Model):
-    cafe_game_id = models.AutoField(primary_key=True)
-    cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
-    game = models.ForeignKey(Game, on_delete=models.CASCADE)
-
-    def __str__(self):
-        return f"{self.game.name} at {self.cafe.name}"
