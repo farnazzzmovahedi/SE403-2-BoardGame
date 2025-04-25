@@ -17,7 +17,7 @@
       />
 
       <!-- Title -->
-      <h2 class="text-lg font-semibold text-center text-gray-800 mb-2 mt-4">
+      <h2 dir="ltr" class="text-lg font-semibold text-center text-gray-800 mb-2 mt-4 truncate w-full">
         {{ title }}
       </h2>
 

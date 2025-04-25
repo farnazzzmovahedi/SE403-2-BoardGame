@@ -14,11 +14,11 @@
     </div>
 
     <el-pagination
-      v-if="boardGames.length != 0"
+      v-if="filteredBoardGames.length !== 0"
       background
       layout="prev, pager, next"
       :page-size="pageSize"
-      :total="boardGames.length"
+      :total="filteredBoardGames.length"
       v-model:current-page="currentPage"
       class="flex justify-center bottom-0 relative items-center"
       style="direction: ltr"
@@ -31,10 +31,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, getCurrentInstance } from "vue";
 import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#app";
+
+import { useSearchQuery } from '~/composables/useSearchQuery'
+
+const { searchQuery } = useSearchQuery()
+
+const filteredBoardGames = computed(() => {
+  if (!searchQuery.value) return boardGames.value;
+  return boardGames.value.filter((game) =>
+    game.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+  );
+});
+
+const paginatedBoardGames = computed(() => {
+  const start = (currentPage.value - 1) * pageSize;
+  return filteredBoardGames.value.slice(start, start + pageSize);
+});
+
+
 
 const { accessToken, user } = useAuth();
 
@@ -46,10 +64,6 @@ const boardGames = ref<Boardgame[]>([]);
 const currentPage = ref(1);
 const pageSize = 8;
 
-const paginatedBoardGames = computed(() => {
-  const start = (currentPage.value - 1) * pageSize;
-  return boardGames.value.slice(start, start + pageSize);
-});
 
 onMounted(async () => {
   try {

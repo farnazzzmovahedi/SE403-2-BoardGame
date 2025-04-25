@@ -11,6 +11,7 @@
     <!-- Search Bar -->
     <div v-if="isBoardgamesPage || isMenuPage" class="relative w-1/2">
       <input
+        v-model="searchQuery"
         type="text"
         :placeholder="
           isBoardgamesPage ? 'جست و جوی بازی‌ها...' : 'جست و جوی غذا'
@@ -66,6 +67,12 @@
 <script setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
+
+import { useSearchQuery } from '~/composables/useSearchQuery'
+
+const { searchQuery } = useSearchQuery()
+
+
 
 const route = useRoute();
 
