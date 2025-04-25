@@ -89,6 +89,11 @@ onMounted(async () => {
     console.error("خطای ناگهانی:", err);
   }
 });
+
+watch(searchQuery, () => {
+  currentPage.value = 1;
+});
+
 </script>
 
 <style scoped>
