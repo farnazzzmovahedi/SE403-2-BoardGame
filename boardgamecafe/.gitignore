@@ -137,8 +137,3 @@ GitHub.sublime-settings
 !.vscode/launch.json 
 !.vscode/extensions.json 
 .history
-
-# Miscellaneous files to ignore
-boardgamecafe.iml
-db.sqlite3
-misc.xml
