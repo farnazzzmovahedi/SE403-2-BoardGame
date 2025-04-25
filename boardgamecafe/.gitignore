@@ -139,6 +139,5 @@ GitHub.sublime-settings
 .history
 
 # Miscellaneous files to ignore
-boardgamecafe.iml
-db.sqlite3
+*.iml
 misc.xml
