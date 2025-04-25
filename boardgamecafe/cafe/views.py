@@ -1,7 +1,7 @@
 # cafe/views.py
 from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
-from .serializers import CafeGameSerializer
+from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer
 from django.http import Http404
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -23,4 +23,10 @@ class CafeGamesView(APIView):
 class AddGameToCafeView(generics.CreateAPIView):
     queryset = CafeGame.objects.all()
     serializer_class = CafeGameSerializer
+    permission_classes = [IsAuthenticated]
+
+
+class AddNewGameToCafeView(generics.CreateAPIView):
+    queryset = CafeGame.objects.all()
+    serializer_class = AddNewGameToCafeSerializer
     permission_classes = [IsAuthenticated]

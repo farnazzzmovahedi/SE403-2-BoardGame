@@ -66,3 +66,40 @@ class CafeGameSerializer(serializers.ModelSerializer):
         representation = super().to_representation(instance)
         representation['game'] = instance.game.name
         return representation
+
+
+class AddNewGameToCafeSerializer(serializers.Serializer):
+    cafe = serializers.PrimaryKeyRelatedField(queryset=Cafe.objects.all())
+    game = GameSerializer()  # برای دریافت اطلاعات بازی جدید
+    count = serializers.IntegerField(default=1)
+
+    def validate(self, data):
+        # اعتبارسنجی count
+        count = data.get('count', 1)
+        if count < 0:
+            raise serializers.ValidationError("تعداد کل (count) نمی‌تواند منفی باشد.")
+        return data
+
+    def create(self, validated_data):
+        # استخراج داده‌ها
+        cafe = validated_data['cafe']
+        game_data = validated_data['game']
+        count = validated_data['count']
+
+        # ایجاد بازی جدید در مدل Game
+        game_serializer = GameSerializer(data=game_data)
+        game_serializer.is_valid(raise_exception=True)
+        game = game_serializer.save()  # بازی جدید ذخیره می‌شود
+
+        # ایجاد رکورد در CafeGame (مشابه AddGameToCafeView)
+        cafe_game = CafeGame.objects.create(
+            cafe=cafe,
+            game=game,
+            count=count,
+            in_use=0  # مقدار پیش‌فرض برای in_use
+        )
+        return cafe_game
+
+    def to_representation(self, instance):
+        # استفاده از CafeGameSerializer برای نمایش پاسخ
+        return CafeGameSerializer(instance).data

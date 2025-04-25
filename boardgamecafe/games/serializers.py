@@ -22,3 +22,10 @@ class GameSerializer(serializers.ModelSerializer):
             'domains',
             'description'
         ]
+        read_only_fields = ['game_id']
+
+    def validate_name(self, value):
+        # بررسی یکتا بودن نام بازی
+        if Game.objects.filter(name=value).exists():
+            raise serializers.ValidationError(f"بازی با نام '{value}' قبلاً وجود دارد.")
+        return value
