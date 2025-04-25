@@ -16,4 +16,5 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('games/', GameListView.as_view(), name='game-list'),
     path('cafes/<int:cafe_id>/games/', CafeGamesView.as_view(), name='cafe-games'),
+    path('api/cafe/', include('cafe.urls')),
 ]

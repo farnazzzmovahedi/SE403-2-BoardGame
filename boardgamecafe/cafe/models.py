@@ -1,4 +1,5 @@
 # cafe/models.py
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from games.models import Game
@@ -18,6 +19,8 @@ class CafeGame(models.Model):
     cafe_game_id = models.AutoField(primary_key=True)
     cafe = models.ForeignKey(Cafe, on_delete=models.CASCADE)
     game = models.ForeignKey(Game, on_delete=models.CASCADE)
+    count = models.IntegerField(default=1, validators=[MinValueValidator(1)])
+    in_use = models.IntegerField(default=0, validators=[MinValueValidator(0)])  # مقدار پیش‌فرض 0
 
     def __str__(self):
         return f"{self.game.name} at {self.cafe.name}"
