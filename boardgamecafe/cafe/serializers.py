@@ -1,4 +1,5 @@
 # cafe/serializers.py
+from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
 from .models import CafeGame, Cafe
 from games.models import Game
@@ -12,13 +13,18 @@ class CafeSerializer(serializers.ModelSerializer):
 
 class CafeGameSerializer(serializers.ModelSerializer):
     cafe = serializers.PrimaryKeyRelatedField(queryset=Cafe.objects.all())
-    game = serializers.CharField(source='game.name')  # دریافت نام بازی به جای game_id
-    in_use = serializers.IntegerField(required=False)  # in_use اختیاری است
+    game = serializers.CharField(source='game.name')  # برای دریافت ورودی (ایجاد/ویرایش)
+    game_detail = serializers.SerializerMethodField()  # برای نمایش اطلاعات کامل بازی در پاسخ
+    in_use = serializers.IntegerField(required=False)
 
     class Meta:
         model = CafeGame
-        fields = ['cafe_game_id', 'cafe', 'game', 'count', 'in_use']
+        fields = ['cafe_game_id', 'cafe', 'game', 'game_detail', 'count', 'in_use']
         read_only_fields = ['cafe_game_id']
+
+    def get_game_detail(self, obj):
+        # استفاده از GameSerializer برای نمایش اطلاعات کامل بازی
+        return GameSerializer(obj.game).data
 
     def validate(self, data):
         # استخراج cafe و game از داده‌ها
@@ -34,13 +40,13 @@ class CafeGameSerializer(serializers.ModelSerializer):
         # جایگزینی نام بازی با شیء Game در داده‌ها
         data['game'] = game
 
-        # بررسی اینکه آیا این بازی قبلاً به کافه اضافه شده است
-        if CafeGame.objects.filter(cafe=cafe, game=game).exists():
+        # بررسی اینکه آیا این بازی قبلاً به این کافه اضافه شده است (فقط برای ایجاد)
+        if self.instance is None and CafeGame.objects.filter(cafe=cafe, game=game).exists():
             raise serializers.ValidationError("این بازی قبلاً به این کافه اضافه شده است.")
 
         # اعتبارسنجی count و in_use
-        count = data.get('count', 1)  # مقدار پیش‌فرض count در مدل 1 است
-        in_use = data.get('in_use', 0)  # مقدار پیش‌فرض in_use در مدل 0 است
+        count = data.get('count', 1)
+        in_use = data.get('in_use', 0)
 
         if count < 0:
             raise serializers.ValidationError("تعداد کل (count) نمی‌تواند منفی باشد.")
@@ -52,12 +58,11 @@ class CafeGameSerializer(serializers.ModelSerializer):
         return data
 
     def create(self, validated_data):
-        # اطمینان از اینکه in_use هنگام ایجاد 0 باشد
         validated_data['in_use'] = 0
         return CafeGame.objects.create(**validated_data)
 
     def to_representation(self, instance):
-        # هنگام نمایش، نام بازی را به جای شیء Game برگردانیم
+        # هنگام نمایش، نام بازی را به جای شیء Game برگردانیم (برای فیلد game)
         representation = super().to_representation(instance)
         representation['game'] = instance.game.name
         return representation

@@ -12,7 +12,6 @@ class Game(models.Model):
     users_rated = models.IntegerField(null=True, blank=True)
     rating_average = models.FloatField(null=True, blank=True)
     bgg_rank = models.IntegerField(null=True, blank=True)
-    # complexity_average = models.FloatField(null=True, blank=True)
     complexity_average = models.CharField(null=True, blank=True)
     owned_users = models.IntegerField(null=True, blank=True)
     mechanics = models.CharField(max_length=255, blank=True, default='')
