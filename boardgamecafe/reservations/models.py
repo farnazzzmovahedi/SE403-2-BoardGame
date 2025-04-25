@@ -55,7 +55,7 @@ class SessionCustomer(models.Model):
 class SessionGame(models.Model):
     session_game_id = models.AutoField(primary_key=True)
     session = models.ForeignKey('Session', on_delete=models.CASCADE)
-    cafe_game = models.ForeignKey('CafeGame', on_delete=models.CASCADE)
+    cafe_game = models.ForeignKey('cafe.CafeGame', on_delete=models.CASCADE)
 
     def __str__(self):
         return f"Session {self.session.session_id} - Game {self.cafe_game.game.name}"

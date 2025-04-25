@@ -1,7 +1,7 @@
 from django.http import Http404
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from games.models import CafeGame
+from cafe.models import CafeGame
 from games.serializers import GameSerializer
 
 
