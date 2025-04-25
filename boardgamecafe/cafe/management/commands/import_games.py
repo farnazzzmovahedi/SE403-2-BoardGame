@@ -21,7 +21,7 @@ class Command(BaseCommand):
         df['Users Rated'] = df['Users Rated'].fillna(0).astype(int)
         df['Rating Average'] = df['Rating Average'].fillna(0.0).astype(float)
         df['BGG Rank'] = df['BGG Rank'].fillna(0).astype(int)
-        df['Complexity Average'] = df['Complexity Average'].fillna(0.0).astype(float)
+        df['Complexity Average'] = df['Complexity Average'].fillna('').astype(str)
         df['Owned Users'] = df['Owned Users'].fillna(0).astype(int)
         df['Mechanics'] = df['Mechanics'].fillna('').astype(str)
         df['Domains'] = df['Domains'].fillna('').astype(str)
