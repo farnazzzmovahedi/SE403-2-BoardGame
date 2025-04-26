@@ -58,3 +58,29 @@ class EditCafeGameView(APIView):
             serializer.save()
             return Response({"status": "Game count updated", "count": cafe_game.count}, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class DeleteCafeGameView(APIView):
+    permission_classes = [IsAuthenticated]  # فقط کاربران لاگین‌شده
+
+    def delete(self, request, cafe_id, game_name):
+        # پیدا کردن کافه
+        try:
+            cafe = Cafe.objects.get(cafe_id=cafe_id)
+        except Cafe.DoesNotExist:
+            return Response({"error": "Cafe not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # چک کردن اینکه کاربر به کافه ربط داره و نقشش owner یا employee است
+        user = request.user
+        if not (user.cafe == cafe):
+            return Response({"error": "You are not authorized to delete this game"}, status=status.HTTP_403_FORBIDDEN)
+
+        # پیدا کردن CafeGame
+        try:
+            cafe_game = CafeGame.objects.get(cafe_id=cafe_id, game__name=game_name)
+        except ObjectDoesNotExist:
+            return Response({"error": "Game not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # حذف CafeGame
+        cafe_game.delete()
+        return Response({"status": "Game deleted successfully"}, status=status.HTTP_200_OK)
