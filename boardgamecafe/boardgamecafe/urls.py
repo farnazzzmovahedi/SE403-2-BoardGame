@@ -6,7 +6,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from cafe.views import CafeGamesView
+from cafe.views import ShowCafeGamesView
 from games.views import GameListView
 
 urlpatterns = [
@@ -15,6 +15,6 @@ urlpatterns = [
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('games/', GameListView.as_view(), name='game-list'),
-    path('cafes/<int:cafe_id>/games/', CafeGamesView.as_view(), name='cafe-games'),
+    path('cafes/<int:cafe_id>/games/', ShowCafeGamesView.as_view(), name='show-cafe-games'),
     path('api/cafe/', include('cafe.urls')),
 ]

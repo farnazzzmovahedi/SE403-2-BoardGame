@@ -12,15 +12,25 @@ from django.core.exceptions import ObjectDoesNotExist
 from .models import Game
 
 
-class CafeGamesView(APIView):
-    def post(self, request, cafe_id):  # اضافه کردن cafe_id به پارامترهای تابع
+class ShowCafeGamesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, cafe_id):
         try:
-            cafe_games = CafeGame.objects.filter(cafe_id=cafe_id)
-            games = [cafe_game.game for cafe_game in cafe_games]
-            serializer = GameSerializer(games, many=True)
-            return Response(serializer.data)
-        except CafeGame.DoesNotExist:
-            raise Http404("Cafe or games not found")
+            cafe = Cafe.objects.get(cafe_id=cafe_id)
+        except Cafe.DoesNotExist:
+            return Response({"error": "Cafe not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        user = request.user
+        if not (user.cafe == cafe):
+            return Response({"error": "You are not authorized to view this cafe's games"}, status=status.HTTP_403_FORBIDDEN)
+
+        cafe_games = CafeGame.objects.filter(cafe_id=cafe_id).select_related('game')
+        if not cafe_games.exists():
+            return Response({"error": "No games found for this cafe"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = CafeGameSerializer(cafe_games, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class AddGameToCafeView(generics.CreateAPIView):
