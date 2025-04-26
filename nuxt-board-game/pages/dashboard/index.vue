@@ -1,5 +1,7 @@
 <template>
-  <h1>داشبورد</h1>
+  <AddGameForm>
+  
+  </AddGameForm>
 </template>
 
 <script setup></script>

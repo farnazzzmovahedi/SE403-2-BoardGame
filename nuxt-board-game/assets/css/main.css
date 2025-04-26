@@ -1,10 +1,18 @@
- :root {
-  --el-color-primary: rgba(0 ,168 ,150 ,1) !important;
+:root {
+  --el-color-primary: rgba(0, 168, 150, 1) !important;
   --el-color-secondary: #6c757d;
   --el-bg-color: #ffffff;
   --el-text-color-primary: #333;
   --el-button--primary: #ffee00;
+  --el-border-radius-base: 0.7rem !important;
+  --el-input-inner-height: 2.5rem !important;
 }
+.el-input-number,
+.el-input,
+.el-select__wrapper {
+  height: 2.5rem !important;
+}
+
 /*
 .dark {
   --el-color-primary: #b4c5d6;
@@ -18,63 +26,62 @@
   color: rgb(255, 255, 255) !important;
 }
 
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Thin.ttf") format("truetype");
+  font-weight: 100;
+}
 
 @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Thin.ttf') format('truetype');
-    font-weight: 100;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-ExtraLight.ttf') format('truetype');
-    font-weight: 200;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Light.ttf') format('truetype');
-    font-weight: 300;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Regular.ttf') format('truetype');
-    font-weight: 400;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Medium.ttf') format('truetype');
-    font-weight: 500;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-SemiBold.ttf') format('truetype');
-    font-weight: 600;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Bold.ttf') format('truetype');
-    font-weight: 700;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-ExtraBold.ttf') format('truetype');
-    font-weight: 800;
-  }
-  
-  @font-face {
-    font-family: 'Kalameh';
-    src: url('~/assets/fonts/Kalameh-Black.ttf') format('truetype');
-    font-weight: 900;
-  }
-  
-  /* Set Kalameh as the default font */
-  html, body {
-    font-family: 'Kalameh', sans-serif;
-  }
-  
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-ExtraLight.ttf") format("truetype");
+  font-weight: 200;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Light.ttf") format("truetype");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Medium.ttf") format("truetype");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+}
+
+@font-face {
+  font-family: "Kalameh";
+  src: url("~/assets/fonts/Kalameh-Black.ttf") format("truetype");
+  font-weight: 900;
+}
+
+/* Set Kalameh as the default font */
+html,
+body {
+  font-family: "Kalameh", sans-serif;
+}

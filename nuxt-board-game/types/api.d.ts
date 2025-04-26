@@ -33,7 +33,7 @@ export type Boardgame = {
   users_rated: number;
   rating_average: number;
   bgg_rank: number;
-  complexity_average: number;
+  complexity_average: string;
   owend_users: number;
   mechanics: string[];
   domins: string[];
