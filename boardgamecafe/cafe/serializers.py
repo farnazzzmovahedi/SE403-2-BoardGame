@@ -103,3 +103,12 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
     def to_representation(self, instance):
         # استفاده از CafeGameSerializer برای نمایش پاسخ
         return CafeGameSerializer(instance).data
+
+
+class CafeGameEditSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CafeGame
+        fields = ['count']
+        extra_kwargs = {
+            'count': {'required': True, 'min_value': 0}
+        }

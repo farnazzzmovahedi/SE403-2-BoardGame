@@ -2,7 +2,7 @@
 from django.urls import path
 from games.views import GameListView
 from users.views import UserProfileView
-from .views import CafeGamesView, AddGameToCafeView, AddNewGameToCafeView
+from .views import CafeGamesView, AddGameToCafeView, AddNewGameToCafeView, EditCafeGameView
 
 urlpatterns = [
     path('me/', UserProfileView.as_view(), name='user-profile'),
@@ -11,5 +11,6 @@ urlpatterns = [
 
     path('add-game-to-cafe/', AddGameToCafeView.as_view(), name='add-game-to-cafe'),
     path('add-new-game-to-cafe/', AddNewGameToCafeView.as_view(), name='add-new-game-to-cafe'),
+    path('cafe/edit-game/cafe/<int:cafe_id>/game/<str:game_name>/', EditCafeGameView.as_view(), name='edit-cafe-game'),
 
 ]
