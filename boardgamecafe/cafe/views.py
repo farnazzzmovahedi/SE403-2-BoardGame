@@ -1,96 +1,62 @@
-# cafe/views.py
-from rest_framework import generics
+from rest_framework import viewsets, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
-from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer
-from django.http import Http404
 from rest_framework.response import Response
-from rest_framework.views import APIView
-from cafe.models import CafeGame, Cafe
-from games.serializers import GameSerializer
-from rest_framework import status
-from django.core.exceptions import ObjectDoesNotExist
-from .models import Game
+from .models import Cafe, CafeGame
+from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer
+from django.shortcuts import get_object_or_404
+from rest_framework.decorators import action
 
-
-class ShowCafeGamesView(APIView):
+class CafeGameViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request, cafe_id):
-        try:
-            cafe = Cafe.objects.get(cafe_id=cafe_id)
-        except Cafe.DoesNotExist:
-            return Response({"error": "Cafe not found"}, status=status.HTTP_404_NOT_FOUND)
+    def list(self, request, cafe_id=None):
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(request.user, cafe)
 
-        user = request.user
-        if not (user.cafe == cafe):
-            return Response({"error": "You are not authorized to view this cafe's games"}, status=status.HTTP_403_FORBIDDEN)
-
-        cafe_games = CafeGame.objects.filter(cafe_id=cafe_id).select_related('game')
+        cafe_games = CafeGame.objects.filter(cafe=cafe).select_related('game')
         if not cafe_games.exists():
             return Response({"error": "No games found for this cafe"}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = CafeGameSerializer(cafe_games, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.data)
 
+    def create(self, request, cafe_id=None):
+        serializer = CafeGameSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class AddGameToCafeView(generics.CreateAPIView):
-    queryset = CafeGame.objects.all()
-    serializer_class = CafeGameSerializer
-    permission_classes = [IsAuthenticated]
+    @action(detail=False, methods=['post'], url_path='add-new')
+    def add_new_game(self, request, cafe_id=None):
+        """Add completely new game to the cafe (game not exists yet)."""
+        serializer = AddNewGameToCafeSerializer(data=request.data)
+        if serializer.is_valid():
+            instance = serializer.save()
+            return Response(CafeGameSerializer(instance).data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    def update(self, request, cafe_id=None, pk=None):
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(request.user, cafe)
 
-class AddNewGameToCafeView(generics.CreateAPIView):
-    queryset = CafeGame.objects.all()
-    serializer_class = AddNewGameToCafeSerializer
-    permission_classes = [IsAuthenticated]
-
-
-class EditCafeGameView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def put(self, request, cafe_id, game_name):
-        try:
-            cafe = Cafe.objects.get(cafe_id=cafe_id)
-        except Cafe.DoesNotExist:
-            return Response({"error": "Cafe not found"}, status=status.HTTP_404_NOT_FOUND)
-
-        user = request.user
-        if not (user.cafe == cafe):
-            return Response({"error": "You are not authorized to edit this cafe"}, status=status.HTTP_403_FORBIDDEN)
-
-        try:
-            cafe_game = CafeGame.objects.get(cafe_id=cafe_id, game__name=game_name)
-        except ObjectDoesNotExist:
-            return Response({"error": "Game not found"}, status=status.HTTP_404_NOT_FOUND)
+        cafe_game = get_object_or_404(CafeGame, cafe_id=cafe_id, cafe_game_id=pk)
 
         serializer = CafeGameEditSerializer(cafe_game, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
-            return Response({"status": "Game count updated", "count": cafe_game.count}, status=status.HTTP_200_OK)
+            return Response({"status": "Game count updated", "count": cafe_game.count})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    def destroy(self, request, cafe_id=None, pk=None):
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(request.user, cafe)
 
-class DeleteCafeGameView(APIView):
-    permission_classes = [IsAuthenticated]  # فقط کاربران لاگین‌شده
-
-    def delete(self, request, cafe_id, game_name):
-        # پیدا کردن کافه
-        try:
-            cafe = Cafe.objects.get(cafe_id=cafe_id)
-        except Cafe.DoesNotExist:
-            return Response({"error": "Cafe not found"}, status=status.HTTP_404_NOT_FOUND)
-
-        # چک کردن اینکه کاربر به کافه ربط داره و نقشش owner یا employee است
-        user = request.user
-        if not (user.cafe == cafe):
-            return Response({"error": "You are not authorized to delete this game"}, status=status.HTTP_403_FORBIDDEN)
-
-        # پیدا کردن CafeGame
-        try:
-            cafe_game = CafeGame.objects.get(cafe_id=cafe_id, game__name=game_name)
-        except ObjectDoesNotExist:
-            return Response({"error": "Game not found"}, status=status.HTTP_404_NOT_FOUND)
-
-        # حذف CafeGame
+        cafe_game = get_object_or_404(CafeGame, cafe_id=cafe_id, cafe_game_id=pk)
         cafe_game.delete()
-        return Response({"status": "Game deleted successfully"}, status=status.HTTP_200_OK)
+        return Response({"status": "Game deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
+
+    def check_user_permission(self, user, cafe):
+        if user.cafe != cafe:
+            raise PermissionDenied("You are not authorized to access this cafe")
