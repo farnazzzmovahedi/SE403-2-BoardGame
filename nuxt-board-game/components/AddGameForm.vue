@@ -8,6 +8,32 @@
     <!-- راست -->
     <div class="flex-1 bg-white p-6 rounded-[2.5rem] shadow-md">
       <h3 class="text-lg font-bold mb-4">مشخصات اصلی</h3>
+      <el-form-item>
+        <div class="flex justify-center w-full">
+          <el-upload
+            class="upload-demo !rounded-3xl"
+            drag
+            action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+            multiple
+          >
+            <Icon
+              class="text-[#A8ABB2]"
+              size="70"
+              name="garden:cloud-upload-26"
+            />
+            <div class="el-upload__text">
+              فایل را به اینجا بکشید یا <em>برای آپلود کلیک کنید</em>
+            </div>
+            <template #tip>
+              <div class="el-upload__tip flex justify-center">
+                <div class="text-sm">
+                  فایل‌های jpg/png با حجم کمتر از 500 کیلوبایت.
+                </div>
+              </div>
+            </template>
+          </el-upload>
+        </div>
+      </el-form-item>
 
       <!-- نام بازی (با اتوکامپلیت) -->
       <el-form-item label="نام بازی">
@@ -67,77 +93,126 @@
     </div>
 
     <!-- چپ -->
-    <div class="flex-[1.8] bg-white p-6 rounded-[2.5rem] shadow-md">
+    <div class="flex-[1.8] bg-white p-6 rounded-[2.5rem] shadow-md mr-14">
       <h3 class="text-lg font-bold mb-4">جزئیات بیشتر</h3>
 
-      <!-- تعداد بازیکنان -->
-      <el-form-item label="حداقل بازیکن">
-        <el-input-number
-          v-model="form.min_players"
-          :min="1"
-          class="w-full"
-          controls-position="right"
-        />
-      </el-form-item>
+      <div class="flex gap-9">
+        <!-- تعداد بازیکنان -->
+        <el-form-item label="حداقل بازیکن">
+          <template #label>
+            <div class="flex gap-2 items-center">
+              <Icon
+                class="text-[#A8ABB2]"
+                size="20"
+                name="ic:baseline-people-alt"
+              ></Icon>
+              <div>حداقل بازیکن</div>
+            </div>
+          </template>
+          <el-input-number
+            v-model="form.min_players"
+            :min="1"
+            :max="form.max_players || undefined"
+            class="w-full"
+          />
+        </el-form-item>
 
-      <el-form-item label="حداکثر بازیکن">
-        <el-input-number
-          v-model="form.max_players"
-          :min="1"
-          class="w-full"
-          controls-position="right"
-        />
-      </el-form-item>
+        <div class="flex items-center">تا</div>
+
+        <el-form-item label="حداکثر بازیکن">
+          <el-input-number
+            v-model="form.max_players"
+            :min="form.min_players || 1"
+            class="w-full"
+          />
+        </el-form-item>
+      </div>
 
       <!-- تاریخ انتشار -->
-      <el-form-item label="سال انتشار">
-        <el-input-number
+
+      <el-form-item>
+        <template #label>
+          <div class="flex gap-2 items-center">
+            <Icon
+              class="text-[#A8ABB2]"
+              size="20"
+              name="solar:calendar-bold"
+            ></Icon>
+            <div>سال انتشار</div>
+          </div>
+        </template>
+        <el-date-picker
           v-model="form.year_published"
-          :min="1900"
-          class="w-full"
-          controls-position="right"
+          type="year"
+          prefix-icon="false"
+          class="!w-96"
         />
       </el-form-item>
-
       <!-- تعداد نسخه‌های موجود -->
-      <el-form-item label="تعداد نسخه‌ها">
-        <el-input-number
-          v-model="form.owend_users"
-          :min="0"
-          class="w-full"
-          controls-position="right"
-        />
+      <el-form-item>
+        <template #label>
+          <div class="flex gap-2 items-center">
+            <Icon
+              class="text-[#A8ABB2]"
+              size="20"
+              name="solar:calendar-bold"
+            ></Icon>
+            <div>تعداد نسخه های موجود</div>
+          </div>
+        </template>
+        <el-input-number v-model="form.owend_users" :min="1" class="!w-96" />
       </el-form-item>
 
-      <!-- امتیاز بازی -->
-      <el-form-item label="امتیاز">
-        <el-input-number
-          v-model="form.rating_average"
-          :min="0"
-          :max="10"
-          :step="0.1"
-          class="w-full"
-          controls-position="right"
-        />
-      </el-form-item>
+      <div class="flex gap-7 ">
+        <!-- امتیاز بازی -->
+        <el-form-item label="امتیاز" class="!w-full ">
+          <template #label>
+            <div class="flex gap-2 items-center">
+              <Icon
+                class="text-[#A8ABB2]"
+                size="20"
+                name="material-symbols-light:kid-star"
+              ></Icon>
+              <div>امتیاز</div>
+            </div>
+          </template>
+          <el-input-number
+            v-model="form.rating_average"
+            :min="0"
+            :max="10"
+            :step="0.1"
+            class="!w-full flex-1"
+          ></el-input-number>
+        </el-form-item>
 
-      <!-- ژانر بازی -->
-      <el-form-item label="ژانر">
-        <el-select
-          v-model="form.domins"
-          multiple
-          placeholder="ژانر بازی را انتخاب کنید"
-          class="custom-input"
-          :style="{ '--el-border-radius-base': '0.7rem' }"
-        >
-          <el-option
-            v-for="genre in genres"
-            :key="genre"
-            :label="genre"
-            :value="genre"
-          />
-        </el-select>
-      </el-form-item>
+        <!-- ژانر بازی -->
+        <el-form-item label="ژانر">
+          <template #label>
+            <div class="flex gap-2 items-center">
+              <Icon
+                class="text-[#A8ABB2]"
+                size="20"
+                name="material-symbols:swords-rounded"
+              ></Icon>
+              <div>ژانر</div>
+            </div>
+          </template>
+          <el-select
+            v-model="form.domins"
+            multiple
+            placeholder="ژانر بازی را انتخاب کنید"
+            class="custom-input !w-96 flex-[1.9]"
+            :style="{ '--el-border-radius-base': '0.7rem' }"
+          >
+            <el-option
+              v-for="genre in genres"
+              :key="genre"
+              :label="genre"
+              :value="genre"
+            />
+          </el-select>
+        </el-form-item>
+      </div>
 
       <!-- توضیحات -->
       <el-form-item label="توضیحات">
@@ -173,7 +248,6 @@ const form = ref<Partial<Boardgame>>({
   play_time_minutes: 0,
   complexity_average: "easy",
   owend_users: 0,
-  rating_average: 0,
   domins: [],
   description: "",
 });

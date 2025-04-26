@@ -12,6 +12,12 @@
 .el-select__wrapper {
   height: 2.5rem !important;
 }
+.el-upload{
+  border-radius: 0.7rem;
+}
+.el-date-picker{
+  direction: ltr;
+}
 
 /*
 .dark {
