@@ -2,8 +2,8 @@ from rest_framework import viewsets, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from .models import Cafe, CafeGame
-from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer
+from .models import Cafe, CafeGame, Table
+from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import action
 
@@ -56,6 +56,22 @@ class CafeGameViewSet(viewsets.ViewSet):
         cafe_game = get_object_or_404(CafeGame, cafe_id=cafe_id, cafe_game_id=pk)
         cafe_game.delete()
         return Response({"status": "Game deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
+
+    def check_user_permission(self, user, cafe):
+        if user.cafe != cafe:
+            raise PermissionDenied("You are not authorized to access this cafe")
+
+
+class TableViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def list(self, request, cafe_id=None):
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(request.user, cafe)
+
+        tables = Table.objects.filter(cafe=cafe)
+        serializer = TableSerializer(tables, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:

@@ -1,7 +1,7 @@
 # cafe/serializers.py
 from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
-from .models import CafeGame, Cafe
+from .models import CafeGame, Cafe, Table
 from games.models import Game
 
 
@@ -112,3 +112,10 @@ class CafeGameEditSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             'count': {'required': True, 'min_value': 0}
         }
+
+
+class TableSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Table
+        fields = ['table_id', 'table_number', 'capacity', 'status']
+        read_only_fields = ['table_id']
