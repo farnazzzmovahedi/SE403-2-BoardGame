@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.utils import timezone
 
 from cafe.models import Table, TableStatus
-from .models import Session, Reservation, ReservationStatus
+from .models import Session, Reservation, ReservationStatus, SessionCustomer
 
 
 class SessionCreateSerializer(serializers.ModelSerializer):
@@ -135,3 +135,49 @@ class EndSessionSerializer(serializers.Serializer):
         table.save()
 
         return session
+
+
+class EndCustomerSessionSerializer(serializers.Serializer):
+    customer_id = serializers.IntegerField()
+    leave_time = serializers.DateTimeField(default=timezone.now)
+
+    def validate(self, data):
+        # پیدا کردن SessionCustomer
+        try:
+            customer = SessionCustomer.objects.get(customer_id=data['customer_id'])
+        except SessionCustomer.DoesNotExist:
+            raise serializers.ValidationError({"customer_id": "Customer not found"})
+
+        # چک کردن اینکه مشتری قبلاً سشن رو ترک نکرده
+        if customer.leave_time is not None:
+            raise serializers.ValidationError({"customer_id": "Customer has already left the session"})
+
+        # چک کردن زمان ترک
+        leave_time = data['leave_time']
+        if leave_time < customer.join_time:
+            raise serializers.ValidationError({"leave_time": "Leave time cannot be before join time"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"customer_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق داره
+        session = customer.session
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"customer_id": "Session does not belong to your cafe"})
+
+        # ذخیره customer برای استفاده در متد save
+        self._validated_customer = customer
+        return data
+
+    def save(self):
+        customer = self._validated_customer
+        leave_time = self.validated_data['leave_time']
+
+        # تنظیم leave_time برای مشتری
+        customer.leave_time = leave_time
+        customer.save()
+
+        return customer
