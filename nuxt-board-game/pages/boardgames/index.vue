@@ -1,5 +1,6 @@
 <template>
-  <div class="py-20 px-10">
+  <AddGameForm v-if="isAddGameModalOpen" />
+  <div v-else class="py-20 px-10">
     <div
       class="grid gap-y-28 gap-x-36 grid-cols-4 grid-rows-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 mb-8"
     >
@@ -23,8 +24,12 @@
       class="flex justify-center bottom-0 relative items-center"
       style="direction: ltr"
     />
-    <div class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center" v-else>
-      <Icon size="100" class="text-primary" name="material-symbols:sad-tab"> </Icon>
+    <div
+      class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center"
+      v-else
+    >
+      <Icon size="100" class="text-primary" name="material-symbols:sad-tab">
+      </Icon>
       <h1 class="text-grayText">موردی یافت نشد</h1>
     </div>
   </div>
@@ -36,9 +41,9 @@ import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 
-import { useSearchQuery } from '~/composables/useSearchQuery'
-
-const { searchQuery } = useSearchQuery()
+import { useSearchQuery } from "~/composables/useSearchQuery";
+const { isAddGameModalOpen } = useAddGame();
+const { searchQuery } = useSearchQuery();
 
 const filteredBoardGames = computed(() => {
   if (!searchQuery.value) return boardGames.value;
@@ -52,8 +57,6 @@ const paginatedBoardGames = computed(() => {
   return filteredBoardGames.value.slice(start, start + pageSize);
 });
 
-
-
 const { accessToken, user } = useAuth();
 
 const config = useRuntimeConfig();
@@ -63,7 +66,6 @@ const cafeId = user.value?.cafe?.cafe_id; // یا از route params بگیر
 const boardGames = ref<Boardgame[]>([]);
 const currentPage = ref(1);
 const pageSize = 8;
-
 
 onMounted(async () => {
   try {
@@ -93,7 +95,6 @@ onMounted(async () => {
 watch(searchQuery, () => {
   currentPage.value = 1;
 });
-
 </script>
 
 <style scoped>

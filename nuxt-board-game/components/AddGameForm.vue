@@ -48,17 +48,27 @@
 
       <!-- مدت زمان بازی -->
       <el-form-item label="مدت زمان (دقیقه)">
-        <el-input-number
+        <el-select
           v-model="form.play_time_minutes"
-          class="!w-full !rounded-lg"
-          controls-position="right"
-          :min="1"
-          :step="15"
+          placeholder="مدت زمان را انتخاب یا وارد کنید"
+          filterable
+          allow-create
+          :reserve-keyword="false"
+          default-first-option
+          :create-option="createOptionLabel"
+          class="w-full"
+          placement="bottom-start"
         >
           <template #prefix>
             <Icon size="25" name="material-symbols:alarm"></Icon>
           </template>
-        </el-input-number>
+          <el-option
+            v-for="option in timeOptions"
+            :key="option"
+            :label="formatTime(option)"
+            :value="option"
+          />
+        </el-select>
       </el-form-item>
 
       <!-- سطح دشواری -->
@@ -163,9 +173,9 @@
         <el-input-number v-model="form.owend_users" :min="1" class="!w-96" />
       </el-form-item>
 
-      <div class="flex gap-7 ">
+      <div class="flex gap-7">
         <!-- امتیاز بازی -->
-        <el-form-item label="امتیاز" class="!w-full ">
+        <el-form-item class="!w-full flex-1">
           <template #label>
             <div class="flex gap-2 items-center">
               <Icon
@@ -181,12 +191,12 @@
             :min="0"
             :max="10"
             :step="0.1"
-            class="!w-full flex-1"
+            class="!w-full"
           ></el-input-number>
         </el-form-item>
 
         <!-- ژانر بازی -->
-        <el-form-item label="ژانر">
+        <el-form-item class="!w-full flex-[3]">
           <template #label>
             <div class="flex gap-2 items-center">
               <Icon
@@ -201,7 +211,7 @@
             v-model="form.domins"
             multiple
             placeholder="ژانر بازی را انتخاب کنید"
-            class="custom-input !w-96 flex-[1.9]"
+            class="custom-input !w-full"
             :style="{ '--el-border-radius-base': '0.7rem' }"
           >
             <el-option
@@ -215,11 +225,21 @@
       </div>
 
       <!-- توضیحات -->
-      <el-form-item label="توضیحات">
+      <el-form-item>
+        <template #label>
+          <div class="flex gap-2 items-center">
+            <Icon
+              class="text-[#A8ABB2]"
+              size="20"
+              name="fluent:text-description-rtl-24-filled"
+            ></Icon>
+            <div>توضیحات بازی</div>
+          </div>
+        </template>
         <el-input
           v-model="form.description"
           type="textarea"
-          rows="4"
+          rows="10"
           placeholder="توضیحات بازی را وارد کنید"
         />
       </el-form-item>
@@ -228,72 +248,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { useFetch } from "#app";
-import type { Boardgame } from "~/types/api";
-import { useRuntimeConfig } from "#imports";
-import { useAuth } from "~/composables/useAuth"; // اگر import نداشتی، اضافه کن
-
-const { accessToken } = useAuth();
-
-// API Base
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
-
-// داده‌های فرم
-const form = ref<Partial<Boardgame>>({
-  name: "",
-  min_players: 1,
-  max_players: 4,
-  play_time_minutes: 0,
-  complexity_average: "easy",
-  owend_users: 0,
-  domins: [],
-  description: "",
-});
-
-// پیشنهاد‌های اتوکامپلیت
-const suggestions = ref<Boardgame[]>([]);
-
-// ژانرهای پیش‌فرض (برای el-select ژانرها)
-const genres = ["استراتژیک", "مهمانی", "کارت", "فکری", "خانوادگی", "کودک"];
-
-// تابع جستجوی اتوکامپلیت
-const searchGames = async (queryString: string) => {
-  if (!queryString) return [];
-
-  const token = accessToken.value || localStorage.getItem("accessToken");
-
-  const { data } = await useFetch<Boardgame[]>(
-    `${apiBase}cafes/games/search/`,
-    {
-      method: "POST",
-      body: { search: queryString },
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  return data.value ?? [];
-};
-
-// وقتی کاربر یک بازی رو انتخاب می‌کنه
-const onGameSelect = (item: Record<string, any>) => {
-  const game = item as Boardgame;
-
-  form.value.name = game.name;
-  form.value.min_players = game.min_players;
-  form.value.max_players = game.max_players;
-  form.value.play_time_minutes = game.play_time_minutes;
-  form.value.year_published = game.year_published;
-  form.value.min_age = game.min_age;
-  form.value.description = game.description;
-  form.value.rating_average = game.rating_average;
-  form.value.complexity_average = game.complexity_average;
-  form.value.owend_users = game.owend_users;
-  form.value.domins = game.domins;
-};
+const {
+  form,
+  timeOptions,
+  genres,
+  searchGames,
+  onGameSelect,
+  submitForm,
+  createOptionLabel,
+  formatTime,
+} = useAddGame();
 </script>
 
 <style></style>

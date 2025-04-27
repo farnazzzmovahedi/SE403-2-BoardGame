@@ -4,7 +4,10 @@
     style="height: 50px"
   >
     <!-- Title -->
-    <div class="text-[#282828C2] font-bold text-2xl">
+    <div v-if="isAddGameModalOpen" class="text-[#282828C2] font-bold text-2xl">
+      بازی جدید
+    </div>
+    <div v-else class="text-[#282828C2] font-bold text-2xl">
       {{ pageTitle }}
     </div>
 
@@ -38,17 +41,31 @@
 
     <!-- Insert and Notification Buttons Container -->
     <div class="flex items-center gap-4">
-      <!-- Insert Button -->
+      <!-- Second Button -->
       <button
-        v-if="isBoardgamesPage || isMenuPage"
+        v-if="isAddGameModalOpen"
+        class="text-white w-10 h-10 rounded-full bg-primary flex items-center justify-center"
+        @click="onSaveNewGame"
+      >
+        <Icon name="lets-icons:save-fill" size="30" />
+      </button>
+      <button
+        v-else-if="isBoardgamesPage || isMenuPage"
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center"
-        @click="onInsertClick"
+        @click="openAddGameModal"
       >
         <Icon name="material-symbols:add-circle-rounded" size="30" />
       </button>
 
-      <!-- Notification Icon -->
-      <div class="relative cursor-pointer">
+      <!-- First Icon -->
+      <button
+        v-if="isAddGameModalOpen"
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1"
+        @click="closeAddGameModal"
+      >
+        <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
+      </button>
+      <div v-else class="relative cursor-pointer">
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative"
         >
@@ -68,9 +85,12 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 
-import { useSearchQuery } from '~/composables/useSearchQuery'
+import { useSearchQuery } from "~/composables/useSearchQuery";
 
-const { searchQuery } = useSearchQuery()
+const { searchQuery } = useSearchQuery();
+
+const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
+  useAddGame();
 
 
 
