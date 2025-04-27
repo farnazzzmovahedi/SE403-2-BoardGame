@@ -16,7 +16,7 @@ class Reservation(models.Model):
     customer_name = models.CharField(max_length=100)
     customer_phone = models.CharField(max_length=50)
     start_time = models.DateTimeField()
-    end_time = models.DateTimeField()
+    end_time = models.DateTimeField(null=True, blank=True)
     number_of_people = models.IntegerField()
     status = models.ForeignKey(ReservationStatus, on_delete=models.CASCADE, default='رزرو شده')
     created_at = models.DateTimeField(default=timezone.now)

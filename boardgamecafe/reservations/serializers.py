@@ -67,3 +67,71 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             start_time=validated_data['start_time']
         )
         return session
+
+
+class EndSessionSerializer(serializers.Serializer):
+    session_id = serializers.IntegerField()
+    end_time = serializers.DateTimeField(default=timezone.now)
+
+    def validate(self, data):
+        # پیدا کردن Session
+        try:
+            session = Session.objects.get(session_id=data['session_id'])
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
+
+        # چک کردن اینکه سشن قبلاً پایان نیافته
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # چک کردن زمان پایان
+        end_time = data['end_time']
+        if end_time < session.start_time:
+            raise serializers.ValidationError({"end_time": "End time cannot be before start time"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق داره
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
+
+        # ذخیره session برای استفاده در متد save
+        self._validated_session = session
+        return data
+
+    def save(self):
+        session = self._validated_session
+        end_time = self.validated_data['end_time']
+
+        # تنظیم end_time برای سشن
+        session.end_time = end_time
+        session.save()
+
+        # آپدیت وضعیت رزرو اگه وجود داشته باشه
+        if session.reservation:
+            reservation = session.reservation
+            reservation.status = ReservationStatus.objects.get(name="تکمیل شده")
+            reservation.save()
+
+        # آپدیت وضعیت میز
+        table = session.table
+        # چک کردن رزروهای فعال برای میز (به جز رزرو فعلی که ممکنه به تازگی تکمیل شده باشه)
+        current_time = timezone.now()
+        active_reservations = Reservation.objects.filter(
+            table=table,
+            start_time__lte=current_time,
+            status__name="رزرو شده"
+        ).exclude(reservation_id=session.reservation_id if session.reservation else None)
+
+        # اگه رزرو فعال داره، وضعیت به "رزرو شده" برمی‌گرده
+        if active_reservations.exists():
+            table.status = TableStatus.objects.get(name="رزرو شده")
+        else:
+            table.status = TableStatus.objects.get(name="در دسترس")
+        table.save()
+
+        return session
