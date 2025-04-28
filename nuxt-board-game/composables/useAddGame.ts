@@ -165,7 +165,16 @@ export const useAddGame = () => {
   }
 
   // ژانرها
-  const genres = ["استراتژیک", "مهمانی", "کارت", "فکری", "خانوادگی", "کودک"];
+  const genres = [
+    "Strategy Games",
+    "Thematic Games",
+    "Wargames",
+    "Family Games",
+    "Customizable Games",
+    "Abstract Games",
+    "Party Games",
+    "Children's Games",
+  ];
 
   return {
     form,

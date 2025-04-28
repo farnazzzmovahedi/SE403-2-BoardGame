@@ -42,7 +42,7 @@ import type { GameItemResponse } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
-const { isAddGameModalOpen } = useAddGame();
+const { isAddGameModalOpen, closeAddGameModal } = useAddGame();
 const { searchQuery } = useSearchQuery();
 
 const filteredBoardGames = computed(() => {
@@ -68,6 +68,10 @@ const cafeId = user.value?.cafe?.cafe_id; // یا از route params بگیر
 const boardGames = ref<GameItemResponse[]>([]);
 const currentPage = ref(1);
 const pageSize = 8;
+
+onUnmounted(() => {
+  closeAddGameModal();
+});
 
 onMounted(async () => {
   try {
