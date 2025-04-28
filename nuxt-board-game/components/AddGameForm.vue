@@ -170,7 +170,7 @@
             <div>تعداد نسخه های موجود</div>
           </div>
         </template>
-        <el-input-number v-model="form.owend_users" :min="1" class="!w-96" />
+        <el-input-number v-model="count" :min="1" class="!w-96" />
       </el-form-item>
 
       <div class="flex gap-7">
@@ -252,9 +252,9 @@ const {
   form,
   timeOptions,
   genres,
+  count,
   searchGames,
   onGameSelect,
-  submitForm,
   createOptionLabel,
   formatTime,
 } = useAddGame();

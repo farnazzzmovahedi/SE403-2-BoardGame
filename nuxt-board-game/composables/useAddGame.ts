@@ -4,7 +4,28 @@ import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#imports";
 
+// ❗ متغیرهای مشترک باید خارج از تابع باشن
+const count = ref(1);
+
+const form = ref<Partial<Boardgame>>({
+  name: "",
+  min_players: 1,
+  max_players: 4,
+  complexity_average: "easy",
+  owend_users: 0,
+  domins: "",
+  description: "",
+  play_time_minutes: 15,
+  year_published: "1900",
+  rating_average: 0,
+  mechanics: "",
+  bgg_rank: 0,
+  min_age: 0,
+  users_rated: 0,
+});
+
 const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
+
 function openAddGameModal() {
   isAddGameModalOpen.value = true;
 }
@@ -12,22 +33,11 @@ function openAddGameModal() {
 function closeAddGameModal() {
   isAddGameModalOpen.value = false;
 }
-export function useAddGame() {
-  const { accessToken } = useAuth();
 
-  // داده‌های فرم
-  const form = ref<Partial<Boardgame>>({
-    name: "",
-    min_players: 1,
-    max_players: 4,
-    complexity_average: "easy",
-    owend_users: 0,
-    domins: [],
-    description: "",
-    play_time_minutes: 15,
-    year_published: 1900,
-    rating_average: 0,
-  });
+export const useAddGame = () => {
+  const { accessToken, user } = useAuth();
+  const config = useRuntimeConfig();
+  const apiBase = config.public.apiBase;
 
   // فرمت کردن زمان پیشفرض
   function formatTime(minutes: number): string {
@@ -42,7 +52,7 @@ export function useAddGame() {
     return `${hours} ساعت و ${remainingMinutes} دقیقه`;
   }
 
-  // فرمت کردن آپشن دستی کاربر
+  // ساخت لیبل برای آپشن دستی
   function createOptionLabel(query: string) {
     const num = parseInt(query, 10);
     if (!isNaN(num)) {
@@ -51,7 +61,7 @@ export function useAddGame() {
     return query;
   }
 
-  // گزینه‌های آماده
+  // گزینه‌های زمان بازی
   const timeOptions = [
     1,
     5,
@@ -63,9 +73,7 @@ export function useAddGame() {
     ...Array.from({ length: 36 }, (_, i) => 75 + i * 15),
   ];
 
-  const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase;
-  // تابع جستجوی اتوکامپلیت
+  // جستجوی بازی‌ها
   const searchGames = async (queryString: string) => {
     if (!queryString) return [];
 
@@ -85,7 +93,7 @@ export function useAddGame() {
     return data.value ?? [];
   };
 
-  // وقتی کاربر یک بازی رو انتخاب می‌کنه
+  // وقتی بازی انتخاب میشه
   const onGameSelect = (item: Record<string, any>) => {
     const game = item as Boardgame;
 
@@ -102,12 +110,25 @@ export function useAddGame() {
     form.value.domins = game.domins;
   };
 
+  // ذخیره بازی جدید
   async function saveNewGame() {
+    const token = accessToken.value || localStorage.getItem("accessToken");
+
     try {
-      const { data, error } = await useFetch("/api/boardgames", {
-        method: "POST",
-        body: form.value,
-      });
+      const { data, error } = await useFetch(
+        `${apiBase}cafes/${user.value?.cafe?.cafe_id}/games/add-new/`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: {
+            cafe: user.value?.cafe?.cafe_id,
+            game: form.value,
+            count: count.value,
+          },
+        }
+      );
 
       if (error.value) {
         console.error("خطا در ذخیره بازی:", error.value);
@@ -116,21 +137,24 @@ export function useAddGame() {
 
       console.log("بازی با موفقیت ذخیره شد:", data.value);
 
-      // بعد از ذخیره، فرم را ریست کن
+      // ریست کردن فرم و شمارنده
       form.value = {
         name: "",
         min_players: 1,
         max_players: 4,
         complexity_average: "easy",
         owend_users: 0,
-        domins: [],
+        domins: "",
         description: "",
         play_time_minutes: 15,
-        year_published: 1900,
+        year_published: "1900",
         rating_average: 0,
+        mechanics: "",
+        bgg_rank: 0,
+        min_age: 0,
+        users_rated: 0,
       };
-
-      // مودال رو ببند
+      count.value = 1;
       isAddGameModalOpen.value = false;
 
       return data.value;
@@ -140,11 +164,12 @@ export function useAddGame() {
     }
   }
 
-  // ژانرهای پیش‌فرض (برای el-select ژانرها)
+  // ژانرها
   const genres = ["استراتژیک", "مهمانی", "کارت", "فکری", "خانوادگی", "کودک"];
 
   return {
     form,
+    count,
     timeOptions,
     genres,
     isAddGameModalOpen,
@@ -154,6 +179,6 @@ export function useAddGame() {
     createOptionLabel,
     formatTime,
     openAddGameModal,
-    closeAddGameModal
+    closeAddGameModal,
   };
-}
+};

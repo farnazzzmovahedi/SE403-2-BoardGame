@@ -8,9 +8,9 @@
         v-for="game in paginatedBoardGames"
         :key="game.game_id"
         :image="'/images/boardgame-placeholder.png'"
-        :title="game.name"
-        :players="`${game.min_players}-${game.max_players}`"
-        :duration="Math.ceil(game.play_time_minutes / 60)"
+        :title="game.game_detail.name"
+        :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
+        :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
       />
     </div>
 
@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, getCurrentInstance } from "vue";
 import { useAuth } from "~/composables/useAuth";
-import type { Boardgame } from "~/types/api";
+import type { GameItemResponse } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
@@ -48,7 +48,9 @@ const { searchQuery } = useSearchQuery();
 const filteredBoardGames = computed(() => {
   if (!searchQuery.value) return boardGames.value;
   return boardGames.value.filter((game) =>
-    game.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    game.game_detail?.name
+      .toLowerCase()
+      .includes(searchQuery.value.toLowerCase())
   );
 });
 
@@ -63,7 +65,7 @@ const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
 const cafeId = user.value?.cafe?.cafe_id; // یا از route params بگیر
 
-const boardGames = ref<Boardgame[]>([]);
+const boardGames = ref<GameItemResponse[]>([]);
 const currentPage = ref(1);
 const pageSize = 8;
 
@@ -71,10 +73,10 @@ onMounted(async () => {
   try {
     const token = accessToken.value || localStorage.getItem("accessToken");
 
-    const { data, error } = await useFetch<Boardgame[]>(
+    const { data, error } = await useFetch<GameItemResponse[]>(
       `${apiBase}cafes/${cafeId}/games/`,
       {
-        method: "POST",
+        method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },

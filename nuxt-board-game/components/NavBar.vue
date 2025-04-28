@@ -45,7 +45,7 @@
       <button
         v-if="isAddGameModalOpen"
         class="text-white w-10 h-10 rounded-full bg-primary flex items-center justify-center"
-        @click="onSaveNewGame"
+        @click="saveNewGame"
       >
         <Icon name="lets-icons:save-fill" size="30" />
       </button>
