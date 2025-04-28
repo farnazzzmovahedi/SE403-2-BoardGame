@@ -82,7 +82,7 @@ export const useAddGame = () => {
     const token = accessToken.value || localStorage.getItem("accessToken");
 
     const { data } = await useFetch<Boardgame[]>(
-      `${apiBase}cafes/games/search/`,
+      `${apiBase}games/?search=${queryString}`,
       {
         method: "POST",
         body: { search: queryString },
