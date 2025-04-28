@@ -1,7 +1,10 @@
-# games/urls.py
-from django.urls import path
-from .views import GameListView
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+from .views import GameViewSet
+
+router = DefaultRouter()
+router.register(r'', GameViewSet, basename='games')
 
 urlpatterns = [
-    path('games/', GameListView.as_view(), name='game-list'),
+    path('', include(router.urls)),
 ]

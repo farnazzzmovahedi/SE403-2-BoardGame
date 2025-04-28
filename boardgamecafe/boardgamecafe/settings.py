@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',  # اضافه کردن DRF
     'rest_framework_simplejwt',  # اضافه کردن Simple JWT
+    'django_extensions',
     # 'cafe.apps.CafeConfig',
     'users',
     'cafe',
