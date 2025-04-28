@@ -14,7 +14,7 @@ urlpatterns = [
 
     # Apps
     path('api/', include('cafe.urls')),  # All cafe-related endpoints including games etc.
-    path('api/', include('games.urls')),  # Create a games/urls.py for GameListView and other games endpoints
+    path('api/games/', include('games.urls')),  # Create a games/urls.py for GameListView and other games endpoints
     path('api/', include('users.urls')),  # If you have user profile or registration views
     path('api/', include('reservations.urls')),
 ]
