@@ -38,10 +38,10 @@
       <!-- نام بازی (با اتوکامپلیت) -->
       <el-form-item label="نام بازی">
         <el-autocomplete
-          v-model="form.name"
-          :fetch-suggestions="searchGames"
+          v-model="state"
+          :fetch-suggestions="querySearchAsync"
           placeholder="نام بازی را وارد کنید"
-          @select="onGameSelect"
+          @select="handleSelect"
           class="custom-input"
         />
       </el-form-item>
@@ -248,6 +248,9 @@
 </template>
 
 <script setup lang="ts">
+const state = ref('');
+
+
 const {
   form,
   timeOptions,
@@ -257,6 +260,8 @@ const {
   onGameSelect,
   createOptionLabel,
   formatTime,
+  querySearchAsync,
+  handleSelect
 } = useAddGame();
 </script>
 

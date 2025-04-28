@@ -12,7 +12,7 @@ const form = ref<Partial<Boardgame>>({
   min_players: 1,
   max_players: 4,
   complexity_average: "easy",
-  owend_users: 0,
+  owned_users: 0,
   domins: "",
   description: "",
   play_time_minutes: 15,
@@ -24,18 +24,15 @@ const form = ref<Partial<Boardgame>>({
   users_rated: 0,
 });
 
-
-
 export const useAddGame = () => {
   const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
   function openAddGameModal() {
     isAddGameModalOpen.value = true;
   }
-  
+
   function closeAddGameModal() {
     isAddGameModalOpen.value = false;
   }
-  
 
   const { accessToken, user } = useAuth();
   const config = useRuntimeConfig();
@@ -81,36 +78,59 @@ export const useAddGame = () => {
 
     const token = accessToken.value || localStorage.getItem("accessToken");
 
-    const { data } = await useFetch<Boardgame[]>(
+    const { data, error } = await useFetch<Boardgame[]>(
       `${apiBase}games/?search=${queryString}`,
       {
-        method: "POST",
-        body: { search: queryString },
+        method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },
       }
     );
 
-    return data.value ?? [];
+    if (error.value) {
+      console.error("Fetch error:", error.value);
+      return [];
+    }
+
+    // دیتا رو اینجا تبدیل می‌کنیم
+    return (data.value ?? []).map((game) => ({
+      value: game.name, // چیزی که تو ساجست نشون میده
+      game: game, // خود بازی رو هم نگه میداریم برای استفاده بعدی
+    }));
+  };
+  const querySearchAsync = async (
+    queryString: string,
+    cb: (arg: any) => void
+  ) => {
+    const suggestions = await searchGames(queryString);
+    cb(suggestions);
   };
 
-  // وقتی بازی انتخاب میشه
-  const onGameSelect = (item: Record<string, any>) => {
-    const game = item as Boardgame;
-
-    form.value.name = game.name;
-    form.value.min_players = game.min_players;
-    form.value.max_players = game.max_players;
-    form.value.play_time_minutes = game.play_time_minutes;
-    form.value.year_published = game.year_published;
-    form.value.min_age = game.min_age;
-    form.value.description = game.description;
-    form.value.rating_average = game.rating_average;
-    form.value.complexity_average = game.complexity_average;
-    form.value.owend_users = game.owend_users;
-    form.value.domins = game.domins;
+  const handleSelect = (item: Record<string, any>) => {
+    const selectedGame = item.game as Boardgame;
+    
+    form.value = {
+      game_id: selectedGame.game_id,
+      name: selectedGame.name,
+      year_published: selectedGame.year_published?.toString() ?? '',
+      min_players: selectedGame.min_players,
+      max_players: selectedGame.max_players,
+      play_time_minutes: selectedGame.play_time_minutes,
+      min_age: selectedGame.min_age,
+      users_rated: selectedGame.users_rated,
+      rating_average: selectedGame.rating_average,
+      bgg_rank: selectedGame.bgg_rank,
+      complexity_average: selectedGame.complexity_average,
+      owned_users: selectedGame.owned_users,
+      mechanics: selectedGame.mechanics,
+      domins: selectedGame.domins, // ❗ دامنه (domain) که تو فرم به اشتباه نوشته بودی domins
+      description: selectedGame.description,
+    };
   };
+  
+
+
 
   // ذخیره بازی جدید
   async function saveNewGame() {
@@ -185,11 +205,12 @@ export const useAddGame = () => {
     genres,
     isAddGameModalOpen,
     searchGames,
-    onGameSelect,
     saveNewGame,
     createOptionLabel,
     formatTime,
     openAddGameModal,
     closeAddGameModal,
+    querySearchAsync,
+    handleSelect
   };
 };

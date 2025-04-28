@@ -34,7 +34,7 @@ export type Boardgame = {
   rating_average: number;
   bgg_rank: number;
   complexity_average: string;
-  owend_users: number;
+  owned_users: number;
   mechanics: string;
   domins: string;
 };
@@ -48,27 +48,3 @@ export type GameItemResponse = {
   in_use: number
 }
 
-{
-  "cafe_game_id": 2,
-  "cafe": 1,
-  "game": "Chutes and Ladders",
-  "game_detail": {
-      "game_id": 40685,
-      "name": "Chutes and Ladders",
-      "year_published": -200,
-      "min_players": 2,
-      "max_players": 6,
-      "play_time_minutes": 30,
-      "min_age": 3,
-      "users_rated": 3783,
-      "rating_average": 2.85567,
-      "bgg_rank": 20343,
-      "complexity_average": "easy",
-      "owned_users": 4400,
-      "mechanics": "Dice Rolling, Grid Movement, Race, Roll / Spin and Move, Square Grid",
-      "domains": "Children's Games",
-      "description": ""
-  },
-  "count": 2,
-  "in_use": 0
-}
