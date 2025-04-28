@@ -3,6 +3,10 @@ import { useFetch } from "#app";
 import { useAuth } from "~/composables/useAuth";
 import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#imports";
+import { watch } from "vue";
+
+// ...
+
 
 // ❗ متغیرهای مشترک باید خارج از تابع باشن
 const count = ref(1);
@@ -22,6 +26,15 @@ const form = ref<Partial<Boardgame>>({
   bgg_rank: 0,
   min_age: 0,
   users_rated: 0,
+});
+watch(() => form.value.year_published, (newVal) => {
+  if (!newVal) return;
+
+  if (Object.prototype.toString.call(newVal) === '[object Date]') {
+    form.value.year_published = (newVal as Date).getFullYear().toString();
+  } else if (typeof newVal === 'string') {
+    form.value.year_published = newVal.slice(0, 4);
+  }
 });
 
 export const useAddGame = () => {
@@ -107,6 +120,11 @@ export const useAddGame = () => {
     cb(suggestions);
   };
 
+  const handleInput = (val: string) => {
+    console.log('کاربر در حال تایپ:', val);
+    form.value.name = val;
+  };
+  
   const handleSelect = (item: Record<string, any>) => {
     const selectedGame = item.game as Boardgame;
     
@@ -211,6 +229,7 @@ export const useAddGame = () => {
     openAddGameModal,
     closeAddGameModal,
     querySearchAsync,
-    handleSelect
+    handleSelect,
+    handleInput
   };
 };

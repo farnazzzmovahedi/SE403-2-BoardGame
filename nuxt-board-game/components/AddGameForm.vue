@@ -42,6 +42,7 @@
           :fetch-suggestions="querySearchAsync"
           placeholder="نام بازی را وارد کنید"
           @select="handleSelect"
+          @change="handleInput"
           class="custom-input"
         />
       </el-form-item>
@@ -261,7 +262,8 @@ const {
   createOptionLabel,
   formatTime,
   querySearchAsync,
-  handleSelect
+  handleSelect,
+  handleInput
 } = useAddGame();
 </script>
 
