@@ -24,17 +24,19 @@ const form = ref<Partial<Boardgame>>({
   users_rated: 0,
 });
 
-const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
 
-function openAddGameModal() {
-  isAddGameModalOpen.value = true;
-}
-
-function closeAddGameModal() {
-  isAddGameModalOpen.value = false;
-}
 
 export const useAddGame = () => {
+  const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
+  function openAddGameModal() {
+    isAddGameModalOpen.value = true;
+  }
+  
+  function closeAddGameModal() {
+    isAddGameModalOpen.value = false;
+  }
+  
+
   const { accessToken, user } = useAuth();
   const config = useRuntimeConfig();
   const apiBase = config.public.apiBase;

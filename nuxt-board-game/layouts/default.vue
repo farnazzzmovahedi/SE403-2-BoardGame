@@ -15,11 +15,9 @@
 </template>
 
 <script setup lang="ts">
-import NavBar from '~/components/NavBar.vue';
-
-const { fetchUser } = useAuth();
+const { authInit } = useAuth();
 
 onMounted(() => {
-    fetchUser();
+  authInit();
 });
 </script>
