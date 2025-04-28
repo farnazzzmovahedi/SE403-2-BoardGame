@@ -131,11 +131,11 @@ export const useAddGame = () => {
       );
 
       if (error.value) {
-        console.error("خطا در ذخیره بازی:", error.value);
+        ElMessage.error("مشکل در ذخیره سازی");
         throw new Error("مشکل در ذخیره سازی");
       }
 
-      console.log("بازی با موفقیت ذخیره شد:", data.value);
+      ElMessage.success("بازی با موفقیت اضافه شد");
 
       // ریست کردن فرم و شمارنده
       form.value = {
