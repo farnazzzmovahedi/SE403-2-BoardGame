@@ -35,8 +35,8 @@ export type Boardgame = {
   bgg_rank: number;
   complexity_average: string;
   owned_users: number;
-  mechanics: string;
-  domins: string;
+  mechanics: string[];
+  domins: string[];
 };
 
 export type GameItemResponse = {

@@ -59,6 +59,7 @@
           :create-option="createOptionLabel"
           class="w-full"
           placement="bottom-start"
+          :disabled="isReadonly"
         >
           <template #prefix>
             <Icon size="25" name="material-symbols:alarm"></Icon>
@@ -75,6 +76,7 @@
       <!-- سطح دشواری -->
       <el-form-item label="سطح دشواری">
         <el-select
+          :disabled="isReadonly"
           v-model="form.complexity_average"
           class="!w-full"
           controls-position="right"
@@ -121,6 +123,7 @@
             </div>
           </template>
           <el-input-number
+            :disabled="isReadonly"
             v-model="form.min_players"
             :min="1"
             :max="form.max_players || undefined"
@@ -132,6 +135,7 @@
 
         <el-form-item label="حداکثر بازیکن">
           <el-input-number
+            :disabled="isReadonly"
             v-model="form.max_players"
             :min="form.min_players || 1"
             class="w-full"
@@ -157,6 +161,7 @@
           type="year"
           prefix-icon="false"
           class="!w-96"
+          :disabled="isReadonly"
         />
       </el-form-item>
       <!-- تعداد نسخه‌های موجود -->
@@ -188,6 +193,7 @@
             </div>
           </template>
           <el-input-number
+            :disabled="isReadonly"
             v-model="form.rating_average"
             :min="0"
             :max="10"
@@ -209,6 +215,7 @@
             </div>
           </template>
           <el-select
+            :disabled="isReadonly"
             v-model="form.domins"
             multiple
             placeholder="ژانر بازی را انتخاب کنید"
@@ -238,6 +245,7 @@
           </div>
         </template>
         <el-input
+          :disabled="isReadonly"
           v-model="form.description"
           type="textarea"
           rows="10"
@@ -249,21 +257,19 @@
 </template>
 
 <script setup lang="ts">
-const state = ref('');
-
+const state = ref("");
 
 const {
   form,
   timeOptions,
   genres,
   count,
-  searchGames,
-  onGameSelect,
+  isReadonly,
   createOptionLabel,
   formatTime,
   querySearchAsync,
   handleSelect,
-  handleInput
+  handleInput,
 } = useAddGame();
 </script>
 

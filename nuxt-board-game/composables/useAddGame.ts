@@ -5,9 +5,11 @@ import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#imports";
 import { watch } from "vue";
 
-// ...
-
-
+const { accessToken, user } = useAuth();
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
+const gameNames = ref<string[]>([]); // لیست فقط نام بازی‌ها برای چک کردن شباهت
+const isReadonly = ref(false);
 // ❗ متغیرهای مشترک باید خارج از تابع باشن
 const count = ref(1);
 
@@ -17,25 +19,84 @@ const form = ref<Partial<Boardgame>>({
   max_players: 4,
   complexity_average: "easy",
   owned_users: 0,
-  domins: "",
+  domins: ["dwd"],
   description: "",
   play_time_minutes: 15,
   year_published: "1900",
   rating_average: 0,
-  mechanics: "",
+  mechanics: [],
   bgg_rank: 0,
   min_age: 0,
   users_rated: 0,
 });
-watch(() => form.value.year_published, (newVal) => {
-  if (!newVal) return;
 
-  if (Object.prototype.toString.call(newVal) === '[object Date]') {
-    form.value.year_published = (newVal as Date).getFullYear().toString();
-  } else if (typeof newVal === 'string') {
-    form.value.year_published = newVal.slice(0, 4);
+watch(
+  () => form.value.domins,
+  (newVal) => {
+    console.log("آرایه ژانرها:", newVal); // ببینید مقدار آرایه بعد از انتخاب‌ها چطور میشه
   }
-});
+);
+
+watch(
+  () => form.value.year_published,
+  (newVal) => {
+    if (!newVal) return;
+
+    if (Object.prototype.toString.call(newVal) === "[object Date]") {
+      form.value.year_published = (newVal as Date).getFullYear().toString();
+    } else if (typeof newVal === "string") {
+      form.value.year_published = newVal.slice(0, 4);
+    }
+  }
+);
+import { computed } from "vue";
+
+watch(
+  () => form.value.name,
+  async (newName) => {
+    const trimmedName = newName?.trim();
+    if (!trimmedName) return;
+
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    const { data, error } = await useFetch<Boardgame[]>(
+      `${apiBase}games/?search=${trimmedName}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const found = (data.value ?? []).find(
+      (game) => game.name.toLowerCase() === trimmedName.toLowerCase()
+    );
+
+    if (found) {
+      form.value = {
+        game_id: found.game_id,
+        name: found.name,
+        year_published: found.year_published?.toString() ?? "",
+        min_players: found.min_players,
+        max_players: found.max_players,
+        play_time_minutes: found.play_time_minutes,
+        min_age: found.min_age,
+        users_rated: found.users_rated,
+        rating_average: found.rating_average,
+        bgg_rank: found.bgg_rank,
+        complexity_average: found.complexity_average,
+        owned_users: found.owned_users,
+        mechanics: found.mechanics,
+        domins: found.domins,
+        description: found.description,
+      };
+      isReadonly.value = true;
+    } else {
+      isReadonly.value = false;
+    }
+  },
+  { immediate: false }
+);
 
 export const useAddGame = () => {
   const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
@@ -47,9 +108,7 @@ export const useAddGame = () => {
     isAddGameModalOpen.value = false;
   }
 
-  const { accessToken, user } = useAuth();
-  const config = useRuntimeConfig();
-  const apiBase = config.public.apiBase;
+
 
   // فرمت کردن زمان پیشفرض
   function formatTime(minutes: number): string {
@@ -85,6 +144,7 @@ export const useAddGame = () => {
     ...Array.from({ length: 36 }, (_, i) => 75 + i * 15),
   ];
 
+
   // جستجوی بازی‌ها
   const searchGames = async (queryString: string) => {
     if (!queryString) return [];
@@ -106,6 +166,8 @@ export const useAddGame = () => {
       return [];
     }
 
+    gameNames.value = (data.value ?? []).map((game) => game.name);
+
     // دیتا رو اینجا تبدیل می‌کنیم
     return (data.value ?? []).map((game) => ({
       value: game.name, // چیزی که تو ساجست نشون میده
@@ -121,17 +183,17 @@ export const useAddGame = () => {
   };
 
   const handleInput = (val: string) => {
-    console.log('کاربر در حال تایپ:', val);
     form.value.name = val;
+    isReadonly.value = gameNames.value.includes(val.trim());
   };
-  
+
   const handleSelect = (item: Record<string, any>) => {
     const selectedGame = item.game as Boardgame;
-    
+
     form.value = {
       game_id: selectedGame.game_id,
       name: selectedGame.name,
-      year_published: selectedGame.year_published?.toString() ?? '',
+      year_published: selectedGame.year_published?.toString() ?? "",
       min_players: selectedGame.min_players,
       max_players: selectedGame.max_players,
       play_time_minutes: selectedGame.play_time_minutes,
@@ -145,10 +207,10 @@ export const useAddGame = () => {
       domins: selectedGame.domins, // ❗ دامنه (domain) که تو فرم به اشتباه نوشته بودی domins
       description: selectedGame.description,
     };
+    if (!gameNames.value.includes(selectedGame.name)) {
+      gameNames.value.push(selectedGame.name);
+    }
   };
-  
-
-
 
   // ذخیره بازی جدید
   async function saveNewGame() {
@@ -183,13 +245,13 @@ export const useAddGame = () => {
         min_players: 1,
         max_players: 4,
         complexity_average: "easy",
-        owend_users: 0,
-        domins: "",
+        owned_users: 0,
+        domins: [],
         description: "",
         play_time_minutes: 15,
         year_published: "1900",
         rating_average: 0,
-        mechanics: "",
+        mechanics: [],
         bgg_rank: 0,
         min_age: 0,
         users_rated: 0,
@@ -222,6 +284,7 @@ export const useAddGame = () => {
     timeOptions,
     genres,
     isAddGameModalOpen,
+    isReadonly,
     searchGames,
     saveNewGame,
     createOptionLabel,
@@ -230,6 +293,6 @@ export const useAddGame = () => {
     closeAddGameModal,
     querySearchAsync,
     handleSelect,
-    handleInput
+    handleInput,
   };
 };
