@@ -204,7 +204,7 @@ export const useAddGame = () => {
       complexity_average: selectedGame.complexity_average,
       owned_users: selectedGame.owned_users,
       mechanics: selectedGame.mechanics,
-      domins: selectedGame.domins, // ❗ دامنه (domain) که تو فرم به اشتباه نوشته بودی domins
+      domins: selectedGame.domins,
       description: selectedGame.description,
     };
     if (!gameNames.value.includes(selectedGame.name)) {
