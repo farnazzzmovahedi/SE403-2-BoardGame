@@ -2,7 +2,8 @@
   <div class="flex flex-row gap-8 h-[42rem]">
     <!-- Game Image Container -->
     <div class="relative w-64 h-full flex items-center justify-center overflow-hidden">
-      <div class="absolute inset-0 bg-[#C6E6E5] rounded-[80px] z-0"></div>
+      <!--<div class="absolute inset-0 rounded-[80px] z-0"></div>-->
+      <div class = "absolute bg-[#C6E6E5] w-[85%] h-full rounded-[80px]"></div>
       <div class="relative z-10">
         <img
           src="@/assets/images/wingspan.png"
