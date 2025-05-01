@@ -218,7 +218,7 @@ export const useAddGame = () => {
 
     try {
       const { data, error } = await useFetch(
-        `${apiBase}cafes/${user.value?.cafe?.cafe_id}/games/add-new/`,
+        `${apiBase}cafes/${user.value?.cafe?.cafe_id}/games/`,
         {
           method: "POST",
           headers: {
