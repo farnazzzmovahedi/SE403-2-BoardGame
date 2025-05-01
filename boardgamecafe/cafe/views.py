@@ -2,10 +2,13 @@ from rest_framework import viewsets, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+
+from games.models import Game
+from games.serializers import GameSerializer
 from .models import Cafe, CafeGame, Table
 from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer
 from django.shortcuts import get_object_or_404
-from rest_framework.decorators import action
+
 
 class CafeGameViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
@@ -22,20 +25,45 @@ class CafeGameViewSet(viewsets.ViewSet):
         return Response(serializer.data)
 
     def create(self, request, cafe_id=None):
-        serializer = CafeGameSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(request.user, cafe)
 
-    @action(detail=False, methods=['post'], url_path='add-new')
-    def add_new_game(self, request, cafe_id=None):
-        """Add completely new game to the cafe (game not exists yet)."""
-        serializer = AddNewGameToCafeSerializer(data=request.data)
-        if serializer.is_valid():
-            instance = serializer.save()
-            return Response(CafeGameSerializer(instance).data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        # استفاده از AddNewGameToCafeSerializer برای گرفتن اطلاعات بازی
+        serializer = AddNewGameToCafeSerializer(data=request.data, context={'request': request})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        # استخراج داده‌ها
+        game_data = serializer.validated_data['game']
+        count = serializer.validated_data['count']
+
+        # سرچ نام بازی توی جدول Game
+        game_name = game_data.get('name')
+        try:
+            game = Game.objects.get(name=game_name)
+        except Game.DoesNotExist:
+            # اگه بازی وجود نداشت، بازی جدید بساز
+            game_serializer = GameSerializer(data=game_data)
+            game_serializer.is_valid(raise_exception=True)
+            game = game_serializer.save()
+
+        # چک کردن اینکه بازی قبلاً به کافه اضافه نشده
+        if CafeGame.objects.filter(cafe=cafe, game=game).exists():
+            return Response(
+                {"error": "این بازی قبلاً به این کافه اضافه شده است."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # اضافه کردن بازی به CafeGame
+        cafe_game = CafeGame.objects.create(
+            cafe=cafe,
+            game=game,
+            count=count,
+            in_use=0
+        )
+
+        # برگرداندن پاسخ با CafeGameSerializer
+        return Response(CafeGameSerializer(cafe_game).data, status=status.HTTP_201_CREATED)
 
     def update(self, request, cafe_id=None, pk=None):
         cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
@@ -76,3 +104,4 @@ class TableViewSet(viewsets.ViewSet):
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:
             raise PermissionDenied("You are not authorized to access this cafe")
+        
