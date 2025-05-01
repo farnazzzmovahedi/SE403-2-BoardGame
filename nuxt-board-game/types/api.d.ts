@@ -43,7 +43,7 @@ export type GameItemResponse = {
   cafe_game_id: number,
   cafe: number,
   game: string,
-  game_detail: Boardgame | null,
+  game_detail: Boardgame,
   count: number,
   in_use: number
 }

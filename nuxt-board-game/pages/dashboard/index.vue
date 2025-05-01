@@ -1,5 +1,5 @@
 <template>
-  <FilterBar></FilterBar>
+  <FilterBar/>
 </template>
 
 <script setup></script>
