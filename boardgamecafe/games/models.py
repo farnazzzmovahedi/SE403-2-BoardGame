@@ -4,7 +4,7 @@ from django.db import models
 class Game(models.Model):
     game_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
-    year_published = models.IntegerField(null=True, blank=True)
+    year_published = models.CharField(max_length=10, null=True, blank=True)
     min_players = models.IntegerField(null=True, blank=True)
     max_players = models.IntegerField(null=True, blank=True)
     play_time_minutes = models.IntegerField(null=True, blank=True)
@@ -14,8 +14,8 @@ class Game(models.Model):
     bgg_rank = models.IntegerField(null=True, blank=True)
     complexity_average = models.CharField(null=True, blank=True)
     owned_users = models.IntegerField(null=True, blank=True)
-    mechanics = models.CharField(max_length=255, blank=True, default='')
-    domains = models.CharField(max_length=255, blank=True, default='')
+    mechanics = models.JSONField(default=list, blank=True)
+    domains = models.JSONField(default=list, blank=True)
     description = models.TextField(default='')
 
     def __str__(self):
