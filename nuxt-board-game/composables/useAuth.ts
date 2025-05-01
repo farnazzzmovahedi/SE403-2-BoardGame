@@ -9,8 +9,20 @@ export const useAuth = () => {
 
   const config = useRuntimeConfig();
   const apiBase = config.public.apiBase;
-
   const router = useRouter();
+
+  // 👉 متود برای initialize کردن اطلاعات از localStorage
+  const authInit = () => {
+    if (process.client) {
+      const savedAccessToken = localStorage.getItem('accessToken');
+      const savedRefreshToken = localStorage.getItem('refreshToken');
+      const savedUser = localStorage.getItem('user');
+
+      if (savedAccessToken) accessToken.value = savedAccessToken;
+      if (savedRefreshToken) refreshToken.value = savedRefreshToken;
+      if (savedUser) user.value = JSON.parse(savedUser);
+    }
+  };
 
   const login = async (username: string, password: string) => {
     try {
@@ -27,12 +39,12 @@ export const useAuth = () => {
       accessToken.value = data.value.access;
       refreshToken.value = data.value.refresh;
 
-      localStorage.setItem('accessToken', data.value.access);
-      localStorage.setItem('refreshToken', data.value.refresh);
+      if (process.client) {
+        localStorage.setItem('accessToken', data.value.access);
+        localStorage.setItem('refreshToken', data.value.refresh);
+      }
 
-      // بعد از login اطلاعات کاربر رو بگیر
       await fetchUser();
-
       router.push('/dashboard');
     } catch (err) {
       throw err;
@@ -43,16 +55,20 @@ export const useAuth = () => {
     accessToken.value = null;
     refreshToken.value = null;
     user.value = null;
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+
+    if (process.client) {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('user');
+    }
+
     router.push('/login');
   };
 
   const fetchUser = async () => {
-
     if (!accessToken.value || user.value) return;
 
-    const { data, error } = await useFetch<UserResponse>(`${apiBase}me/`, {
+    const { data, error, status } = await useFetch<UserResponse>(`${apiBase}me/`, {
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
@@ -61,10 +77,19 @@ export const useAuth = () => {
 
     if (error.value || !data.value) {
       console.error('خطا در گرفتن اطلاعات کاربر', error.value);
+
+      if (Number(status.value) === 401) {
+        logout();
+      }
+
       return;
     }
 
     user.value = data.value;
+
+    if (process.client) {
+      localStorage.setItem('user', JSON.stringify(data.value));
+    }
   };
 
   return {
@@ -74,5 +99,6 @@ export const useAuth = () => {
     login,
     logout,
     fetchUser,
+    authInit, // 👈 اینجا خروجی میدیم
   };
 };

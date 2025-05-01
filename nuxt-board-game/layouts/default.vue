@@ -7,7 +7,7 @@
     </div>
     <div class="flex flex-col w-full gap-10">
       <NavBar></NavBar>
-      <div class="rounded-tl-[2.5rem] p-5 bg-white h-screen">
+      <div class="rounded-tl-[2.5rem] p-5 h-screen">
         <slot></slot>
       </div>
     </div>
@@ -15,11 +15,9 @@
 </template>
 
 <script setup lang="ts">
-import NavBar from '~/components/NavBar.vue';
-
-const { fetchUser } = useAuth();
+const { authInit } = useAuth();
 
 onMounted(() => {
-    fetchUser();
+  authInit();
 });
 </script>
