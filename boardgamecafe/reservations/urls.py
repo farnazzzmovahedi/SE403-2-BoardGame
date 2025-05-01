@@ -1,9 +1,10 @@
 # reservations/urls.py
 from django.urls import path
-from .views import CreateSessionView, EndSessionView, EndCustomerSessionView
+from rest_framework.routers import DefaultRouter
+from reservations.views import SessionViewSet
 
-urlpatterns = [
-    path('create-session/', CreateSessionView.as_view(), name='create-session'),
-    path('end-session/', EndSessionView.as_view(), name='end-session'),
-    path('end-customer-session/', EndCustomerSessionView.as_view(), name='end-customer-session'),
-]
+
+router = DefaultRouter()
+router.register(r'api/sessions', SessionViewSet, basename='sessions')
+
+urlpatterns = []
