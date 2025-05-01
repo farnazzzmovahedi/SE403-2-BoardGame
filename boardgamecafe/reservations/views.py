@@ -1,8 +1,11 @@
 from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
 from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from django.shortcuts import get_object_or_404
+from .models import Reservation
+from .serializers import ReservationSerializer
 
 
 class CreateSessionView(APIView):
@@ -55,3 +58,18 @@ class EndCustomerSessionView(APIView):
             "customer_id": customer.customer_id,
             "leave_time": customer.leave_time
         }, status=status.HTTP_200_OK)
+
+
+class ReservationViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def create(self, request):
+        # Pass the request context to the serializer for user and other contextual data
+        serializer = ReservationSerializer(data=request.data, context={'request': request})
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        # Return serializer errors if not valid
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

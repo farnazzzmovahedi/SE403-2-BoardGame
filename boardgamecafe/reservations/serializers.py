@@ -181,3 +181,55 @@ class EndCustomerSessionSerializer(serializers.Serializer):
         customer.save()
 
         return customer
+
+
+class ReservationSerializer(serializers.ModelSerializer):
+    table_id = serializers.IntegerField(write_only=True)  # Accepts ID from request
+    class Meta:
+        model = Reservation
+        fields = [
+            'reservation_id',
+            'table_id',  # from client
+            'customer_name',
+            'customer_phone',
+            'start_time',
+            'end_time',
+            'number_of_people',
+            'status',
+            'created_at',
+        ]
+        read_only_fields = ['reservation_id', 'created_at', 'status']
+
+    def validate(self, data):
+        user = self.context['request'].user
+        table_id = data.get('table_id')
+
+        try:
+            table = Table.objects.get(table_id=table_id, cafe=user.cafe)
+        except Table.DoesNotExist:
+            raise serializers.ValidationError({'table_id': 'This table does not exist or does not belong to your cafe.'})
+
+        # Store table object for use in create()
+        self._validated_table = table
+        return data
+
+    def create(self, validated_data):
+        table = self._validated_table
+
+        # Change table status to "رزرو شده"
+        reserved_status = TableStatus.objects.get(name="رزرو شده")
+        table.status = reserved_status
+        table.save()
+
+        # Create reservation with actual table object
+        reservation = Reservation.objects.create(
+            table=table,
+            customer_name=validated_data['customer_name'],
+            customer_phone=validated_data['customer_phone'],
+            start_time=validated_data['start_time'],
+            end_time=validated_data.get('end_time'),
+            number_of_people=validated_data['number_of_people'],
+            status=ReservationStatus.objects.get(name="رزرو شده")
+        )
+        return reservation
+
