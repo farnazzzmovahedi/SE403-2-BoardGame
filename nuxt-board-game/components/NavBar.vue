@@ -3,8 +3,11 @@
     class="navbar flex items-center justify-between px-10 rounded-3xl w-full"
     style="height: 50px"
   >
-    <!-- Title -->
-    <div class="text-[#282828C2] font-bold text-2xl">
+   <!-- Title -->
+    <div v-if="isGameDescription" class="text-[#282828C2] font-bold text-2xl">
+    توضیحات بازی
+      </div>
+    <div v-else class="text-[#282828C2] font-bold text-2xl">
       {{ pageTitle }}
     </div>
 
@@ -90,7 +93,7 @@ const pageTitles = {
 const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
 const isBoardgamesPage = computed(() => route.path === "/boardgames");
 const isMenuPage = computed(() => route.path === "/menu");
-const isGameDescription = computed(() => route.path === "/boardgames/game");
+const isGameDescription = computed(() => route.path.startsWith("/boardGames/game/"));
 
 const onSearchClick = () => {
   console.log("Search clicked");

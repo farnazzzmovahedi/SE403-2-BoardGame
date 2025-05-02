@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row gap-8 h-[42rem]">
+  <div class="flex flex-row gap-8 h-[41rem] pt-3">
     <!-- Game Image Container -->
     <div class="relative w-64 h-full flex items-center justify-center overflow-hidden">
       <!--<div class="absolute inset-0 rounded-[80px] z-0"></div>-->
