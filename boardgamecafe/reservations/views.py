@@ -1,18 +1,17 @@
-from rest_framework.views import APIView
-from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer
+# reservations/view.py
+from .serializers import ReservationSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from django.shortcuts import get_object_or_404
-from .models import Reservation
-from .serializers import ReservationSerializer
+from rest_framework.decorators import action
+from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer
 
 
-class CreateSessionView(APIView):
+class SessionViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
-    def post(self, request):
-        # پاس دادن request به سریالایزر از طریق context
+    def create(self, request):
+        """ایجاد یه سشن جدید"""
         serializer = SessionCreateSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -25,11 +24,9 @@ class CreateSessionView(APIView):
             "table_number": serializer.validated_data['table_number']
         }, status=status.HTTP_201_CREATED)
 
-
-class EndSessionView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def put(self, request):
+    @action(detail=False, methods=['put'], url_path='end')
+    def end_session(self, request):
+        """پایان دادن به یه سشن"""
         serializer = EndSessionSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -42,11 +39,9 @@ class EndSessionView(APIView):
             "end_time": session.end_time
         }, status=status.HTTP_200_OK)
 
-
-class EndCustomerSessionView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def put(self, request):
+    @action(detail=False, methods=['put'], url_path='end-customer')
+    def end_customer_session(self, request):
+        """پایان دادن به سشن یه مشتری"""
         serializer = EndCustomerSessionSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
