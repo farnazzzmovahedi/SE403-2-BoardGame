@@ -84,11 +84,13 @@ const pageTitles = {
   "/fin": "امور مالی و فاکتورینگ",
   "/ddw": "گزارش‌دهی و تحلیل",
   "/report": "تنظیمات",
+  "/boardgames/game/": "توضیحات بازی" 
 };
 
 const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
 const isBoardgamesPage = computed(() => route.path === "/boardgames");
 const isMenuPage = computed(() => route.path === "/menu");
+const isGameDescription = computed(() => route.path === "/boardgames/game");
 
 const onSearchClick = () => {
   console.log("Search clicked");

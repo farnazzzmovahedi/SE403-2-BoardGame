@@ -6,6 +6,7 @@
       <ItemCard
         v-for="game in paginatedBoardGames"
         :key="game.game_id"
+        :id="game.game_id"
         :image="'/images/boardgame-placeholder.png'"
         :title="game.name"
         :players="`${game.min_players}-${game.max_players}`"
@@ -31,14 +32,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, getCurrentInstance } from "vue";
-import { useAuth } from "~/composables/useAuth";
+import { ref, computed, onMounted, watch } from "vue";
+import ItemCard from "~/components/ItemCard.vue";
 import type { Boardgame } from "~/types/api";
-import { useRuntimeConfig } from "#app";
+import { useSearchQuery } from "~/composables/useSearchQuery";
 
-import { useSearchQuery } from '~/composables/useSearchQuery'
+const { searchQuery } = useSearchQuery();
 
-const { searchQuery } = useSearchQuery()
+const boardGames = ref<Boardgame[]>([]);
+const currentPage = ref(1);
+const pageSize = 8;
 
 const filteredBoardGames = computed(() => {
   if (!searchQuery.value) return boardGames.value;
@@ -52,48 +55,25 @@ const paginatedBoardGames = computed(() => {
   return filteredBoardGames.value.slice(start, start + pageSize);
 });
 
-
-
-const { accessToken, user } = useAuth();
-
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
-const cafeId = user.value?.cafe?.cafe_id; // یا از route params بگیر
-
-const boardGames = ref<Boardgame[]>([]);
-const currentPage = ref(1);
-const pageSize = 8;
-
-
-onMounted(async () => {
-  try {
-    const token = accessToken.value || localStorage.getItem("accessToken");
-
-    const { data, error } = await useFetch<Boardgame[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (error.value) {
-      console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
-      return;
-    }
-
-    boardGames.value = data.value ?? [];
-  } catch (err) {
-    console.error("خطای ناگهانی:", err);
+// ✅ Dummy data for testing
+onMounted(() => {
+  const dummyGames = [];
+  for (let i = 1; i <= 12; i++) {
+    dummyGames.push({
+      game_id: i,
+      name: `بازی شماره ${i}`,
+      min_players: 2,
+      max_players: 6,
+      play_time_minutes: 60 + i * 5,
+    });
   }
+  boardGames.value = dummyGames;
+  console.log("Dummy games loaded:", boardGames.value);
 });
 
 watch(searchQuery, () => {
   currentPage.value = 1;
 });
-
 </script>
 
 <style scoped>
