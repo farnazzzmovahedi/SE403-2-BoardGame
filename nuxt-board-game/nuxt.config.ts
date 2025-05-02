@@ -2,8 +2,8 @@
 export default defineNuxtConfig({
   runtimeConfig: {
     public: {
-      apiBase: ''
-    }
+      apiBase: "",
+    },
   },
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
@@ -39,9 +39,9 @@ export default defineNuxtConfig({
               padding: 0 !important;
               position: fixed !important;
             }
-          `
-        }
-      ]
-    }
-  }
+          `,
+        },
+      ],
+    },
+  },
 });

@@ -1,5 +1,5 @@
 <template>
-  <h1>داشبورد</h1>
+داشبورد
 </template>
 
 <script setup></script>
