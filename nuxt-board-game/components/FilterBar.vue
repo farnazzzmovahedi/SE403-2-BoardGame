@@ -1,8 +1,8 @@
 <template>
   <div
-    class="sidebar pt-10 flex flex-col items-center bg-white px-10 relative z-10 overflow-y-visible overflow-x-visible rounded-3xl"
+    class="pt-10 h-auto flex flex-col items-center bg-white px-10 relative z-10 overflow-y-visible overflow-x-visible rounded-3xl"
   >
-    <el-form label-position="top">
+    <el-form class="h-screen" label-position="top">
       <el-form-item label="سطح دشواری">
         <el-select
           multiple
