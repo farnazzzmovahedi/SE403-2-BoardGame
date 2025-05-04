@@ -1,4 +1,5 @@
 # reservations/view.py
+from .models import Reservation
 from .serializers import ReservationSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
@@ -59,6 +60,10 @@ class ReservationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def create(self, request):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
         # Pass the request context to the serializer for user and other contextual data
         serializer = ReservationSerializer(data=request.data, context={'request': request})
 
@@ -67,4 +72,22 @@ class ReservationViewSet(viewsets.ViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
         # Return serializer errors if not valid
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    def update(self, request, pk=None):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
+        except Reservation.DoesNotExist:
+            return Response({"error": "Reservation not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ReservationSerializer(reservation, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

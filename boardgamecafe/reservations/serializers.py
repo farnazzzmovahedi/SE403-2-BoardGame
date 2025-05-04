@@ -198,23 +198,28 @@ class ReservationSerializer(serializers.ModelSerializer):
             'status',
             'created_at',
         ]
-        read_only_fields = ['reservation_id', 'created_at', 'status']
+        read_only_fields = ['reservation_id', 'created_at']
 
     def validate(self, data):
         user = self.context['request'].user
         table_id = data.get('table_id')
 
-        try:
-            table = Table.objects.get(table_id=table_id, cafe=user.cafe)
-        except Table.DoesNotExist:
-            raise serializers.ValidationError({'table_id': 'This table does not exist or does not belong to your cafe.'})
+        if table_id is not None:
+            try:
+                table = Table.objects.get(table_id=table_id, cafe=user.cafe)
+            except Table.DoesNotExist:
+                raise serializers.ValidationError(
+                    {'table_id': 'This table does not exist.'})
+            self._validated_table = table  # store it only if provided
 
-        # Store table object for use in create()
-        self._validated_table = table
         return data
 
     def create(self, validated_data):
-        table = self._validated_table
+        # Make sure _validated_table is set
+        if hasattr(self, '_validated_table'):
+            table = self._validated_table
+        else:
+            raise serializers.ValidationError({'table_id': 'Table is required'})
 
         # Change table status to "رزرو شده"
         reserved_status = TableStatus.objects.get(name="رزرو شده")
@@ -233,3 +238,40 @@ class ReservationSerializer(serializers.ModelSerializer):
         )
         return reservation
 
+    def update(self, instance, validated_data):
+        # Make sure _validated_table is set
+        if hasattr(self, '_validated_table'):
+            new_table = self._validated_table
+        else:
+            new_table = instance.table  # No table change, so keep the existing one
+
+        # Updating status if provided
+        if 'status' in validated_data:
+            status_name = validated_data.pop('status')
+            try:
+                instance.status = ReservationStatus.objects.get(name=status_name)
+            except ReservationStatus.DoesNotExist:
+                raise serializers.ValidationError({"status": "Invalid status value."})
+
+        # If the table has changed, update the status of the previous table and new table
+        if instance.table != new_table:
+            # Update the status of the old table to 'available'
+            old_table_status = TableStatus.objects.get(name="در دسترس")
+            instance.table.status = old_table_status
+            instance.table.save()
+
+            # Set new table status to 'رزرو شده'
+            reserved_status = TableStatus.objects.get(name="رزرو شده")
+            new_table.status = reserved_status
+            new_table.save()
+
+        # Update the fields
+        instance.table = new_table
+        instance.customer_name = validated_data.get('customer_name', instance.customer_name)
+        instance.customer_phone = validated_data.get('customer_phone', instance.customer_phone)
+        instance.start_time = validated_data.get('start_time', instance.start_time)
+        instance.end_time = validated_data.get('end_time', instance.end_time)
+        instance.number_of_people = validated_data.get('number_of_people', instance.number_of_people)
+
+        instance.save()
+        return instance
