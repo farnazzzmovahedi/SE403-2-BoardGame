@@ -91,3 +91,26 @@ class ReservationViewSet(viewsets.ViewSet):
             return Response(serializer.data)
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    def destroy(self, request, pk=None):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # Get the reservation object, ensuring it belongs to the user's cafe
+            reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
+        except Reservation.DoesNotExist:
+            return Response({"error": "Reservation not found or doesn't belong to your cafe"},
+                            status=status.HTTP_404_NOT_FOUND)
+
+        # Check if the reservation is already completed (تکمیل شده)
+        if reservation.status.name == "تکمیل شده":
+            return Response({"error": "Reservation cannot be deleted because it is already completed."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        # If the reservation is still reserved (رزرو شده), delete it
+        reservation.delete()
+
+        return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)
