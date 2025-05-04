@@ -59,6 +59,21 @@ class SessionViewSet(viewsets.ViewSet):
 class ReservationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
+    def list(self, request):
+        user = request.user
+
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        reservations = Reservation.objects.filter(table__cafe=user.cafe).order_by('-created_at')
+
+        if not reservations.exists():
+            return Response({"error": "No reservations found for your cafe."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ReservationSerializer(reservations, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
     def create(self, request):
         user = request.user
         if not user.cafe:
