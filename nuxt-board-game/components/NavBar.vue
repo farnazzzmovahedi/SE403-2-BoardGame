@@ -35,7 +35,7 @@
         class="absolute right-3 top-2.5 text-gray-500 hover:text-[#2bafa0] transition-colors"
         @click="onFilterClick"
       >
-        <Icon name="system-uicons:filtering" size="20" />
+        <Icon @click="toggleFilterBar" name="system-uicons:filtering" size="20" />
       </button>
     </div>
 
@@ -88,6 +88,8 @@ import { useRoute } from "vue-router";
 import { useSearchQuery } from "~/composables/useSearchQuery";
 
 const { searchQuery } = useSearchQuery();
+const {isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } = useFilterBar();
+
 
 const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
