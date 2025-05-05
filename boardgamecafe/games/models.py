@@ -15,7 +15,7 @@ class Game(models.Model):
     complexity_average = models.CharField(null=True, blank=True)
     owned_users = models.IntegerField(null=True, blank=True)
     mechanics = models.JSONField(default=list, blank=True)
-    domains = models.JSONField(default=list, blank=True)
+    domains = models.JSONField(default=list, blank=True, null=True)
     description = models.TextField(default='', null=True, blank=True)
 
     def __str__(self):

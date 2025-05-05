@@ -1,6 +1,6 @@
 from django.db import models
 from django.utils import timezone
-from cafe.models import Cafe, Table
+from cafe.models import Cafe, Table, CafeGame
 
 
 class ReservationStatus(models.Model):
@@ -18,6 +18,7 @@ class Reservation(models.Model):
     start_time = models.DateTimeField()
     end_time = models.DateTimeField(null=True, blank=True)
     number_of_people = models.IntegerField()
+    cafe_game = models.ForeignKey('cafe.CafeGame', on_delete=models.CASCADE, null=True, blank=True)
     status = models.ForeignKey(ReservationStatus, on_delete=models.CASCADE, default='رزرو شده')
     created_at = models.DateTimeField(default=timezone.now)
 
