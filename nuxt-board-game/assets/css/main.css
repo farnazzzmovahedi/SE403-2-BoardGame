@@ -1,9 +1,5 @@
 :root {
   --el-color-primary: rgba(0, 168, 150, 1) !important;
-  --el-color-secondary: #6c757d;
-  --el-bg-color: #ffffff;
-  --el-text-color-primary: #333;
-  --el-button--primary: #ffee00;
   --el-border-radius-base: 0.7rem !important;
   --el-input-inner-height: 2.5rem !important;
 }
@@ -27,10 +23,10 @@
   --el-text-color-primary: #f8f9fa;
 }
 */
-.el-button {
+/* .el-button {
   background-color: rgba(0, 168, 150, 1) !important;
   color: rgb(255, 255, 255) !important;
-}
+} */
 
 @font-face {
   font-family: "Kalameh";

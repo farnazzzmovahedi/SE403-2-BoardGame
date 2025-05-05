@@ -13,16 +13,18 @@
 
     <!-- نمایش داده‌های بازی‌ها -->
     <div class="flex flex-row-reverse gap-x-8" v-else>
-      <div v-if="isFilterBarOpen" class="w-72 ">
-        <FilterBar />
+      <div v-if="isFilterBarOpen" class="w-96">
+        <FilterBar
+          v-model:filters="activeFilters"
+          :on-reset="resetFilters"
+          @apply-filters="onApplyFilters"
+        />
       </div>
       <div class="flex-1">
         <div
           :class="[
             'grid gap-y-28 gap-x-36 mb-8',
-            isFilterBarOpen
-              ? 'grid-cols-3 '
-              : 'grid-cols-4 ',
+            isFilterBarOpen ? 'grid-cols-3 ' : 'grid-cols-4 ',
           ]"
         >
           <ItemCard
@@ -68,24 +70,64 @@ import { useAuth } from "~/composables/useAuth";
 import type { GameItemResponse } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 import { useSearchQuery } from "~/composables/useSearchQuery";
-const {isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } = useFilterBar();
+const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
+  useFilterBar();
 const { isAddGameModalOpen, closeAddGameModal } = useAddGame();
 const { searchQuery } = useSearchQuery();
-
-const filteredBoardGames = computed(() => {
-  if (!searchQuery.value) return boardGames.value;
-  return boardGames.value.filter((game) =>
-    game.game_detail?.name
-      .toLowerCase()
-      .includes(searchQuery.value.toLowerCase())
-  );
+const activeFilters = ref({
+  complexity: [],
+  genre: [],
+  minTime: 0,
+  maxTime: 6000,
+  minRating: 0,
+  maxRating: 10,
+  minPlayers: 2,
+  maxPlayers: 999,
 });
+function resetFilters() {
+  activeFilters.value = {
+    complexity: [],
+    genre: [],
+    minTime: 0,
+    maxTime: 6000,
+    minRating: 0,
+    maxRating: 10,
+    minPlayers: 1,
+    maxPlayers: 999,
+  };
+}
+const onApplyFilters = (filters: typeof activeFilters.value) => {
+  activeFilters.value = filters;
+};
+
+const filteredBoardGames = computed(() =>
+  boardGames.value.filter((game) => {
+    const detail = game.game_detail;
+
+    const matchesSearch =
+      !searchQuery.value ||
+      detail?.name.toLowerCase().includes(searchQuery.value.toLowerCase());
+
+    const matchesFilters =
+      (!activeFilters.value.complexity.length ||
+        activeFilters.value.complexity.includes(detail.complexity_average)) &&
+      (!activeFilters.value.genre.length ||
+        activeFilters.value.genre.some((g) => detail.domins?.includes(g))) &&
+      detail.play_time_minutes >= activeFilters.value.minTime &&
+      detail.play_time_minutes <= activeFilters.value.maxTime &&
+      detail.rating_average >= activeFilters.value.minRating &&
+      detail.rating_average <= activeFilters.value.maxRating &&
+      detail.min_players >= activeFilters.value.minPlayers &&
+      detail.max_players <= activeFilters.value.maxPlayers;
+
+    return matchesSearch && matchesFilters;
+  })
+);
 
 const paginatedBoardGames = computed(() => {
   const start = (currentPage.value - 1) * pageSize.value;
   return filteredBoardGames.value.slice(start, start + pageSize.value);
 });
-
 
 const { accessToken, user, fetchUser, authInit } = useAuth();
 const config = useRuntimeConfig();

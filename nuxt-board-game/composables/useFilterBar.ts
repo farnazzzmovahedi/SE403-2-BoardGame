@@ -4,6 +4,7 @@ import { ref } from 'vue'
 const isFilterBarOpen = ref(true)
 
 export function useFilterBar() {
+  
   return {
     isFilterBarOpen,
     toggleFilterBar: () => {

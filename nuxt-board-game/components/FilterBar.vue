@@ -37,7 +37,7 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <div class="flex gap-2">
+        <div class="flex gap-5 mt-5">
           <!-- تعداد بازیکنان -->
 
           <el-form-item class="w-32">
@@ -60,7 +60,7 @@
               class="w-full"
             />
           </el-form-item>
-          <div class="flex items-center">تا</div>
+          <div class="flex items-center"></div>
           <el-form-item class="w-32">
             <template #label>
               <div class="flex gap-2 items-center">
@@ -81,9 +81,10 @@
             />
           </el-form-item>
         </div>
+        <el-divider></el-divider>
       </el-form-item>
       <el-form-item>
-        <div class="flex gap-2">
+        <div class="flex gap-5">
           <!-- تعداد بازیکنان -->
 
           <el-form-item class="w-32">
@@ -106,7 +107,7 @@
               class="w-full"
             />
           </el-form-item>
-          <div class="flex items-center">تا</div>
+          <div class="flex items-center"></div>
           <el-form-item class="w-32">
             <template #label>
               <div class="flex gap-2 items-center">
@@ -128,9 +129,10 @@
             />
           </el-form-item>
         </div>
+        <el-divider></el-divider>
       </el-form-item>
       <el-form-item>
-        <div class="flex gap-2">
+        <div class="flex gap-5">
           <!-- تعداد بازیکنان -->
 
           <el-form-item class="w-32">
@@ -153,7 +155,7 @@
               class="w-full"
             />
           </el-form-item>
-          <div class="flex items-center">تا</div>
+          <div class="flex items-center"></div>
           <el-form-item class="w-32">
             <template #label>
               <div class="flex gap-2 items-center">
@@ -176,66 +178,38 @@
           </el-form-item>
         </div>
       </el-form-item>
+      <div class="flex justify-center items-center px-5 mt-10">
+        <el-button class="flex-1" type="primary" @click="applyFilters"
+          >اعمال</el-button
+        >
+        <el-button @click="() => onReset?.()" class="flex-1" plain type="danger"
+          >ریست کردن</el-button
+        >
+      </div>
     </el-form>
   </div>
 </template>
 
 <script lang="ts" setup>
-import type { GameItemResponse } from "@/types/api";
-import { ref, computed, onBeforeMount } from "vue";
-import { useAuth } from "~/composables/useAuth";
-const { accessToken, user, authInit } = useAuth();
-const boardGames = ref<GameItemResponse[]>([]);
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
-
-onBeforeMount(async () => {
-  try {
-    // ابتدا اطلاعات کاربر را بارگذاری می‌کنیم
-    authInit();
-
-    // اطمینان از اینکه توکن و اطلاعات کاربر موجود باشد
-    const token = accessToken.value || localStorage.getItem("accessToken");
-    if (!token || !user.value?.cafe?.cafe_id) {
-      console.error("توکن یا کافه یافت نشد");
-      return;
-    }
-
-    const cafeId = user.value?.cafe?.cafe_id;
-    console.log(cafeId);
-
-    // ارسال ریکوئست و تغییر وضعیت isLoading به false بعد از دریافت داده‌ها
-    const { data, error } = await useFetch<GameItemResponse[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (error.value) {
-      console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
-      return;
-    }
-
-    boardGames.value = data.value ?? [];
-  } catch (err) {
-    console.error("خطای ناگهانی:", err);
-  }
-});
+import { ref } from "vue";
+const emit = defineEmits(["apply-filters"]);
+const props = defineProps<{
+  onReset?: () => void;
+}>();
+const applyFilters = () => {
+  emit("apply-filters", filters.value);
+};
 
 // فیلترها
 const filters = ref({
-  complexity: "",
-  genre: "",
-  minTime: 0,
-  maxTime: 60,
-  minRating: 0,
-  maxRating: 10,
-  minPlayers: 2,
-  maxPlayers: 10,
+  complexity: [],
+    genre: [],
+    minTime: 0,
+    maxTime: 120,
+    minRating: 0,
+    maxRating: 10,
+    minPlayers: 1,
+    maxPlayers: 10,
 });
 
 // لیست‌های انتخابی
@@ -251,34 +225,14 @@ const genres = [
   "Children's Games",
 ];
 
-// لیست فیلترشده
-const filteredGames = computed(() =>
-  boardGames.value.filter((game) => {
-    const detail = game.game_detail;
 
-    return (
-      (!filters.value.complexity ||
-        detail.complexity_average === filters.value.complexity) &&
-      (!filters.value.genre || detail.domins?.includes(filters.value.genre)) &&
-      // Play Time between minTime and maxTime
-      detail.play_time_minutes >= filters.value.minTime &&
-      detail.play_time_minutes <= filters.value.maxTime &&
-      // Rating between minRating and maxRating
-      detail.rating_average >= filters.value.minRating &&
-      detail.rating_average <= filters.value.maxRating &&
-      // Players between minPlayers and maxPlayers
-      detail.min_players >= filters.value.minPlayers &&
-      detail.max_players <= filters.value.maxPlayers
-    );
-  })
-);
 
 // حالا filteredGames رو می‌تونی به parent emit کنی یا به لیست نمایش بازی‌ها وصل کنی
 </script>
 
 <style>
 .sidebar {
-  max-width: 350px;
+  max-width: 400px;
   height: 100vh;
   color: white;
 }

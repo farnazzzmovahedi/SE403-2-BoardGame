@@ -1,5 +1,5 @@
 <template>
-  <FilterBar/>
+داشبورد
 </template>
 
 <script setup></script>
