@@ -1,9 +1,14 @@
-from rest_framework import viewsets, status
+# cafe/views.py
+from rest_framework import viewsets, status, permissions
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.viewsets import ViewSet
 from .models import Cafe, CafeGame, Table
-from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer
+from .permissions import IsCafeOwner
+from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer, \
+    CafeSerializer
 from django.shortcuts import get_object_or_404
 
 
@@ -71,4 +76,26 @@ class TableViewSet(viewsets.ViewSet):
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:
             raise PermissionDenied("You are not authorized to access this cafe")
-        
+
+
+class CafeViewSet(ViewSet):
+    permission_classes = [permissions.IsAuthenticated, IsCafeOwner]
+
+    @action(detail=True, methods=['patch'], url_path='update-hourly-rate')
+    def update_hourly_rate(self, request, pk=None):
+        try:
+            cafe = Cafe.objects.get(cafe_id=pk)
+        except Cafe.DoesNotExist:
+            return Response({"error": "کافه یافت نشد"}, status=status.HTTP_404_NOT_FOUND)
+
+        hourly_rate = request.data.get('hourly_rate')
+        if hourly_rate is None:
+            return Response({"error": "hourly_rate الزامی است"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            cafe.hourly_rate = float(hourly_rate)
+            cafe.save()
+            serializer = CafeSerializer(cafe)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except ValueError:
+            return Response({"error": "مقدار hourly_rate نامعتبر است"}, status=status.HTTP_400_BAD_REQUEST)
