@@ -12,7 +12,7 @@
     </div>
 
     <!-- Search Bar -->
-    <div v-if="isBoardgamesPage || isMenuPage" class="relative w-1/2">
+    <div v-if="(isBoardgamesPage || isMenuPage) && !isAddGameModalOpen" class="relative w-1/2">
       <input
         v-model="searchQuery"
         type="text"

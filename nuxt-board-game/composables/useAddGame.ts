@@ -185,6 +185,7 @@ export const useAddGame = () => {
   const handleInput = (val: string) => {
     form.value.name = val;
     isReadonly.value = gameNames.value.includes(val.trim());
+    
   };
 
   const handleSelect = (item: Record<string, any>) => {
@@ -209,6 +210,7 @@ export const useAddGame = () => {
     };
     if (!gameNames.value.includes(selectedGame.name)) {
       gameNames.value.push(selectedGame.name);
+      
     }
   };
 
