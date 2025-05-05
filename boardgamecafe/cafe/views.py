@@ -10,6 +10,8 @@ from .permissions import IsCafeOwner
 from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer, \
     CafeSerializer
 from django.shortcuts import get_object_or_404
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 
 
 class CafeGameViewSet(viewsets.ViewSet):
@@ -73,9 +75,31 @@ class TableViewSet(viewsets.ViewSet):
         serializer = TableSerializer(tables, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
+    @swagger_auto_schema(
+        request_body=TableSerializer,
+        responses={
+            201: openapi.Response("میز با موفقیت ایجاد شد", TableSerializer),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            403: "شما مجاز به دسترسی به این کافه نیستید.",
+            404: "کافه‌ای با این شناسه پیدا نشد.",
+        }
+    )
+    def create(self, request, cafe_id=None):
+        user = request.user
+
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(user, cafe)
+
+        serializer = TableSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(cafe=cafe)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:
-            raise PermissionDenied("You are not authorized to access this cafe")
+            raise PermissionDenied("شما مجاز به دسترسی به این کافه نیستید.")
 
 
 class CafeViewSet(ViewSet):
@@ -99,3 +123,5 @@ class CafeViewSet(ViewSet):
             return Response(serializer.data, status=status.HTTP_200_OK)
         except ValueError:
             return Response({"error": "مقدار hourly_rate نامعتبر است"}, status=status.HTTP_400_BAD_REQUEST)
+
+
