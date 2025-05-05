@@ -7,7 +7,7 @@ class Invoice(models.Model):
     session = models.ForeignKey(Session, on_delete=models.CASCADE)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2)  # فیلد جدید
+    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
     def __str__(self):
         return f"Invoice {self.invoice_id} for session {self.session.session_id}"

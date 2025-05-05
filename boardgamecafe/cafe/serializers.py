@@ -11,7 +11,7 @@ from games.models import Game
 class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafe
-        fields = ['cafe_id', 'name', 'address']
+        fields = ['cafe_id', 'name', 'address', 'hourly_rate']
 
 
 class CafeGameSerializer(serializers.ModelSerializer):
