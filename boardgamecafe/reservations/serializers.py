@@ -1,3 +1,4 @@
+# reservations/serializers.py
 from rest_framework import serializers
 from django.utils import timezone
 
@@ -275,3 +276,60 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+
+class AddCustomerToSessionSerializer(serializers.ModelSerializer):
+    session_id = serializers.IntegerField()
+    name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
+    join_time = serializers.DateTimeField(default=timezone.now)
+
+    class Meta:
+        model = SessionCustomer
+        fields = ['session_id', 'name', 'join_time']
+
+    def validate(self, data):
+        # پیدا کردن Session
+        try:
+            session = Session.objects.get(session_id=data['session_id'])
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
+
+        # چک کردن اینکه سشن هنوز فعال است
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # چک کردن زمان پیوستن
+        join_time = data['join_time']
+        if join_time < session.start_time:
+            raise serializers.ValidationError({"join_time": "Join time cannot be before session start time"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق دارد
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
+
+        # ذخیره session برای استفاده در متد create
+        self._validated_session = session
+
+        # تنظیم نام پیش‌فرض اگر name خالی یا null باشد
+        if not data.get('name'):
+            # شمارش مشتریان فعلی در این نشست
+            customer_count = SessionCustomer.objects.filter(session=session).count()
+            # تنظیم نام به صورت «کاربر n ام» (n = customer_count + 1)
+            data['name'] = f"کاربر {customer_count + 1} ام"
+
+        return data
+
+    def create(self, validated_data):
+        session = self._validated_session
+        customer = SessionCustomer.objects.create(
+            session=session,
+            name=validated_data['name'],
+            join_time=validated_data['join_time']
+        )
+        return customer

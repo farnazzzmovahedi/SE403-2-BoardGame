@@ -1,6 +1,8 @@
 # reservations/view.py
+from rest_framework.viewsets import GenericViewSet
+
 from .models import Reservation
-from .serializers import ReservationSerializer
+from .serializers import ReservationSerializer, AddCustomerToSessionSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -129,3 +131,20 @@ class ReservationViewSet(viewsets.ViewSet):
         reservation.delete()
 
         return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)
+
+
+class CustomerSessionViewSet(GenericViewSet):
+    permission_classes = [IsAuthenticated]
+
+    @action(detail=False, methods=['post'], url_path='add-customer')
+    def add_customer(self, request):
+        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
