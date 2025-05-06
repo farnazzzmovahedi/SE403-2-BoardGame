@@ -217,7 +217,7 @@
           </template>
           <el-select
             :disabled="isReadonly"
-            v-model="form.domins"
+            v-model="form.domains"
             multiple
             collapse-tags
             collapse-tags-tooltip
