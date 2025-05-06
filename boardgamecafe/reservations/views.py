@@ -57,6 +57,19 @@ class SessionViewSet(viewsets.ViewSet):
             "leave_time": customer.leave_time
         }, status=status.HTTP_200_OK)
 
+    @action(detail=False, methods=['post'], url_path='add-customer')
+    def add_customer(self, request):
+        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
 
 class ReservationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
@@ -131,20 +144,3 @@ class ReservationViewSet(viewsets.ViewSet):
         reservation.delete()
 
         return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)
-
-
-class CustomerSessionViewSet(GenericViewSet):
-    permission_classes = [IsAuthenticated]
-
-    @action(detail=False, methods=['post'], url_path='add-customer')
-    def add_customer(self, request):
-        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
-        if serializer.is_valid():
-            customer = serializer.save()
-            return Response({
-                "customer_id": customer.customer_id,
-                "session_id": customer.session.session_id,
-                "name": customer.name,
-                "join_time": customer.join_time
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
