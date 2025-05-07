@@ -2,7 +2,7 @@
 from rest_framework.viewsets import GenericViewSet
 
 from .models import Reservation
-from .serializers import ReservationSerializer, AddCustomerToSessionSerializer
+from .serializers import ReservationSerializer, AddCustomerToSessionSerializer, UpdateSessionCustomerSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -68,6 +68,20 @@ class SessionViewSet(viewsets.ViewSet):
                 "name": customer.name,
                 "join_time": customer.join_time
             }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['put'], url_path='update-customer')
+    def update_customer(self, request):
+        serializer = UpdateSessionCustomerSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time,
+                "leave_time": customer.leave_time
+            }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 

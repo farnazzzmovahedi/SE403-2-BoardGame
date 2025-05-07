@@ -333,3 +333,80 @@ class AddCustomerToSessionSerializer(serializers.ModelSerializer):
             join_time=validated_data['join_time']
         )
         return customer
+
+
+class UpdateSessionCustomerSerializer(serializers.ModelSerializer):
+    customer_id = serializers.IntegerField()
+    name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
+    join_time = serializers.DateTimeField()
+    leave_time = serializers.DateTimeField(allow_null=True, required=False)
+
+    class Meta:
+        model = SessionCustomer
+        fields = ['customer_id', 'name', 'join_time', 'leave_time']
+
+    def validate(self, data):
+        # پیدا کردن SessionCustomer
+        try:
+            customer = SessionCustomer.objects.get(customer_id=data['customer_id'])
+        except SessionCustomer.DoesNotExist:
+            raise serializers.ValidationError({"customer_id": "Customer not found"})
+
+        # پیدا کردن Session مرتبط
+        session = customer.session
+
+        # چک کردن اینکه سشن هنوز فعال است
+        if session.end_time is not None:
+            raise serializers.ValidationError({"customer_id": "Session has already ended"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"customer_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق دارد
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"customer_id": "Session does not belong to your cafe"})
+
+        # اعتبارسنجی join_time
+        join_time = data.get('join_time')
+        if join_time < session.start_time:
+            raise serializers.ValidationError({"join_time": "Join time cannot be before session start time"})
+
+        # اعتبارسنجی leave_time (اگر ارائه شده باشد)
+        leave_time = data.get('leave_time')
+        if leave_time:
+            if leave_time < join_time:
+                raise serializers.ValidationError({"leave_time": "Leave time cannot be before join time"})
+
+        # تنظیم نام پیش‌فرض اگر name خالی یا null باشد
+        if not data.get('name'):
+            customer_count = SessionCustomer.objects.filter(session=session).count()
+            data['name'] = f"کاربر {customer_count} ام"
+
+        # ذخیره customer برای استفاده در متد update
+        self.instance = customer
+        return data
+
+    def create(self, validated_data):
+        # این سریالایزر فقط برای به‌روزرسانی است، نه ایجاد
+        raise serializers.ValidationError({"error": "This serializer is only for updating, not creating"})
+
+    def update(self, instance, validated_data):
+        print("Updating instance:", instance)
+        print("Instance session:", instance.session)
+        print("Validated data:", validated_data)
+
+        # به‌روزرسانی فیلدهای مجاز
+        instance.name = validated_data.get('name', instance.name)
+        instance.join_time = validated_data.get('join_time', instance.join_time)
+        instance.leave_time = validated_data.get('leave_time', instance.leave_time)
+
+        # اطمینان از اینکه session تغییر نمی‌کند
+        if instance.session is None:
+            raise serializers.ValidationError({"session": "Session cannot be null"})
+
+        # ذخیره شیء
+        instance.save()
+        return instance
