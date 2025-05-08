@@ -60,7 +60,7 @@
           <div class="text-left">
             رمز را
             <span class="text-primary">
-              <Nuxt-link to="/forgot-password">فراموش</Nuxt-link>
+              <Nuxt-link to="/login/forgot-pass">فراموش</Nuxt-link>
             </span>
             کردم!
           </div>
