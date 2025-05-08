@@ -59,7 +59,7 @@
         <el-form-item class="-mt-2">
           <div class="text-left">
             رمز را
-            <span class="text-primary">
+            <span class="text-primary cursor-pointer">
               <Nuxt-link to="/login/forgot-pass">فراموش</Nuxt-link>
             </span>
             کردم!
