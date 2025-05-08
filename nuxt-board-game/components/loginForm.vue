@@ -60,7 +60,7 @@
           <div class="text-left">
             رمز را
             <span class="text-primary cursor-pointer">
-              <Nuxt-link to="/login/forgot-pass">فراموش</Nuxt-link>
+              <button @click="goToForgotPassword">فراموش</button>
             </span>
             کردم!
           </div>
@@ -80,6 +80,13 @@
 </template>
 
 <script setup>
+
+const emit = defineEmits(['navigate']);
+
+const goToForgotPassword = () => {
+  emit('navigate', 'ForgotPassword');
+};
+
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 

@@ -70,6 +70,7 @@
 import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
+const emit = defineEmits(['navigate']);
 const loginFormRef = ref(null)
 
 const loginForm = reactive({
@@ -89,7 +90,8 @@ const submitForm = () => {
   loginFormRef.value.validate((valid) => {
     if (valid) {
       // Submit logic here
-      ElMessage.success('رمز با موفقیت تغییر کرد')
+      ElMessage.success('رمز با موفقیت تغییر کرد');
+      emit('navigate', 'LoginForm');
     }
   })
 }

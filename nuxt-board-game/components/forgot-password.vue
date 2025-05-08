@@ -47,11 +47,15 @@ import { ElMessage } from 'element-plus';
 const form = ref({ email: '' });
 const formRef = ref(null);
 
+const emit = defineEmits(['navigate']);
+
 const handleSubmit = () => {
   formRef.value.validate((valid) => {
     if (!valid) return;
     // Simulate API call here
+    
     ElMessage.success('کد بازیابی ارسال شد');
+    emit('navigate', 'VerifyCode');
   });
 };
 </script>

@@ -29,6 +29,7 @@
       </div>
 
       <button
+      @click="handleVerify"
         type="submit"
         class="w-full h-10 bg-primary text-white rounded-xl hover:bg-primary-dark transition"
       >
@@ -51,6 +52,8 @@
 </template>
 
 <script setup>
+const emit = defineEmits(['navigate']);
+
 import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 
@@ -83,6 +86,7 @@ const handleVerify = () => {
     return;
   }
   ElMessage.success("تایید شد");
+  emit('navigate', 'ResetPassword');
 };
 
 const resendCode = () => {
