@@ -1,13 +1,19 @@
 <template>
-  <div class="flex items-center justify-center h-screen bg-ghostWhite">
-    <div class="w-full max-w-md text-center">
-      <div class="flex flex-col items-center mb-8">
-        <img src="@/assets/images/logo.png" class="w-16 mb-4" />
-        <h2 class="text-2xl font-semibold text-gray-800">بازیابی رمز بوردینو</h2>
-        <p class="text-grayText text-sm mt-2">ایمیل خود را وارد کنید</p>
-      </div>
-
-      <el-form :model="form" ref="formRef" label-position="top" class="text-right">
+    <div class="flex items-center flex-col w-3/12 m-auto justify-center">
+      <div class="flex items-center flex-col">
+      <div>
+        <img src="@/assets/images/logo.png" class="w-32 fill-primary" />
+        </div>
+        <div class = "flex flex-col items-center justify-center gap-4 mb-10">
+        <div class="font-semibold text-2xl text[#000000C2]">بازیابی رمز بوردینو</div>
+        <div class="font-light text-grayText">ایمیل خود را وارد کنید</div>
+        </div> 
+      </div> 
+      <div class="w-full">
+      <el-form :model="form"
+       ref="formRef"
+        label-position="top"
+         class="w-full">
         <el-form-item
           label="ایمیل"
           prop="email"
@@ -30,7 +36,7 @@
           ارسال کد بازیابی
         </el-button>
       </el-form>
-    </div>
+  </div>
   </div>
 </template>
 
