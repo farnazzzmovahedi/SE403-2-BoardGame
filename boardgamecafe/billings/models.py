@@ -1,5 +1,6 @@
 from django.db import models
-from reservations.models import Session
+from django.utils import timezone
+from reservations.models import Session, SessionCustomer
 
 
 class Invoice(models.Model):
@@ -22,3 +23,42 @@ class Invoice(models.Model):
             self.total_amount = self.calculate_total()
 
         super().save(*args, **kwargs)
+
+    def calculate_total(self):
+        customers = SessionCustomer.objects.filter(session=self.session)
+        total_cost = 0
+        for customer in customers:
+            duration_hours = self.get_customer_duration(customer)
+            customer_cost = duration_hours * self.hourly_rate
+            total_cost += customer_cost
+        discount = total_cost * (self.discount_percent / 100)
+        return total_cost - discount
+
+    def get_customer_duration(self, customer):
+        end_time = customer.leave_time if customer.leave_time else timezone.now()
+        duration_seconds = (end_time - customer.join_time).total_seconds()
+        duration_hours = duration_seconds / 3600
+        return duration_hours
+
+    def get_invoice_details(self):
+        customers = SessionCustomer.objects.filter(session=self.session)
+        details = []
+        for customer in customers:
+            duration_hours = self.get_customer_duration(customer)
+            customer_cost = duration_hours * self.hourly_rate
+            leave_time = customer.leave_time if customer.leave_time else timezone.now()
+            details.append({
+                'customer_name': customer.name,
+                'join_time': customer.join_time,
+                'leave_time': leave_time,
+                'duration_hours': round(duration_hours, 2),
+                'amount': round(customer_cost, 2)
+            })
+        total_cost = sum(detail['amount'] for detail in details)
+        discount = total_cost * (self.discount_percent / 100)
+        return {
+            'items': details,
+            'total_amount': round(total_cost - discount, 2),
+            'discount_percent': self.discount_percent,
+            'hourly_rate': self.hourly_rate
+        }
