@@ -30,9 +30,10 @@
         >
           <el-input
             class="w-full h-10"
-            :style="{ '--el-input-border-radius': '0.7rem' }"
+            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
             v-model="loginForm.username"
             type="string"
+            dir="ltr"
           />
         </el-form-item>
 
@@ -48,11 +49,12 @@
           ]"
         >
           <el-input
-            class="w-full h-10 !bg-ghostWhite"
-            :style="{ '--el-input-border-radius': '0.7rem' }"
+            class="w-full h-10"
+            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
             v-model="loginForm.password"
             type="password"
             show-password
+            dir="ltr"
           />
         </el-form-item>
 

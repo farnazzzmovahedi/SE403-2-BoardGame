@@ -40,6 +40,7 @@
             v-model="loginForm.password"
             type="password"
             show-password
+            dir="ltr"
           />
         </el-form-item>
 
@@ -55,6 +56,7 @@
             class="w-full h-10 !bg-ghostWhite"
             :style="{ '--el-input-border-radius': '0.7rem' }"
             v-model="loginForm.confirmPassword"
+            dir="ltr"
             type="password"
             show-password
           />

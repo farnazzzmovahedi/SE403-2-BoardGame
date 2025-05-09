@@ -34,6 +34,7 @@
             v-model="form.email"
             class="w-full h-10"
             :style="{ '--el-input-border-radius': '0.7rem' }"
+            dir="ltr"
           />
         </el-form-item>
 
