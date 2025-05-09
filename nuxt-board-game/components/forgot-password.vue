@@ -1,5 +1,13 @@
 <template>
     <div class="flex items-center flex-col w-3/12 m-auto justify-center">
+      <div class = "absolute top-12 right-12">
+      <button
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1"
+        @click="GoToLogin"
+      >
+        <Icon name="material-symbols:arrow-back-ios-new-rounded" size="30" />
+      </button>
+      </div>
       <div class="flex items-center flex-col">
       <div>
         <img src="@/assets/images/logo.png" class="w-32 fill-primary" />
@@ -48,6 +56,9 @@ const form = ref({ email: '' });
 const formRef = ref(null);
 
 const emit = defineEmits(['navigate']);
+const GoToLogin = () => {
+  emit('navigate', 'LoginForm');
+};
 
 const handleSubmit = () => {
   formRef.value.validate((valid) => {
