@@ -1,13 +1,13 @@
 <template>
   <div class="flex items-center flex-col w-3/12 m-auto justify-center">
-  <div class = "absolute top-12 right-12">
+    <div class="absolute top-12 right-12">
       <button
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1"
         @click="GoToForgetPass"
       >
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="30" />
       </button>
-      </div>
+    </div>
     <div class="flex flex-col items-center mb-10">
       <div>
         <img src="@/assets/images/logo.png" class="w-32 fill-primary" />
@@ -21,9 +21,9 @@
     </div>
 
     <form @submit.prevent="handleVerify" class="w-full space-y-4">
-    <div class="relative mb-4">
-    <label class="absolute -top-5 text-sm font-light text-grayText">کد امنیتی</label>
-    </div>
+      <div class="relative mb-4">
+        <label class="absolute -top-5 text-sm font-light text-grayText">کد امنیتی</label>
+      </div>
       <div class="flex gap-2 justify-center mb-4" dir="ltr">
         <el-input
           v-for="(digit, index) in codeDigits"
@@ -31,14 +31,16 @@
           v-model="codeDigits[index]"
           maxlength="1"
           class="w-10 h-10 text-center text-2xl font-bold"
+          :style="{ 'text-align': 'center !important', 'direction': 'ltr' }"
           @input="onInput(index)"
           @keydown.backspace.prevent="onBackspace(index, $event)"
         />
       </div>
 
       <button
-      @click="handleVerify"
+        @click="handleVerify"
         type="submit"
+        :disabled="isLoading"
         class="w-full h-10 bg-primary text-white rounded-xl hover:bg-primary-dark transition"
       >
         تایید
@@ -46,7 +48,8 @@
     </form>
 
     <div class="mt-4 text-sm text-gray-500 text-center h-6">
-      <template v-if="timer > 0">ارسال مجدد کد:
+      <template v-if="timer > 0">
+        ارسال مجدد کد:
         <span class="text-primary font-semibold">{{ timer }} ثانیه</span>
       </template>
       <template v-else>
@@ -59,57 +62,79 @@
   </div>
 </template>
 
-<script setup>
-const emit = defineEmits(['navigate']);
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 
-import { ref, onMounted } from "vue";
-import { ElMessage } from "element-plus";
+// Props
+defineProps<{
+  resetToken: string;
+  email: string;
+}>();
 
-const codeDigits = ref(["", "", "", "", "", ""]);
-const timer = ref(60);
-let intervalId = null;
+// Navigation
+const emit = defineEmits<{
+  (e: 'navigate', component: string): void;
+}>();
 
-const onInput = (index) => {
+// State
+const codeDigits = ref<string[]>(['', '', '', '', '', '']);
+const timer = ref<number>(60);
+let intervalId: number | null = null;
+
+// Use composable
+const { isLoading, verifyCode, sendResetCode } = usePasswordReset();
+
+// Input handlers
+const onInput = (index: number) => {
   if (codeDigits.value[index].length === 1 && index < 5) {
-    const next = document.querySelectorAll("input")[index + 1];
+    const next = document.querySelectorAll('input')[index + 1];
     next && next.focus();
   }
 };
 
-const onBackspace = (index, event) => {
-  if (codeDigits.value[index] === "") {
+const onBackspace = (index: number, event: Event) => {
+  if (codeDigits.value[index] === '') {
     if (index > 0) {
-      const prev = document.querySelectorAll("input")[index - 1];
+      const prev = document.querySelectorAll('input')[index - 1];
       prev && prev.focus();
     }
   } else {
-    codeDigits.value[index] = "";
+    codeDigits.value[index] = '';
   }
 };
 
+// Navigation
 const GoToForgetPass = () => {
   emit('navigate', 'ForgotPassword');
 };
 
-const handleVerify = () => {
-  const code = codeDigits.value.join("");
+// Verify code handler
+const handleVerify = async () => {
+  const code = codeDigits.value.join('');
   if (code.length < 6) {
-    ElMessage.error("کد ۶ رقمی را کامل وارد کنید");
+    ElMessage.error('کد ۶ رقمی را کامل وارد کنید');
     return;
   }
-  ElMessage.success("تایید شد");
-  emit('navigate', 'ResetPassword');
+
+  const success = await verifyCode(resetToken, code);
+  if (success) {
+    emit('navigate', 'ResetPassword');
+  }
 };
 
-const resendCode = () => {
-  ElMessage.success("کد مجدداً ارسال شد");
-  codeDigits.value = ["", "", "", "", "", ""];
-  startTimer();
+// Resend code handler
+const resendCode = async () => {
+  const token = await sendResetCode(email);
+  if (token) {
+    codeDigits.value = ['', '', '', '', '', ''];
+    startTimer();
+  }
 };
 
+// Timer logic
 const startTimer = () => {
   timer.value = 60;
-  clearInterval(intervalId);
+  if (intervalId) clearInterval(intervalId);
   intervalId = setInterval(() => {
     if (timer.value > 0) {
       timer.value--;
@@ -119,8 +144,13 @@ const startTimer = () => {
   }, 1000);
 };
 
+// Lifecycle hooks
 onMounted(() => {
   startTimer();
+});
+
+onUnmounted(() => {
+  if (intervalId) clearInterval(intervalId);
 });
 </script>
 
@@ -133,4 +163,3 @@ onMounted(() => {
   @apply text-center text-2xl font-bold !p-0;
 }
 </style>
-

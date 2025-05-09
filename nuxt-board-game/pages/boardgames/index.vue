@@ -1,197 +1,60 @@
 <template>
-  <AddGameForm v-if="isAddGameModalOpen" />
-  <div v-else class="py-14 px-10">
-    <!-- نمایش در حال بارگذاری -->
-    <div v-if="isLoading" class="flex justify-center items-center">
-      <Icon
-        size="50"
-        class="text-primary"
-        name="material-symbols:hourglass-bottom"
-      />
-      <span class="text-grayText">در حال بارگذاری...</span>
-    </div>
-
-    <!-- نمایش داده‌های بازی‌ها -->
-    <div class="flex flex-row-reverse gap-x-8" v-else>
-      <div v-if="isFilterBarOpen" class="w-96">
-        <FilterBar
-          v-model:filters="activeFilters"
-          :on-reset="resetFilters"
-          @apply-filters="onApplyFilters"
-        />
-      </div>
-      <div class="flex-1">
-        <div
-          :class="[
-            'grid gap-y-28 gap-x-36 mb-8',
-            isFilterBarOpen ? 'grid-cols-3 ' : 'grid-cols-4 ',
-          ]"
-        >
-          <ItemCard
-            v-for="game in paginatedBoardGames"
-            :key="game.game_id"
-            :image="'/images/boardgame-placeholder.png'"
-            :title="game.game_detail.name"
-            :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
-            :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
-          />
-        </div>
-
-        <el-pagination
-          v-if="filteredBoardGames.length !== 0"
-          background
-          layout="prev, pager, next"
-          :page-size="pageSize"
-          :total="filteredBoardGames.length"
-          v-model:current-page="currentPage"
-          class="flex justify-center bottom-0 relative items-center"
-          style="direction: ltr"
-        />
-
-        <div
-          class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center"
-          v-else
-        >
-          <Icon
-            size="100"
-            class="text-primary"
-            name="material-symbols:sad-tab"
-          />
-          <h1 class="text-grayText">موردی یافت نشد</h1>
-        </div>
-      </div>
-    </div>
+  <div class="bg-ghostWhite h-screen w-screen flex items-center justify-center">
+    <component
+      :is="currentComponent"
+      @navigate="handleNavigation"
+      :resetToken="resetToken"
+      :email="email"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, onBeforeMount } from "vue";
-import { useAuth } from "~/composables/useAuth";
-import type { GameItemResponse } from "~/types/api";
-import { useRuntimeConfig } from "#app";
-import { useSearchQuery } from "~/composables/useSearchQuery";
-const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
-  useFilterBar();
-const { isAddGameModalOpen, closeAddGameModal } = useAddGame();
-const { searchQuery } = useSearchQuery();
-const activeFilters = ref({
-  complexity: [],
-  genre: [],
-  minTime: 0,
-  maxTime: 6000,
-  minRating: 0,
-  maxRating: 10,
-  minPlayers: 2,
-  maxPlayers: 999,
+import { ref, markRaw } from 'vue';
+import LoginForm from '~/components/loginForm.vue';
+import ForgotPassword from '~/components/forgot-password.vue';
+import VerifyCode from '~/components/verify-code.vue';
+import ResetPassword from '~/components/reset-password.vue';
+
+// Define page meta to disable layout
+definePageMeta({
+  layout: false,
 });
-function resetFilters() {
-  activeFilters.value = {
-    complexity: [],
-    genre: [],
-    minTime: 0,
-    maxTime: 6000,
-    minRating: 0,
-    maxRating: 10,
-    minPlayers: 1,
-    maxPlayers: 999,
-  };
-}
-const onApplyFilters = (filters: typeof activeFilters.value) => {
-  activeFilters.value = filters;
+
+// Logout on mount
+const { logout } = useAuth();
+onMounted(() => {
+  logout();
+});
+
+// State
+const resetToken = ref<string>('');
+const email = ref<string>('');
+const currentComponent = ref(markRaw(LoginForm));
+
+// Component map
+const components: Record<string, any> = {
+  LoginForm,
+  ForgotPassword,
+  VerifyCode,
+  ResetPassword,
 };
 
-const filteredBoardGames = computed(() =>
-  boardGames.value.filter((game) => {
-    const detail = game.game_detail;
-
-    const matchesSearch =
-      !searchQuery.value ||
-      detail?.name.toLowerCase().includes(searchQuery.value.toLowerCase());
-
-    const matchesFilters =
-      (!activeFilters.value.complexity.length ||
-        activeFilters.value.complexity.includes(detail.complexity_average)) &&
-      (!activeFilters.value.genre.length ||
-        activeFilters.value.genre.some((g) => detail.domins?.includes(g))) &&
-      detail.play_time_minutes >= activeFilters.value.minTime &&
-      detail.play_time_minutes <= activeFilters.value.maxTime &&
-      detail.rating_average >= activeFilters.value.minRating &&
-      detail.rating_average <= activeFilters.value.maxRating &&
-      detail.min_players >= activeFilters.value.minPlayers &&
-      detail.max_players <= activeFilters.value.maxPlayers;
-
-    return matchesSearch && matchesFilters;
-  })
-);
-
-const paginatedBoardGames = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-  return filteredBoardGames.value.slice(start, start + pageSize.value);
-});
-
-const { accessToken, user, fetchUser, authInit } = useAuth();
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
-
-const boardGames = ref<GameItemResponse[]>([]);
-const currentPage = ref(1);
-const pageSize = computed(() => (isFilterBarOpen.value ? 6 : 8));
-
-// اضافه کردن متغیر isLoading برای نشان دادن وضعیت بارگذاری
-const isLoading = ref(true);
-
-onUnmounted(() => {
-  closeAddGameModal();
-});
-
-// تغییرات برای اطمینان از بارگذاری اطلاعات کاربر
-onBeforeMount(async () => {
-  try {
-    // ابتدا اطلاعات کاربر را بارگذاری می‌کنیم
-    authInit();
-
-    // اطمینان از اینکه توکن و اطلاعات کاربر موجود باشد
-    const token = accessToken.value || localStorage.getItem("accessToken");
-    if (!token || !user.value?.cafe?.cafe_id) {
-      console.error("توکن یا کافه یافت نشد");
-      return;
-    }
-
-    const cafeId = user.value?.cafe?.cafe_id;
-    console.log(cafeId);
-
-    // ارسال ریکوئست و تغییر وضعیت isLoading به false بعد از دریافت داده‌ها
-    const { data, error } = await useFetch<GameItemResponse[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (error.value) {
-      console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
-      return;
-    }
-
-    boardGames.value = data.value ?? [];
-  } catch (err) {
-    console.error("خطای ناگهانی:", err);
-  } finally {
-    // بعد از دریافت داده‌ها، وضعیت isLoading به false تغییر می‌کند
-    isLoading.value = false;
+// Handle navigation
+const handleNavigation = (componentName: string) => {
+  if (components[componentName]) {
+    currentComponent.value = markRaw(components[componentName]);
   }
-});
+};
 
-watch(searchQuery, () => {
-  currentPage.value = 1;
-});
+// Update token and email when ForgotPassword submits
+const updateResetData = (token: string, emailValue: string) => {
+  resetToken.value = token;
+  email.value = emailValue;
+};
+
+// Expose a method for ForgotPassword to call
+defineExpose({ updateResetData });
 </script>
 
-<style scoped>
-.el-pagination {
-  --el-pagination-border-radius: 1rem;
-}
-</style>
+<style></style>
