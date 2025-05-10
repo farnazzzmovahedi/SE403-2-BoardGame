@@ -1,5 +1,5 @@
 <template>
-درآمد
+<Revenue/>
 </template>
 
 <script setup></script>
