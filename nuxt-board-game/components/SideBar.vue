@@ -106,7 +106,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/ddw"
+          route="/stats"
           index="6"
         >
           <Icon size="25" name="simple-icons:googleanalytics"></Icon>
