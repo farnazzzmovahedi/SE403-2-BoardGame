@@ -3,7 +3,7 @@ from rest_framework import serializers
 from django.utils import timezone
 
 from cafe.models import Table, TableStatus
-from .models import Session, Reservation, ReservationStatus, SessionCustomer
+from .models import Session, Reservation, ReservationStatus, SessionCustomer, CafeGame, SessionGame
 
 
 class SessionCreateSerializer(serializers.ModelSerializer):
@@ -413,3 +413,107 @@ class UpdateSessionCustomerSerializer(serializers.ModelSerializer):
         # ذخیره شیء
         instance.save()
         return instance
+
+
+class AssignGameToSessionSerializer(serializers.Serializer):
+    session_id = serializers.IntegerField()
+    cafe_game_id = serializers.IntegerField()
+
+    def validate(self, data):
+        # Find the session
+        try:
+            session = Session.objects.get(session_id=data['session_id'])
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
+
+        # Check if session is still active
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # Find the cafe game
+        try:
+            cafe_game = CafeGame.objects.get(cafe_game_id=data['cafe_game_id'])
+        except CafeGame.DoesNotExist:
+            raise serializers.ValidationError({"cafe_game_id": "Cafe game not found"})
+
+        # Get user's cafe
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
+
+        # Check if session belongs to user's cafe
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
+
+        # Check if cafe game belongs to user's cafe
+        if cafe_game.cafe != cafe:
+            raise serializers.ValidationError({"cafe_game_id": "Game does not belong to your cafe"})
+
+        # Check if game is available (in_use < count)
+        if cafe_game.in_use >= cafe_game.count:
+            raise serializers.ValidationError({"cafe_game_id": "All copies of this game are currently in use"})
+
+        # Store validated objects for use in save method
+        self._validated_session = session
+        self._validated_cafe_game = cafe_game
+        return data
+
+    def save(self):
+        session = self._validated_session
+        cafe_game = self._validated_cafe_game
+
+        # Create session game
+        session_game = SessionGame.objects.create(
+            session=session,
+            cafe_game=cafe_game
+        )
+
+        # Increment in_use counter
+        cafe_game.in_use += 1
+        cafe_game.save()
+
+        return session_game
+
+
+class UnassignGameFromSessionSerializer(serializers.Serializer):
+    session_game_id = serializers.IntegerField()
+
+    def validate(self, data):
+        # Find the session game
+        try:
+            session_game = SessionGame.objects.get(session_game_id=data['session_game_id'])
+        except SessionGame.DoesNotExist:
+            raise serializers.ValidationError({"session_game_id": "Session game not found"})
+
+        # Check if session is still active
+        if session_game.session.end_time is not None:
+            raise serializers.ValidationError({"session_game_id": "Session has already ended"})
+
+        # Get user's cafe
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_game_id": "User is not associated with any cafe"})
+
+        # Check if session belongs to user's cafe
+        if session_game.session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_game_id": "Session does not belong to your cafe"})
+
+        # Store validated object for use in save method
+        self._validated_session_game = session_game
+        return data
+
+    def save(self):
+        session_game = self._validated_session_game
+        cafe_game = session_game.cafe_game
+
+        # Delete the session game
+        session_game.delete()
+
+        # Decrement in_use counter
+        cafe_game.in_use -= 1
+        cafe_game.save()
+
+        return session_game
+    
