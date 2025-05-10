@@ -108,19 +108,24 @@ class EndSessionSerializer(serializers.Serializer):
         session = self._validated_session
         end_time = self.validated_data['end_time']
 
-        # تنظیم end_time برای سشن
+        # 1. آپدیت زمان پایان سشن
         session.end_time = end_time
         session.save()
 
-        # آپدیت وضعیت رزرو اگه وجود داشته باشه
+        # 2. آپدیت وضعیت رزرو اگر وجود دارد
         if session.reservation:
             reservation = session.reservation
             reservation.status = ReservationStatus.objects.get(name="تکمیل شده")
             reservation.save()
 
-        # آپدیت وضعیت میز
+        # 3. آپدیت خودکار مشتریان بدون leave_time
+        SessionCustomer.objects.filter(
+            session=session,
+            leave_time__isnull=True
+        ).update(leave_time=end_time)
+
+        # 4. آپدیت وضعیت میز
         table = session.table
-        # چک کردن رزروهای فعال برای میز (به جز رزرو فعلی که ممکنه به تازگی تکمیل شده باشه)
         current_time = timezone.now()
         active_reservations = Reservation.objects.filter(
             table=table,
@@ -128,11 +133,9 @@ class EndSessionSerializer(serializers.Serializer):
             status__name="رزرو شده"
         ).exclude(reservation_id=session.reservation_id if session.reservation else None)
 
-        # اگه رزرو فعال داره، وضعیت به "رزرو شده" برمی‌گرده
-        if active_reservations.exists():
-            table.status = TableStatus.objects.get(name="رزرو شده")
-        else:
-            table.status = TableStatus.objects.get(name="در دسترس")
+        table.status = TableStatus.objects.get(
+            name="رزرو شده" if active_reservations.exists() else "در دسترس"
+        )
         table.save()
 
         return session
