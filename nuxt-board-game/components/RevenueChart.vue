@@ -1,28 +1,32 @@
 <template>
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-4">
-      <el-date-picker
-        v-model="dateRange"
-        type="daterange"
-        :unlink-panels="false"
-        range-separator="تا"
-        start-placeholder="از تاریخ"
-        end-placeholder="تا تاریخ"
-        format="yyyy/MM/dd"
-        class="w-80"
-      />
-    </div>
+  <!-- Total Revenue -->
+  <div class="items-center justify-between text-lg font-semibold text-gray-700 mb-4">
+    <!-- Right: Date Picker -->
+    <el-date-picker
+      v-model="dateRange"
+      type="monthrange"
+      :unlink-panels="false"
+      range-separator="تا"
+      start-placeholder="از"
+      end-placeholder="تا"
+      format="DD/MM/YY"
+      size="small"
+      editable="false"
+      class="w-60 text-sm minimal-datepicker"
+    />
 
-    <!-- Total Revenue -->
-    <div class="text-right text-lg font-semibold text-gray-700 mb-2">
+    <!-- Left: Total Revenue Text -->
+    <div class="text-right">
       مجموع : {{ totalRevenue.toLocaleString() }} تومان
     </div>
+  </div>
 
-    <!-- Chart -->
-    <div class="flex-grow">
-      <Line :data="filteredChartData" :options="chartOptions" />
-    </div>
+  <!-- Chart -->
+  <div class="pb-4 h-80 flex items-center justify-center">
+    <Line :data="filteredChartData" :options="chartOptions" />
+  </div>
 </template>
+
 
 <script setup>
 import { ref, computed } from 'vue'
@@ -41,18 +45,23 @@ import { ElDatePicker } from 'element-plus'
 ChartJS.register(LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend)
 
 const allData = [
+  { date: '2023-01-01', value: 3200 },
+  { date: '2023-02-01', value: 3200 },
+  { date: '2023-03-01', value: 3200 },
   { date: '2023-04-01', value: 3200 },
   { date: '2023-05-01', value: 2900 },
   { date: '2023-06-01', value: 3500 },
   { date: '2023-07-01', value: 4200 },
-  { date: '2023-08-01', value: 5000 },
+  { date: '2023-08-01', value: 2000 },
   { date: '2023-09-01', value: 3100 },
-  { date: '2023-10-01', value: 3700 },
+  { date: '2023-10-01', value: 3000 },
+  { date: '2023-11-01', value: 3000 },
+  { date: '2023-12-01', value: 2000 }
 ]
 
 const dateRange = ref([
-  new Date('2023-04-01'),
-  new Date('2023-10-01'),
+  new Date('2023-01-01'),
+  new Date('2023-12-01'),
 ])
 
 const filteredData = computed(() =>
@@ -106,8 +115,16 @@ const chartOptions = {
   },
   scales: {
     y: {
-      display: false,
-    },
+  display: true,
+  grid: {
+    display: true,
+    color: '#e5e7eb', // light gray grid lines
+    drawBorder: false,
+  },
+  ticks: {
+    display: false, // ✅ Hide y-axis labels
+  },
+},
     x: {
       grid: {
         display: false,
@@ -116,6 +133,7 @@ const chartOptions = {
         font: {
           family: 'Vazirmatn, sans-serif',
         },
+        color: '#6b7280',
       },
     },
   },
