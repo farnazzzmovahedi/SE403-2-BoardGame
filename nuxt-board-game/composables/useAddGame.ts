@@ -5,9 +5,8 @@ import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#imports";
 import { watch } from "vue";
 
-const { accessToken, user } = useAuth();
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
+
+
 const gameNames = ref<string[]>([]); // لیست فقط نام بازی‌ها برای چک کردن شباهت
 const isReadonly = ref(false);
 // ❗ متغیرهای مشترک باید خارج از تابع باشن
@@ -49,8 +48,16 @@ watch(
     }
   }
 );
-import { computed } from "vue";
 
+
+
+
+export const useAddGame = () => {
+  
+  const { accessToken, user } = useAuth();
+  
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 watch(
   () => form.value.name,
   async (newName) => {
@@ -97,8 +104,6 @@ watch(
   },
   { immediate: false }
 );
-
-export const useAddGame = () => {
   const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
   function openAddGameModal() {
     isAddGameModalOpen.value = true;
