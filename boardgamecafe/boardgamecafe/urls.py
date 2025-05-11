@@ -39,6 +39,7 @@ urlpatterns = [
     path('api/games/', include('games.urls')),  # Create a games/urls.py for GameListView and other games endpoints
     path('api/', include('users.urls')),  # If you have user profile or registration views
     path('api/', include('reservations.urls')),
+    path('api/', include('billings.urls')),
 
     # Swagger and Redoc
     re_path(r'^swagger(?P<format>\.json|\.yaml)$', schema_view.without_ui(cache_timeout=0), name='schema-json'),

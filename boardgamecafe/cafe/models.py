@@ -9,7 +9,7 @@ class Cafe(models.Model):
     cafe_id = models.AutoField(primary_key=True)
     name = models.CharField(max_length=100)
     address = models.CharField(max_length=255, blank=True, null=True)
-    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2)
+    hourly_rate = models.FloatField()
 
     def __str__(self):
         return self.name
@@ -26,7 +26,7 @@ class CafeGame(models.Model):
         return f"{self.game.name} at {self.cafe.name}"
 
     class Meta:
-        unique_together = [['cafe','game']]
+        unique_together = [['cafe', 'game']]
 
 
 class TableStatus(models.Model):
