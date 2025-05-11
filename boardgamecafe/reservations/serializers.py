@@ -1,8 +1,9 @@
+# reservations/serializers.py
 from rest_framework import serializers
 from django.utils import timezone
 
 from cafe.models import Table, TableStatus
-from .models import Session, Reservation, ReservationStatus, SessionCustomer
+from .models import Session, Reservation, ReservationStatus, SessionCustomer, CafeGame, SessionGame
 
 
 class SessionCreateSerializer(serializers.ModelSerializer):
@@ -107,19 +108,24 @@ class EndSessionSerializer(serializers.Serializer):
         session = self._validated_session
         end_time = self.validated_data['end_time']
 
-        # تنظیم end_time برای سشن
+        # 1. آپدیت زمان پایان سشن
         session.end_time = end_time
         session.save()
 
-        # آپدیت وضعیت رزرو اگه وجود داشته باشه
+        # 2. آپدیت وضعیت رزرو اگر وجود دارد
         if session.reservation:
             reservation = session.reservation
             reservation.status = ReservationStatus.objects.get(name="تکمیل شده")
             reservation.save()
 
-        # آپدیت وضعیت میز
+        # 3. آپدیت خودکار مشتریان بدون leave_time
+        SessionCustomer.objects.filter(
+            session=session,
+            leave_time__isnull=True
+        ).update(leave_time=end_time)
+
+        # 4. آپدیت وضعیت میز
         table = session.table
-        # چک کردن رزروهای فعال برای میز (به جز رزرو فعلی که ممکنه به تازگی تکمیل شده باشه)
         current_time = timezone.now()
         active_reservations = Reservation.objects.filter(
             table=table,
@@ -127,11 +133,9 @@ class EndSessionSerializer(serializers.Serializer):
             status__name="رزرو شده"
         ).exclude(reservation_id=session.reservation_id if session.reservation else None)
 
-        # اگه رزرو فعال داره، وضعیت به "رزرو شده" برمی‌گرده
-        if active_reservations.exists():
-            table.status = TableStatus.objects.get(name="رزرو شده")
-        else:
-            table.status = TableStatus.objects.get(name="در دسترس")
+        table.status = TableStatus.objects.get(
+            name="رزرو شده" if active_reservations.exists() else "در دسترس"
+        )
         table.save()
 
         return session
@@ -275,3 +279,241 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+
+class AddCustomerToSessionSerializer(serializers.ModelSerializer):
+    session_id = serializers.IntegerField()
+    name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
+    join_time = serializers.DateTimeField(default=timezone.now)
+
+    class Meta:
+        model = SessionCustomer
+        fields = ['session_id', 'name', 'join_time']
+
+    def validate(self, data):
+        # پیدا کردن Session
+        try:
+            session = Session.objects.get(session_id=data['session_id'])
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
+
+        # چک کردن اینکه سشن هنوز فعال است
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # چک کردن زمان پیوستن
+        join_time = data['join_time']
+        if join_time < session.start_time:
+            raise serializers.ValidationError({"join_time": "Join time cannot be before session start time"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق دارد
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
+
+        # ذخیره session برای استفاده در متد create
+        self._validated_session = session
+
+        # تنظیم نام پیش‌فرض اگر name خالی یا null باشد
+        if not data.get('name'):
+            # شمارش مشتریان فعلی در این نشست
+            customer_count = SessionCustomer.objects.filter(session=session).count()
+            # تنظیم نام به صورت «کاربر n ام» (n = customer_count + 1)
+            data['name'] = f"کاربر {customer_count + 1} ام"
+
+        return data
+
+    def create(self, validated_data):
+        session = self._validated_session
+        customer = SessionCustomer.objects.create(
+            session=session,
+            name=validated_data['name'],
+            join_time=validated_data['join_time']
+        )
+        return customer
+
+
+class UpdateSessionCustomerSerializer(serializers.ModelSerializer):
+    customer_id = serializers.IntegerField()
+    name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
+    join_time = serializers.DateTimeField()
+    leave_time = serializers.DateTimeField(allow_null=True, required=False)
+
+    class Meta:
+        model = SessionCustomer
+        fields = ['customer_id', 'name', 'join_time', 'leave_time']
+
+    def validate(self, data):
+        # پیدا کردن SessionCustomer
+        try:
+            customer = SessionCustomer.objects.get(customer_id=data['customer_id'])
+        except SessionCustomer.DoesNotExist:
+            raise serializers.ValidationError({"customer_id": "Customer not found"})
+
+        # پیدا کردن Session مرتبط
+        session = customer.session
+
+        # چک کردن اینکه سشن هنوز فعال است
+        if session.end_time is not None:
+            raise serializers.ValidationError({"customer_id": "Session has already ended"})
+
+        # پیدا کردن کافه کاربر
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"customer_id": "User is not associated with any cafe"})
+
+        # چک کردن اینکه سشن به کافه کاربر تعلق دارد
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"customer_id": "Session does not belong to your cafe"})
+
+        # اعتبارسنجی join_time
+        join_time = data.get('join_time')
+        if join_time < session.start_time:
+            raise serializers.ValidationError({"join_time": "Join time cannot be before session start time"})
+
+        # اعتبارسنجی leave_time (اگر ارائه شده باشد)
+        leave_time = data.get('leave_time')
+        if leave_time:
+            if leave_time < join_time:
+                raise serializers.ValidationError({"leave_time": "Leave time cannot be before join time"})
+
+        # تنظیم نام پیش‌فرض اگر name خالی یا null باشد
+        if not data.get('name'):
+            customer_count = SessionCustomer.objects.filter(session=session).count()
+            data['name'] = f"کاربر {customer_count} ام"
+
+        # ذخیره customer برای استفاده در متد update
+        self.instance = customer
+        return data
+
+    def create(self, validated_data):
+        # این سریالایزر فقط برای به‌روزرسانی است، نه ایجاد
+        raise serializers.ValidationError({"error": "This serializer is only for updating, not creating"})
+
+    def update(self, instance, validated_data):
+        print("Updating instance:", instance)
+        print("Instance session:", instance.session)
+        print("Validated data:", validated_data)
+
+        # به‌روزرسانی فیلدهای مجاز
+        instance.name = validated_data.get('name', instance.name)
+        instance.join_time = validated_data.get('join_time', instance.join_time)
+        instance.leave_time = validated_data.get('leave_time', instance.leave_time)
+
+        # اطمینان از اینکه session تغییر نمی‌کند
+        if instance.session is None:
+            raise serializers.ValidationError({"session": "Session cannot be null"})
+
+        # ذخیره شیء
+        instance.save()
+        return instance
+
+
+class AssignGameToSessionSerializer(serializers.Serializer):
+    session_id = serializers.IntegerField()
+    cafe_game_id = serializers.IntegerField()
+
+    def validate(self, data):
+        # Find the session
+        try:
+            session = Session.objects.get(session_id=data['session_id'])
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
+
+        # Check if session is still active
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # Find the cafe game
+        try:
+            cafe_game = CafeGame.objects.get(cafe_game_id=data['cafe_game_id'])
+        except CafeGame.DoesNotExist:
+            raise serializers.ValidationError({"cafe_game_id": "Cafe game not found"})
+
+        # Get user's cafe
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
+
+        # Check if session belongs to user's cafe
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
+
+        # Check if cafe game belongs to user's cafe
+        if cafe_game.cafe != cafe:
+            raise serializers.ValidationError({"cafe_game_id": "Game does not belong to your cafe"})
+
+        # Check if game is available (in_use < count)
+        if cafe_game.in_use >= cafe_game.count:
+            raise serializers.ValidationError({"cafe_game_id": "All copies of this game are currently in use"})
+
+        # Store validated objects for use in save method
+        self._validated_session = session
+        self._validated_cafe_game = cafe_game
+        return data
+
+    def save(self):
+        session = self._validated_session
+        cafe_game = self._validated_cafe_game
+
+        # Create session game
+        session_game = SessionGame.objects.create(
+            session=session,
+            cafe_game=cafe_game
+        )
+
+        # Increment in_use counter
+        cafe_game.in_use += 1
+        cafe_game.save()
+
+        return session_game
+
+
+class UnassignGameFromSessionSerializer(serializers.Serializer):
+    session_game_id = serializers.IntegerField()
+
+    def validate(self, data):
+        # Find the session game
+        try:
+            session_game = SessionGame.objects.get(session_game_id=data['session_game_id'])
+        except SessionGame.DoesNotExist:
+            raise serializers.ValidationError({"session_game_id": "Session game not found"})
+
+        # Check if session is still active
+        if session_game.session.end_time is not None:
+            raise serializers.ValidationError({"session_game_id": "Session has already ended"})
+
+        # Get user's cafe
+        user = self.context['request'].user
+        cafe = user.cafe
+        if not cafe:
+            raise serializers.ValidationError({"session_game_id": "User is not associated with any cafe"})
+
+        # Check if session belongs to user's cafe
+        if session_game.session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_game_id": "Session does not belong to your cafe"})
+
+        # Store validated object for use in save method
+        self._validated_session_game = session_game
+        return data
+
+    def save(self):
+        session_game = self._validated_session_game
+        cafe_game = session_game.cafe_game
+
+        # Delete the session game
+        session_game.delete()
+
+        # Decrement in_use counter
+        cafe_game.in_use -= 1
+        cafe_game.save()
+
+        return session_game
+    

@@ -1,11 +1,13 @@
 # reservations/view.py
+from rest_framework.viewsets import GenericViewSet
+
 from .models import Reservation
-from .serializers import ReservationSerializer
+from .serializers import ReservationSerializer, AddCustomerToSessionSerializer, UpdateSessionCustomerSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
-from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer
+from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
 
 
 class SessionViewSet(viewsets.ViewSet):
@@ -54,6 +56,60 @@ class SessionViewSet(viewsets.ViewSet):
             "customer_id": customer.customer_id,
             "leave_time": customer.leave_time
         }, status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=['post'], url_path='add-customer')
+    def add_customer(self, request):
+        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['put'], url_path='update-customer')
+    def update_customer(self, request):
+        serializer = UpdateSessionCustomerSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time,
+                "leave_time": customer.leave_time
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['post'], url_path='assign-game')
+    def assign_game(self, request):
+        """Assign a game to a session"""
+        serializer = AssignGameToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            session_game = serializer.save()
+            return Response({
+                "status": "Game assigned successfully",
+                "session_game_id": session_game.session_game_id,
+                "session_id": session_game.session.session_id,
+                "game_name": session_game.cafe_game.game.name
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['post'], url_path='unassign-game')
+    def unassign_game(self, request):
+        """Unassign a game from a session"""
+        serializer = UnassignGameFromSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            session_game = serializer.save()
+            return Response({
+                "status": "Game unassigned successfully",
+                "session_id": session_game.session.session_id,
+                "game_name": session_game.cafe_game.game.name
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class ReservationViewSet(viewsets.ViewSet):

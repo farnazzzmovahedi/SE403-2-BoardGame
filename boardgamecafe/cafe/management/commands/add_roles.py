@@ -22,7 +22,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f'Added table status: {status_name}'))
 
         # اضافه کردن وضعیت‌ها به ReservationStatus
-        reservation_statuses = ['رزرو شده', 'کنسل‌ شده', 'تکمیل شده']
+        reservation_statuses = ['رزرو شده', 'کنسل‌ شده']
         for status_name in reservation_statuses:
             ReservationStatus.objects.get_or_create(name=status_name)
             self.stdout.write(self.style.SUCCESS(f'Added reservation status: {status_name}'))

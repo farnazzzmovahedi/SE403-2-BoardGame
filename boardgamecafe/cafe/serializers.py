@@ -4,14 +4,14 @@ import json
 
 from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
-from .models import CafeGame, Cafe, Table
+from .models import CafeGame, Cafe, Table, TableStatus
 from games.models import Game
 
 
 class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafe
-        fields = ['cafe_id', 'name', 'address']
+        fields = ['cafe_id', 'name', 'address', 'hourly_rate']
 
 
 class CafeGameSerializer(serializers.ModelSerializer):
@@ -168,6 +168,12 @@ class CafeGameEditSerializer(serializers.ModelSerializer):
 
 
 class TableSerializer(serializers.ModelSerializer):
+    status = serializers.SlugRelatedField(
+        slug_field='name',
+        queryset=TableStatus.objects.all(),
+        default=serializers.CreateOnlyDefault(lambda: TableStatus.objects.get(name='در دسترس'))
+    )
+
     class Meta:
         model = Table
         fields = ['table_id', 'table_number', 'capacity', 'status']
