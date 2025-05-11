@@ -48,3 +48,10 @@ export type GameItemResponse = {
   in_use: number
 }
 
+export type TableInfo = {
+  table_id: number,
+  table_number: number,
+  capacity: number,
+  status: string,
+}
+
