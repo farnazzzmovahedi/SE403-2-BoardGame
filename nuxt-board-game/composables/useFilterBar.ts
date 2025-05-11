@@ -1,7 +1,7 @@
 // composables/useFilterBar.ts
 import { ref } from 'vue'
 
-const isFilterBarOpen = ref(true)
+const isFilterBarOpen = ref(false)
 
 export function useFilterBar() {
   

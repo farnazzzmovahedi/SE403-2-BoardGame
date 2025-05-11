@@ -44,7 +44,7 @@
           :page-size="pageSize"
           :total="filteredBoardGames.length"
           v-model:current-page="currentPage"
-          class="flex justify-center bottom-0 relative items-center"
+          class="absolute bottom-10 left-1/2 transform -translate-x-1/2"
           style="direction: ltr"
         />
 
@@ -112,7 +112,7 @@ const filteredBoardGames = computed(() =>
       (!activeFilters.value.complexity.length ||
         activeFilters.value.complexity.includes(detail.complexity_average)) &&
       (!activeFilters.value.genre.length ||
-        activeFilters.value.genre.some((g) => detail.domins?.includes(g))) &&
+        activeFilters.value.genre.some((g) => detail.domains?.includes(g))) &&
       detail.play_time_minutes >= activeFilters.value.minTime &&
       detail.play_time_minutes <= activeFilters.value.maxTime &&
       detail.rating_average >= activeFilters.value.minRating &&

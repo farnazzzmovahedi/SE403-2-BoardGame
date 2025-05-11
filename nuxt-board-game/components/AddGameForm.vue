@@ -7,9 +7,8 @@
   >
     <!-- راست -->
     <div class="flex-1 bg-white p-6 rounded-[2.5rem] shadow-md">
-      <h3 class="text-lg font-bold mb-4">مشخصات اصلی</h3>
       <el-form-item>
-        <div class="flex justify-center w-full">
+        <div dir="rtl" class="flex justify-center w-full">
           <el-upload
             class="upload-demo !rounded-3xl"
             drag
@@ -107,7 +106,6 @@
 
     <!-- چپ -->
     <div class="flex-[1.8] bg-white p-6 rounded-[2.5rem] shadow-md mr-14">
-      <h3 class="text-lg font-bold mb-4">جزئیات بیشتر</h3>
 
       <div class="flex gap-9">
         <!-- تعداد بازیکنان -->
@@ -144,40 +142,43 @@
       </div>
 
       <!-- تاریخ انتشار -->
-
-      <el-form-item>
-        <template #label>
-          <div class="flex gap-2 items-center">
-            <Icon
-              class="text-[#A8ABB2]"
-              size="20"
-              name="solar:calendar-bold"
-            ></Icon>
-            <div>سال انتشار</div>
-          </div>
-        </template>
-        <el-date-picker
-          v-model="form.year_published"
-          type="year"
-          prefix-icon="false"
-          class="!w-96"
-          :disabled="isReadonly"
-        />
-      </el-form-item>
+      <div class="flex">
+        <el-form-item>
+          <template #label>
+            <div class="flex gap-2 items-center">
+              <Icon
+                class="text-[#A8ABB2]"
+                size="20"
+                name="solar:calendar-bold"
+              ></Icon>
+              <div>سال انتشار</div>
+            </div>
+          </template>
+          <el-date-picker
+            v-model="form.year_published"
+            type="year"
+            prefix-icon="false"
+            class="!w-96"
+            :disabled="isReadonly"
+          />
+        </el-form-item>
+      </div>
       <!-- تعداد نسخه‌های موجود -->
-      <el-form-item>
-        <template #label>
-          <div class="flex gap-2 items-center">
-            <Icon
-              class="text-[#A8ABB2]"
-              size="20"
-              name="solar:calendar-bold"
-            ></Icon>
-            <div>تعداد نسخه های موجود</div>
-          </div>
-        </template>
-        <el-input-number v-model="count" :min="1" class="!w-96" />
-      </el-form-item>
+      <div class="flex">
+        <el-form-item>
+          <template #label>
+            <div class="flex gap-2 items-center">
+              <Icon
+                class="text-[#A8ABB2]"
+                size="20"
+                name="solar:calendar-bold"
+              ></Icon>
+              <div>تعداد نسخه های موجود</div>
+            </div>
+          </template>
+          <el-input-number v-model="count" :min="1" class="!w-96" />
+        </el-form-item>
+      </div>
 
       <div class="flex gap-7">
         <!-- امتیاز بازی -->
@@ -216,8 +217,10 @@
           </template>
           <el-select
             :disabled="isReadonly"
-            v-model="form.domins"
+            v-model="form.domains"
             multiple
+            collapse-tags
+            collapse-tags-tooltip
             placeholder="ژانر بازی را انتخاب کنید"
             class="custom-input !w-full"
             :style="{ '--el-border-radius-base': '0.7rem' }"
@@ -273,4 +276,13 @@ const {
 } = useAddGame();
 </script>
 
-<style></style>
+<style>
+.el-autocomplete-suggestion__list {
+  max-width: 420px;
+  direction: rtl !important;
+}
+.el-autocomplete-suggestion li {
+  direction: rtl !important;
+  max-width: 420px;
+}
+</style>
