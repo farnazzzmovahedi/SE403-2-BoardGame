@@ -1,13 +1,14 @@
 <template>
   <div
-    class="relative rounded-xl shadow-md border transition-all text-white font-bold"
+    class="relative rounded-xl border-2 shadow-md transition-all text-white font-bold"
     :class="tableColor"
     :style="{
       width: `${width}px`,
       height: '150px',
     }"
   >
-    <span class="absolute inset-0 flex items-center justify-center text-lg">
+    <span class="absolute text-gray-400 inset-0 flex items-center justify-center text-lg"
+    :class="textColor">
       میز شماره {{ table.table_number }}
     </span>
 
@@ -30,15 +31,26 @@ const props = defineProps({
 })
 
 const width = computed(() => 200 + props.table.capacity * 20)
-
+const textColor = computed(() => {
+  switch (props.table.status) {
+    case 'در دسترس':
+      return 'text-gray-500';
+    case 'رزرو شده':
+      return 'text-gray-500';
+    case 'در حال استفاده':
+      return 'text-white';
+    default:
+      return 'bg-gray-400';
+  }
+})
 const tableColor = computed(() => {
   switch (props.table.status) {
     case 'در دسترس':
-      return 'bg-green-500';
+      return 'border-primary';
     case 'رزرو شده':
-      return 'bg-red-500';
+      return 'border-yellow-500';
     case 'در حال استفاده':
-      return 'bg-yellow-500';
+      return 'bg-primary';
     default:
       return 'bg-gray-400';
   }

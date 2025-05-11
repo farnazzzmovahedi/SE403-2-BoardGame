@@ -2,6 +2,7 @@
   --el-color-primary: rgba(0, 168, 150, 1) !important;
   --el-border-radius-base: 0.7rem !important;
   --el-input-inner-height: 2.5rem !important;
+  --el-button-hover-bg-color: rgb(152, 255, 245) !important;
 }
 .el-input-number,
 .el-input,
