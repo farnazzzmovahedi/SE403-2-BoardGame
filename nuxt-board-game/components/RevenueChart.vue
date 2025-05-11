@@ -1,7 +1,8 @@
 <template>
   <!-- Total Revenue -->
-  <div class="items-center justify-between text-lg font-semibold text-gray-700 mb-4">
+  <div class="flex items-center justify-between text-lg font-semibold text-gray-700 my-4">
     <!-- Right: Date Picker -->
+    <div>
     <el-date-picker
       v-model="dateRange"
       type="monthrange"
@@ -12,8 +13,10 @@
       format="DD/MM/YY"
       size="small"
       editable="false"
-      class="w-60 text-sm minimal-datepicker"
+      class=" text-sm minimal-datepicker"
     />
+    </div>
+    
 
     <!-- Left: Total Revenue Text -->
     <div class="text-right">
@@ -22,7 +25,7 @@
   </div>
 
   <!-- Chart -->
-  <div class="pb-4 h-80 flex items-center justify-center">
+  <div class="pb-4 w-full h-80 flex items-center justify-center">
     <Line :data="filteredChartData" :options="chartOptions" />
   </div>
 </template>
