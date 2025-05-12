@@ -115,7 +115,7 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/report"
+          route="/settings"
           index="7"
         >
           <Icon size="30" name="material-symbols:settings-rounded"></Icon>
