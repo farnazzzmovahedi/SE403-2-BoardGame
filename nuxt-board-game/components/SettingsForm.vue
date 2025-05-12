@@ -71,7 +71,10 @@
 
       <!-- Save button -->
       <el-form-item>
-        <el-button type="primary" @click="save" class="w-full !h-10"
+        <el-button
+          type="primary"
+          @click="save"
+          class="w-full !h-10 !bg-primary hover:!bg-primary-shade-1 hover:!border-primary-shade-1 transition duration-500 ease-in-out"
           >ذخیره</el-button
         >
       </el-form-item>
