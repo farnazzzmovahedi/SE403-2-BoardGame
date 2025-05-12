@@ -130,7 +130,7 @@ const pageTitles = {
   "/menu": "منوی غذایی",
   "/fin": "امور مالی و فاکتورینگ",
   "/ddw": "گزارش‌دهی و تحلیل",
-  "/report": "تنظیمات",
+  "/settings": "تنظیمات",
 };
 
 const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
