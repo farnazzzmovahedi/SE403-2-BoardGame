@@ -1,17 +1,23 @@
 <template>
-<div class="flex items-center gap-4 pl-4">
-<button
-        class="text-gray-500 rounded-full flex pl-1"
-        @click="closeAddGameModal"
-      >
+  <div class="flex items-center gap-4 p-1 rounded-[20px]">
+    <div class="text-gray-500 rounded-[20px] flex pl-4 transition-all duration-250 hover:bg-gray-100 w-full">
       <div class="flex w-[60px] h-[60px] rounded-[17px] bg-[#6DB7B275] items-center justify-center">
-        <img src="@\assets\images\wingspan.png" class="w-[40px] h-[50px] rounded-xl"/>
-        </div>
-    <div class="flex flex-col text-left pl-4 gap-1 items-center">
-      <span class="font-bold text-lg">ارباب حلقه‌ها</span>
-      <span class="text-sm text-gray-400">۱۰۲ بار بازی شده</span>
+        <img :src=wingspanImg class="w-[40px] h-[50px] rounded-xl" />
+      </div>
+      <div class="flex flex-col text-left pl-4 gap-2">
+        <span class="font-bold text-small text-left">{{ item.name }}</span>
+        <span class="text-xs text-gray-400">{{ item.plays }} بار بازی شده</span>
+      </div>
     </div>
-      </button>
   </div>
 </template>
-    
+<script setup>
+import wingspanImg from '@/assets/images/wingspan.png'
+
+defineProps({
+  item: {
+    type: Object,
+    required: true,
+  }
+})
+</script>

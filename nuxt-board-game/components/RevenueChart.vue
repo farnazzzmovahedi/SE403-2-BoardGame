@@ -1,6 +1,6 @@
 <template>
   <!-- Total Revenue -->
-  <div class="flex items-center justify-between text-lg font-semibold text-gray-700 my-4">
+  <div class="flex justify-between text-lg font-semibold text-gray-700 my-4">
     <!-- Right: Date Picker -->
     <div>
     <el-date-picker
@@ -25,7 +25,7 @@
   </div>
 
   <!-- Chart -->
-  <div class="pb-4 w-full h-80 flex items-center justify-center">
+  <div class="pb-4 h-[370px] flex items-center justify-center">
     <Line :data="filteredChartData" :options="chartOptions" />
   </div>
 </template>
