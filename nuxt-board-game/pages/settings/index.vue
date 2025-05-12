@@ -1,7 +1,7 @@
 <!-- pages/settings.vue -->
 <template>
   <div class="settings-page">
-    <h1 class="text-right text-2xl mb-6">تنظیمات</h1>
+    <!-- <h1 class="text-right text-2xl mb-6">تنظیمات</h1> -->
     <SettingsForm />
   </div>
 </template>

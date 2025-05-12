@@ -1,31 +1,31 @@
 <!-- components/SettingsForm.vue -->
 <template>
   <div class="form-container">
-    <!-- تصویر پروفایل -->
+    <!-- Profile picture -->
     <div class="flex justify-center mb-6">
       <el-avatar :size="100" src="https://via.placeholder.com/100" />
     </div>
 
-    <!-- فرم -->
+    <!-- Form -->
     <el-form :model="form" label-position="top">
-      <!-- نام -->
-      <el-form-item label="نام">
+      <!-- Name -->
+      <el-form-item label="نام مسئول">
         <el-input v-model="form.name" placeholder="نام شما" />
       </el-form-item>
 
-      <!-- ایمیل -->
+      <!-- Email -->
       <el-form-item label="ایمیل">
         <el-input v-model="form.email" placeholder="ایمیل شما" />
       </el-form-item>
 
-      <!-- رمز عبور -->
+      <!-- Password -->
       <el-form-item label="رمز عبور">
         <el-input v-model="form.password" type="password" placeholder="رمز عبور" />
       </el-form-item>
 
-      <!-- دکمه ذخیره -->
+      <!-- Save button -->
       <el-form-item>
-        <el-button type="primary" @click="save">ذخیره</el-button>
+        <el-button type="primary" @click="save" class="w-full !h-10">ذخیره</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -34,17 +34,17 @@
 <script setup>
 import { ref } from 'vue';
 
-// داده‌های فرم
+// Form data
 const form = ref({
-  name: 'امیرحسین',
+  name: 'علی بکائی',
   email: 'ali.bokaei@gmail.com',
-  password: ''
+  password: '12345678'
 });
 
-// تابع ذخیره
+// Save function
 const save = () => {
   console.log('فرم ذخیره شد:', form.value);
-  // اینجا می‌تونی یه API Call بزنی تا اطلاعات رو ذخیره کنی
+  // You can add an API call here to save the data
 };
 </script>
 
