@@ -13,12 +13,40 @@
     <el-form :model="form" label-position="top">
       <!-- Name -->
       <el-form-item label="نام مسئول">
-        <el-input v-model="form.name" placeholder="نام شما" />
+        <el-input
+          v-model="form.name"
+          :disabled="!isEditing.name"
+          placeholder="نام شما"
+        >
+          <template #suffix>
+            <el-icon @click="toggleEdit('name')" class="cursor-pointer"
+              ><Icon
+                class="text-[#A8ABB2]"
+                size="30"
+                name="material-symbols:ink-pen-sharp"
+              ></Icon
+            ></el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
       <!-- Email -->
       <el-form-item label="ایمیل">
-        <el-input v-model="form.email" placeholder="ایمیل شما" />
+        <el-input
+          v-model="form.email"
+          :disabled="!isEditing.email"
+          placeholder="ایمیل شما"
+        >
+          <template #suffix>
+            <el-icon @click="toggleEdit('email')" class="cursor-pointer"
+              ><Icon
+                class="text-[#A8ABB2]"
+                size="30"
+                name="material-symbols:ink-pen-sharp"
+              ></Icon
+            ></el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
       <!-- Password -->
@@ -26,8 +54,19 @@
         <el-input
           v-model="form.password"
           type="password"
+          :disabled="!isEditing.password"
           placeholder="رمز عبور"
-        />
+        >
+          <template #suffix>
+            <el-icon @click="toggleEdit('password')" class="cursor-pointer"
+              ><Icon
+                class="text-[#A8ABB2]"
+                size="30"
+                name="material-symbols:ink-pen-sharp"
+              ></Icon
+            ></el-icon>
+          </template>
+        </el-input>
       </el-form-item>
 
       <!-- Save button -->
@@ -44,7 +83,7 @@
 import { ref, watchEffect } from "vue";
 import { useAuth } from "~/composables/useAuth";
 
-const { user } = useAuth(); //← Getting user information
+const { user } = useAuth();
 
 const form = ref({
   name: "",
@@ -52,7 +91,19 @@ const form = ref({
   password: "",
 });
 
-// When the user is loaded, fill out the form.
+// وضعیت ویرایش برای هر فیلد
+const isEditing = ref({
+  name: false,
+  email: false,
+  password: false,
+});
+
+// تابع برای فعال/غیرفعال کردن ویرایش هر فیلد
+const toggleEdit = (field) => {
+  isEditing.value[field] = !isEditing.value[field];
+};
+
+// پر کردن فرم از اطلاعات کاربر
 watchEffect(() => {
   if (user.value) {
     form.value.name = `${user.value.first_name} ${user.value.last_name}`.trim();
@@ -60,10 +111,8 @@ watchEffect(() => {
   }
 });
 
-// Save function
 const save = () => {
   console.log("form saved:", form.value);
-  // You can add an API call here to save the data
 };
 </script>
 
