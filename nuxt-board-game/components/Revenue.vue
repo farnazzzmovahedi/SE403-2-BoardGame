@@ -23,7 +23,7 @@
 
         <div class="flex flex-col min-h-[500px] max-h-[500px] mt-6 gap-2 w-full overflow-auto">
           <PopularItem
-            v-for="item in popularItems"
+            v-for="item in filteredItems"
             :key="item.id"
             :item="item"
           />
@@ -46,29 +46,56 @@
     </div>
   </div>
 </template>
+
 <script setup>
 import { ref, computed } from 'vue'
 import RevenueChart from '@/components/RevenueChart.vue'
 import PopularItem from '@/components/PopularItem.vue'
 
-// Active tab: 'month', 'year', or 'total'
+// Example data: in reality, this would come from an API
+const allItems = [
+  { id: 1, name: 'شطرنج', plays: 45, image: 'chess.png', playedAt: '2025-05-10' },
+  { id: 2, name: 'پانتومیم', plays: 38, image: 'pantomime.png', playedAt: '2025-04-01' },
+  { id: 3, name: 'دژ', plays: 120, image: 'castle.png', playedAt: '2024-12-22' },
+  { id: 4, name: 'کدنیمز', plays: 110, image: 'codenames.png', playedAt: '2023-11-15' },
+  { id: 5, name: 'ارباب حلقه‌ها', plays: 215, image: 'wingspan.png', playedAt: '2022-07-10' },
+  { id: 6, name: 'شب مافیا', plays: 190, image: 'mafia.png', playedAt: '2021-09-01' },
+]
+
+// Controls which tab is active
 const activeTab = ref('month')
 
-// Sample data for each tab (can be replaced with real API data)
-const itemsByTab = {
-  month: [
-    { id: 1, name: 'شطرنج', plays: 45, image: 'chess.png' },
-    { id: 2, name: 'پانتومیم', plays: 38, image: 'pantomime.png' },
-  ],
-  year: [
-    { id: 3, name: 'دژ', plays: 120, image: 'castle.png' },
-    { id: 4, name: 'کدنیمز', plays: 110, image: 'codenames.png' },
-  ],
-  total: [
-    { id: 5, name: 'ارباب حلقه‌ها', plays: 215, image: 'wingspan.png' },
-    { id: 6, name: 'شب مافیا', plays: 190, image: 'mafia.png' },
-  ],
+// Utility functions
+function isInLastMonth(dateStr) {
+  const now = new Date()
+  const played = new Date(dateStr)
+  const oneMonthAgo = new Date(now)
+  oneMonthAgo.setMonth(now.getMonth() - 1)
+  return played >= oneMonthAgo
 }
 
-const popularItems = computed(() => itemsByTab[activeTab.value])
+function isInLastYear(dateStr) {
+  const now = new Date()
+  const played = new Date(dateStr)
+  const oneYearAgo = new Date(now)
+  oneYearAgo.setFullYear(now.getFullYear() - 1)
+  return played >= oneYearAgo
+}
+
+// Computed list based on the selected tab
+const filteredItems = computed(() => {
+  let filtered
+
+  if (activeTab.value === 'month') {
+    filtered = allItems.filter(item => isInLastMonth(item.playedAt))
+  } else if (activeTab.value === 'year') {
+    filtered = allItems.filter(item => isInLastYear(item.playedAt))
+  } else {
+    filtered = [...allItems] // all items for 'total'
+  }
+
+  // Sort by plays descending
+  return filtered.sort((a, b) => b.plays - a.plays)
+})
+
 </script>
