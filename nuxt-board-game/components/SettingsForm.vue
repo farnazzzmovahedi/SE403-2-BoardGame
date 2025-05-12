@@ -1,13 +1,12 @@
-<!-- components/SettingsForm.vue -->
 <template>
   <div class="form-container">
     <!-- Profile picture -->
     <div class="flex justify-center mb-6">
-      <el-avatar :size="200" src="/images/default-avatar.png"  class="!bg-primary"/>
+      <el-avatar :size="200" src="/images/default-avatar.png" class="!bg-primary" />
     </div>
 
     <!-- Form -->
-    <el-form :model="fodfrm" label-position="top">
+    <el-form :model="form" label-position="top">
       <!-- Name -->
       <el-form-item label="نام مسئول">
         <el-input v-model="form.name" placeholder="نام شما" />
@@ -20,36 +19,40 @@
 
       <!-- Password -->
       <el-form-item label="رمز عبور">
-        <el-input
-          v-model="form.password"
-          type="password"
-          placeholder="رمز عبور"
-        />
+        <el-input v-model="form.password" type="password" placeholder="رمز عبور" />
       </el-form-item>
 
       <!-- Save button -->
       <el-form-item>
-        <el-button type="primary" @click="save" class="w-full !h-10"
-          >ذخیره</el-button
-        >
+        <el-button type="primary" @click="save" class="w-full !h-10">ذخیره</el-button>
       </el-form-item>
     </el-form>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watchEffect } from 'vue';
+import { useAuth } from '~/composables/useAuth';
 
-// Form data
+const { user } = useAuth(); //← Getting user information
+
 const form = ref({
-  name: "علی بکائی",
-  email: "ali.bokaei@gmail.com",
-  password: "12345678",
+  name: '',
+  email: '',
+  password: '',
+});
+
+// When the user is loaded, fill out the form.
+watchEffect(() => {
+  if (user.value) {
+    form.value.name = user.value.full_name || user.value.name || '';
+    form.value.email = user.value.email || '';
+  }
 });
 
 // Save function
 const save = () => {
-  console.log("فرم ذخیره شد:", form.value);
+  console.log("form saved:", form.value);
   // You can add an API call here to save the data
 };
 </script>
