@@ -1,4 +1,8 @@
 <template>
+<NuxtLink
+    :to="`/boardGames/game/${item.id}`"
+    class="flex items-center gap-4 p-1 rounded-[20px] hover:bg-gray-100 transition-all duration-250"
+  >
   <div class="flex items-center gap-4 p-1 rounded-[20px]">
     <div class="text-gray-500 rounded-[20px] flex pl-4 transition-all duration-250 hover:bg-gray-100 w-full">
       <div class="flex w-[60px] h-[60px] rounded-[17px] bg-[#6DB7B275] items-center justify-center">
@@ -10,6 +14,7 @@
       </div>
     </div>
   </div>
+  </NuxtLink>
 </template>
 <script setup>
 import wingspanImg from '@/assets/images/wingspan.png'
