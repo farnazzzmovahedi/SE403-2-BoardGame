@@ -98,8 +98,8 @@
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
       </button>
 
-      <!-- User Icon (Visible Only for Cafe Owner) -->
-      <div v-if="isCafeOwner && !isAddGameModalOpen" class="relative cursor-pointer">
+      <!-- User Icon (Visible Only for Cafe Owner on Settings Page) -->
+      <div v-if="isCafeOwner && isSettingsPage" class="relative cursor-pointer">
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
         >
@@ -121,8 +121,6 @@
           </span>
         </div>
       </div>
-
-
     </div>
   </div>
 </template>
@@ -148,6 +146,9 @@ const { user } = useAuth(); // Assuming useAuth returns user info
 
 // Computed property to check if the user is a cafe owner
 const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
+
+// Computed property to check if current page is settings
+const isSettingsPage = computed(() => route.path === "/settings");
 
 // Page titles mapping
 const pageTitles = {
