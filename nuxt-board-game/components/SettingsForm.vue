@@ -11,7 +11,7 @@
 
     <!-- Form -->
     <el-form :model="form" label-position="top">
-      <!-- Name -->
+      <!-- Name field -->
       <el-form-item label="نام مسئول">
         <el-input
           v-model="form.name"
@@ -19,18 +19,21 @@
           placeholder="نام شما"
         >
           <template #suffix>
-            <el-icon @click="toggleEdit('name')" class="cursor-pointer"
-              ><Icon
+            <el-element
+              @click="toggleEdit('name')"
+              class="cursor-pointer flex items-center justify-center ml-6"
+            >
+              <Icon
                 class="text-[#A8ABB2]"
-                size="30"
+                size="25"
                 name="material-symbols:ink-pen-sharp"
-              ></Icon
-            ></el-icon>
+              ></Icon>
+            </el-element>
           </template>
         </el-input>
       </el-form-item>
 
-      <!-- Email -->
+      <!-- Email field -->
       <el-form-item label="ایمیل">
         <el-input
           v-model="form.email"
@@ -38,18 +41,21 @@
           placeholder="ایمیل شما"
         >
           <template #suffix>
-            <el-icon @click="toggleEdit('email')" class="cursor-pointer"
-              ><Icon
+            <el-element
+              @click="toggleEdit('email')"
+              class="cursor-pointer flex items-center justify-center"
+            >
+              <Icon
                 class="text-[#A8ABB2]"
-                size="30"
+                size="25"
                 name="material-symbols:ink-pen-sharp"
-              ></Icon
-            ></el-icon>
+              />
+            </el-element>
           </template>
         </el-input>
       </el-form-item>
 
-      <!-- Password -->
+      <!-- Password field -->
       <el-form-item label="رمز عبور">
         <el-input
           v-model="form.password"
@@ -58,13 +64,16 @@
           placeholder="رمز عبور"
         >
           <template #suffix>
-            <el-icon @click="toggleEdit('password')" class="cursor-pointer"
-              ><Icon
+            <el-element
+              @click="toggleEdit('password')"
+              class="cursor-pointer flex items-center justify-center"
+            >
+              <Icon
                 class="text-[#A8ABB2]"
-                size="30"
+                size="25"
                 name="material-symbols:ink-pen-sharp"
-              ></Icon
-            ></el-icon>
+              />
+            </el-element>
           </template>
         </el-input>
       </el-form-item>
@@ -75,8 +84,19 @@
           type="primary"
           @click="save"
           class="w-full !h-10 !bg-primary hover:!bg-primary-shade-1 hover:!border-primary-shade-1 transition duration-500 ease-in-out"
-          >ذخیره</el-button
         >
+          ذخیره
+        </el-button>
+      </el-form-item>
+
+      <!-- Logout button -->
+      <el-form-item>
+        <el-button
+          @click="logout"
+          class="w-full !h-10 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
+        >
+          خروج از حساب
+        </el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -85,8 +105,11 @@
 <script setup>
 import { ref, watchEffect } from "vue";
 import { useAuth } from "~/composables/useAuth";
+import { useRouter } from "vue-router";
 
-const { user } = useAuth();
+// State and composables
+const { user, logout: authLogout } = useAuth();
+const router = useRouter();
 
 const form = ref({
   name: "",
@@ -94,19 +117,19 @@ const form = ref({
   password: "",
 });
 
-// وضعیت ویرایش برای هر فیلد
+// Editing state for each field
 const isEditing = ref({
   name: false,
   email: false,
   password: false,
 });
 
-// تابع برای فعال/غیرفعال کردن ویرایش هر فیلد
+// Toggle edit mode for a specific field
 const toggleEdit = (field) => {
   isEditing.value[field] = !isEditing.value[field];
 };
 
-// پر کردن فرم از اطلاعات کاربر
+// Fill form with user data
 watchEffect(() => {
   if (user.value) {
     form.value.name = `${user.value.first_name} ${user.value.last_name}`.trim();
@@ -114,8 +137,15 @@ watchEffect(() => {
   }
 });
 
+// Save form data
 const save = () => {
   console.log("form saved:", form.value);
+};
+
+// Logout and redirect to login page
+const logout = async () => {
+  await authLogout();
+  router.push("/login");
 };
 </script>
 
