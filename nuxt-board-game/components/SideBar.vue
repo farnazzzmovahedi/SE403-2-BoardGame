@@ -85,7 +85,7 @@
           route="/report"
           index="4"
         >
-          <Icon size="25" name="simple-icons:googleanalytics"></Icon>
+          <Icon size="22" name="simple-icons:googleanalytics"></Icon>
           <div class="font-medium" v-show="!isCollapse">گزارش‌‌دهی و تحلیل</div>
         </el-menu-item>
         <el-menu-item
