@@ -97,6 +97,27 @@ class TableViewSet(viewsets.ViewSet):
 
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+
+    def destroy(self, request, cafe_id=None, pk=None):
+        user = request.user
+        cafe = get_object_or_404(Cafe, cafe_id=cafe_id)
+        self.check_user_permission(user, cafe)
+
+        try:
+            table = Table.objects.get(pk=pk, cafe=cafe)
+        except Table.DoesNotExist:
+            return Response(
+                {"detail": "میزی با این مشخصات در این کافه یافت نشد."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        table.delete()
+        return Response(
+            {"detail": "میز با موفقیت حذف شد."},
+            status=status.HTTP_204_NO_CONTENT
+        )
+
+
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:
             raise PermissionDenied("شما مجاز به دسترسی به این کافه نیستید.")
