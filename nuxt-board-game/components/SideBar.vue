@@ -118,9 +118,11 @@ const isCollapse = ref(true);
 const activeIndex = computed(() => {
   const path = route.path;
   if (path.startsWith('/tables')) return '1';
-  if (path.startsWith('/boardgames')) return '2';
-  if (path.startsWith('/report')) return '3';
-  if (path.startsWith('/settings')) return '4';
+  if (path.startsWith('/management')) return '2';
+  if (path.startsWith('/boardgames')) return '3';
+  if (path.startsWith('/report')) return '4';
+  if (path.startsWith('/settings')) return '5';
+  
   return '1';
 });
 
