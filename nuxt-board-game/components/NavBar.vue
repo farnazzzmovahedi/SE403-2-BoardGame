@@ -1,10 +1,9 @@
 <template>
-  
   <div
     class="navbar flex items-center justify-between px-10 rounded-3xl w-full"
     style="height: 50px"
   >
-    <!-- Title -->
+    <!-- Title Section -->
     <div v-if="isAddGameModalOpen" class="text-[#282828C2] font-bold text-2xl">
       بازی جدید
     </div>
@@ -12,11 +11,12 @@
       {{ pageTitle }}
     </div>
 
+    <!-- Tables Availability Info -->
     <div v-if="isTablesPage" class="relative w-1/2">
       <TablesAvailabilityInfo></TablesAvailabilityInfo>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search Bar Section -->
     <div
       v-if="(isBoardgamesPage || isMenuPage) && !isAddGameModalOpen"
       class="relative w-1/2"
@@ -51,8 +51,9 @@
       </button>
     </div>
 
-    <!-- Insert and Notification Buttons Container -->
+    <!-- Action Buttons and Icons Container -->
     <div class="flex items-center gap-4">
+      <!-- Delete Button (Visible on Tables Page) -->
       <button
         v-if="isTablesPage"
         class="text-red-700 w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
@@ -60,6 +61,8 @@
       >
         <Icon name="material-symbols:delete" size="25" />
       </button>
+
+      <!-- Add Button (Visible on Tables Page) -->
       <button
         v-if="isTablesPage"
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
@@ -67,7 +70,8 @@
       >
         <Icon name="material-symbols:add-circle-rounded" size="30" />
       </button>
-      <!-- Second Button -->
+
+      <!-- Save Button (Visible When Adding New Game) -->
       <button
         v-else-if="isAddGameModalOpen"
         class="text-white w-10 h-10 rounded-full bg-primary flex items-center justify-center shadow-md"
@@ -75,6 +79,8 @@
       >
         <Icon name="lets-icons:save-fill" size="30" />
       </button>
+
+      <!-- Add Button (Visible on Boardgames or Menu Pages) -->
       <button
         v-else-if="isBoardgamesPage || isMenuPage"
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
@@ -83,7 +89,7 @@
         <Icon name="material-symbols:add-circle-rounded" size="30" />
       </button>
 
-      <!-- First Icon -->
+      <!-- Back Button (Visible When Adding New Game) -->
       <button
         v-if="isAddGameModalOpen"
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1 shadow-md"
@@ -91,18 +97,32 @@
       >
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
       </button>
-      <div v-else class="relative cursor-pointer">
+
+      <!-- User Icon (Visible Only for Cafe Owner) -->
+      <div v-if="isCafeOwner && !isAddGameModalOpen" class="relative cursor-pointer">
+        <div
+          class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
+        >
+          <Icon name="fluent:people-community-12-filled" size="30" class="text-[#2bafa0]" />
+        </div>
+      </div>
+
+      <!-- Notification Icon (Visible Unless Back Button is Shown) -->
+      <div v-if="!isAddGameModalOpen" class="relative cursor-pointer">
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
         >
           <Icon name="fa6-solid:bell" size="25" class="text-[#2bafa0]" />
           <span
+            v-if="notificationCount > 0"
             class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
           >
-            12
+            {{ notificationCount }}
           </span>
         </div>
       </div>
+
+
     </div>
   </div>
 </template>
@@ -112,17 +132,24 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
+import { useAuth } from "~/composables/useAuth"; // Hypothetical auth composable
 
+// State and composables
 const { searchQuery } = useSearchQuery();
 const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
   useFilterBar();
-
 const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
-  const {openTableModal} = useTable();
+const { openTableModal } = useTable();
 
+// Routing
 const route = useRoute();
+const { user } = useAuth(); // Assuming useAuth returns user info
 
+// Computed property to check if the user is a cafe owner
+const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
+
+// Page titles mapping
 const pageTitles = {
   "/dashboard": "داشبورد اصلی",
   "/tables": "میزها",
@@ -133,11 +160,13 @@ const pageTitles = {
   "/settings": "تنظیمات",
 };
 
+// Computed properties for page title and page checks
 const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
 const isBoardgamesPage = computed(() => route.path === "/boardgames");
 const isMenuPage = computed(() => route.path === "/menu");
 const isTablesPage = computed(() => route.path === "/tables");
 
+// Event handlers
 const onSearchClick = () => {
   console.log("Search clicked");
   // Trigger search logic here
@@ -153,6 +182,7 @@ const onInsertClick = () => {
   // Trigger insert logic here
 };
 
+// Component props
 defineProps({
   notificationCount: {
     type: Number,
