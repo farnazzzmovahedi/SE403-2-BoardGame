@@ -26,6 +26,8 @@ export function useTable() {
   const openDeleteTableModal = () => {
     errorMessage.value = "";
     isDeleteTableModalOpen.value = true;
+    console.log("dwdw");
+    
   };
 
   const closeTableModal = () => {
@@ -39,16 +41,30 @@ export function useTable() {
     const { user, accessToken } = useAuth();
     const config = useRuntimeConfig();
 
+    // Wait a bit for user data to be available
+    let attempts = 0;
+    while (!user.value?.cafe?.cafe_id && attempts < 5) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      attempts++;
+    }
+
     const cafeId = user.value?.cafe?.cafe_id;
-    if (!cafeId) return;
+    if (!cafeId) {
+      ElMessage.error("مشخصات کافه یافت نشد. لطفاً صفحه را رفرش کنید.");
+      return;
+    }
+
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    if (!token) {
+      ElMessage.error("توکن دسترسی یافت نشد. لطفاً دوباره وارد شوید.");
+      return;
+    }
 
     const { data, error } = await useFetch<TableInfo[]>(
       `${config.public.apiBase}cafes/${cafeId}/tables/`,
       {
         headers: {
-          Authorization: `Bearer ${
-            accessToken.value || localStorage.getItem("accessToken")
-          }`,
+          Authorization: `Bearer ${token}`,
         },
       }
     );

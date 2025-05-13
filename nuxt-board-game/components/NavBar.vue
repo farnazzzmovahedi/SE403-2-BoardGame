@@ -123,7 +123,6 @@ const { openTableModal, tableList, deleteTable, openDeleteTableModal } = useTabl
 const route = useRoute();
 
 const pageTitles = {
-  "/dashboard": "داشبورد اصلی",
   "/tables": "میزها",
   "/boardgames": "بازی‌ها",
   "/menu": "منوی غذایی",

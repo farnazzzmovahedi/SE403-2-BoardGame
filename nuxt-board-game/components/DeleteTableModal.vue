@@ -45,7 +45,7 @@
             :disabled="!selectedTableId"
             @click="handleDelete"
           >
-           حذف 
+            حذف
           </el-button>
           <el-button
             class="w-full !border-1 !border-primary !text-primary"

@@ -70,6 +70,8 @@ import { useAuth } from "~/composables/useAuth";
 import type { GameItemResponse } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 import { useSearchQuery } from "~/composables/useSearchQuery";
+import { useFilterBar } from "~/composables/useFilterBar";
+import { useAddGame } from "~/composables/useAddGame";
 const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
   useFilterBar();
 const { isAddGameModalOpen, closeAddGameModal } = useAddGame();
@@ -148,17 +150,21 @@ onUnmounted(() => {
 onBeforeMount(async () => {
   try {
     // ابتدا اطلاعات کاربر را بارگذاری می‌کنیم
-    authInit();
+    await authInit();
 
     // اطمینان از اینکه توکن و اطلاعات کاربر موجود باشد
     const token = accessToken.value || localStorage.getItem("accessToken");
-    if (!token || !user.value?.cafe?.cafe_id) {
-      console.error("توکن یا کافه یافت نشد");
+    if (!token) {
+      console.error("توکن دسترسی یافت نشد. لطفاً دوباره وارد شوید.");
       return;
     }
 
-    const cafeId = user.value?.cafe?.cafe_id;
-    console.log(cafeId);
+    if (!user.value?.cafe?.cafe_id) {
+      console.error("مشخصات کافه یافت نشد. لطفاً صفحه را رفرش کنید.");
+      return;
+    }
+
+    const cafeId = user.value.cafe.cafe_id;
 
     // ارسال ریکوئست و تغییر وضعیت isLoading به false بعد از دریافت داده‌ها
     const { data, error } = await useFetch<GameItemResponse[]>(
@@ -172,12 +178,14 @@ onBeforeMount(async () => {
     );
 
     if (error.value) {
+      console.error("مشکلی در دریافت لیست بازی‌ها پیش آمده است");
       console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
       return;
     }
 
     boardGames.value = data.value ?? [];
   } catch (err) {
+    console.error("خطای ناگهانی در بارگذاری بازی‌ها");
     console.error("خطای ناگهانی:", err);
   } finally {
     // بعد از دریافت داده‌ها، وضعیت isLoading به false تغییر می‌کند
