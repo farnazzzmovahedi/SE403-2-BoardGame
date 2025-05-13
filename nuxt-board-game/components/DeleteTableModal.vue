@@ -1,51 +1,58 @@
 <template>
   <transition name="fade">
     <div
-      v-if="isModalOpen"
+      v-if="isDeleteTableModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     >
       <div
-        class="bg-white rounded-2xl shadow-lg w-full max-w-96 p-6 relative px-9"
+        class="bg-white rounded-2xl shadow-lg w-full max-w-96 p-6 relative px-4"
       >
         <!-- دکمه ضربدر -->
         <button
           class="absolute top-2 right-2 text-gray-500 hover:text-red-500"
-          @click="closeTableModal"
+          @click="closeDeleteTableModal"
         >
           ✕
         </button>
 
         <!-- عنوان -->
-        <h2 class="text-xl font-semibold mb-4">حذف میز</h2>
+        <h2 class="text-xl font-semibold mb-6 text-center">حذف میز</h2>
 
-        <!-- ورودی شماره میز -->
-        <el-input
-          type="number"
-          v-model="tableNumber"
-          placeholder="شماره میز"
-          class="mb-1"
+        <!-- انتخاب میز -->
+        <el-select
+          v-model="selectedTableId"
+          placeholder="انتخاب شماره میز"
+          class="w-full"
+          filterable
         >
-        <template #prefix>
-        <Icon size="20" name="ic:round-numbers"></Icon>
-        </template>
-        </el-input>
-        <p v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</p>
+          <el-option
+            v-for="table in tableList"
+            :key="table.table_id"
+            :label="`میز ${table.table_number} - ظرفیت ${table.capacity}`"
+            :value="table.table_id"
+          />
+        </el-select>
+
+        <p v-if="errorMessage" class="text-red-500 text-sm mt-2 text-center">
+          {{ errorMessage }}
+        </p>
 
         <!-- دکمه‌ها -->
-        <div
-          class="flex !w-full items-center flex-col justify-center gap-2 mt-6"
-        >
+        <div class="flex flex-col gap-2 mt-6">
           <el-button
             type="danger"
-            class="w-full flex justify-center items-center"
-            @click="deleteTable"
-            >حذف</el-button
+            class="w-full"
+            :disabled="!selectedTableId"
+            @click="handleDelete"
           >
+           حذف 
+          </el-button>
           <el-button
-            class="w-full flex justify-center items-center !border-1 !border-primary !text-primary"
-            @click="closeTableModal"
-            >بازگشت</el-button
+            class="w-full !border-1 !border-primary !text-primary"
+            @click="closeDeleteTableModal"
           >
+            بازگشت
+          </el-button>
         </div>
       </div>
     </div>
@@ -53,19 +60,28 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
 import { useTable } from "@/composables/useTable";
 
 const {
-  isModalOpen,
-  tableNumber,
-  capacity,
-  errorMessage,
-  closeTableModal,
-  deteleTable,
+  tableList,
+  deleteTable,
+  closeDeleteTableModal,
+  isDeleteTableModalOpen,
 } = useTable();
 
-const deteleTable = () => {
-  deteleTable();
+const selectedTableId = ref(null);
+const errorMessage = ref("");
+
+const handleDelete = async () => {
+  if (!selectedTableId.value) {
+    errorMessage.value = "لطفاً یک میز را انتخاب کنید";
+    return;
+  }
+
+  await deleteTable(selectedTableId.value);
+  selectedTableId.value = null;
+  errorMessage.value = "";
 };
 </script>
 
@@ -81,9 +97,5 @@ const deteleTable = () => {
 }
 .el-button + .el-button {
   margin-left: 0px;
-}
-
-.el-button--primary:hover {
-  background-color: rgba(0, 168, 150, 0.6) !important;
 }
 </style>

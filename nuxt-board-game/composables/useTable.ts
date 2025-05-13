@@ -6,6 +6,7 @@ import { ElMessage } from "element-plus";
 import type { TableInfo } from "~/types/api";
 
 const isModalOpen = ref(false);
+const isDeleteTableModalOpen = ref(false);
 
 const tableList = ref<TableInfo[]>([]);
 const tableNumber = ref("");
@@ -22,9 +23,16 @@ export function useTable() {
     errorMessage.value = "";
     isModalOpen.value = true;
   };
+  const openDeleteTableModal = () => {
+    errorMessage.value = "";
+    isDeleteTableModalOpen.value = true;
+  };
 
   const closeTableModal = () => {
     isModalOpen.value = false;
+  };
+  const closeDeleteTableModal = () => {
+    isDeleteTableModalOpen.value = false;
   };
 
   const fetchTables = async () => {
@@ -117,17 +125,52 @@ export function useTable() {
     closeTableModal();
     return true;
   };
+  const deleteTable = async (tableId: number) => {
+    const cafeId = user.value?.cafe?.cafe_id;
+    if (!cafeId || !tableId) {
+      ElMessage.error("مشخصات لازم برای حذف میز ناقص است");
+      return;
+    }
+
+    const { error } = await useFetch(
+      `${config.public.apiBase}cafes/${cafeId}/tables/${tableId}/`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${
+            accessToken.value || localStorage.getItem("accessToken")
+          }`,
+        },
+      }
+    );
+
+    if (error.value) {
+      ElMessage.error("خطا در حذف میز");
+      console.error(error.value);
+      return;
+    }
+
+    // حذف میز از لیست لوکال
+    tableList.value = tableList.value.filter((t) => t.table_id !== tableId);
+
+    ElMessage.success("میز با موفقیت حذف شد");
+    closeDeleteTableModal();
+  };
 
   return {
     isModalOpen,
+    isDeleteTableModalOpen,
     tableList,
     tableNumber,
     capacity,
     errorMessage,
 
     openTableModal,
+    openDeleteTableModal,
+    closeDeleteTableModal,
     closeTableModal,
     fetchTables,
     saveTable,
+    deleteTable
   };
 }

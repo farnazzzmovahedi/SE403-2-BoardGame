@@ -1,6 +1,6 @@
 <template>
-  <div class="p-10">
-    <div class="flex flex-wrap gap-28 justify-start">
+  <div class="p-10 ">
+    <div class="flex flex-wrap gap-28 justify-start ">
       <TableCard
         v-for="table in tableList"
         :key="table.table_id"
@@ -9,6 +9,7 @@
     </div>
     <div>
       <AddTableModal></AddTableModal>
+      <DeleteTableModal></DeleteTableModal>
     </div>
   </div>
 </template>

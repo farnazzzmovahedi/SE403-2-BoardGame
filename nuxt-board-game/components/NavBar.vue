@@ -55,7 +55,7 @@
       <button
         v-if="isTablesPage"
         class="text-red-700 w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
-        @click=""
+        @click="openDeleteTableModal"
       >
         <Icon name="material-symbols:delete" size="25" />
       </button>
@@ -118,9 +118,8 @@ const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
 
 const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
-  
-const { openTableModal } = useTable();
 
+const { openTableModal, tableList, deleteTable, openDeleteTableModal } = useTable();
 const route = useRoute();
 
 const pageTitles = {
