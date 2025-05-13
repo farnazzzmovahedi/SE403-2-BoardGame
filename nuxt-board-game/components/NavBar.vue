@@ -1,5 +1,4 @@
 <template>
-  
   <div
     class="navbar flex items-center justify-between px-10 rounded-3xl w-full"
     style="height: 50px"
@@ -119,7 +118,8 @@ const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
 
 const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
-  const {openTableModal} = useTable();
+  
+const { openTableModal } = useTable();
 
 const route = useRoute();
 

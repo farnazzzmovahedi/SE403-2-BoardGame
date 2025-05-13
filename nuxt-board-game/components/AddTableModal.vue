@@ -4,7 +4,9 @@
       v-if="isModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
     >
-      <div class="bg-white rounded-2xl shadow-lg w-full max-w-96 p-6 relative">
+      <div
+        class="bg-white rounded-2xl shadow-lg w-full max-w-96 p-6 relative px-9"
+      >
         <!-- دکمه ضربدر -->
         <button
           class="absolute top-2 right-2 text-gray-500 hover:text-red-500"
@@ -18,10 +20,15 @@
 
         <!-- ورودی شماره میز -->
         <el-input
+          type="number"
           v-model="tableNumber"
           placeholder="شماره میز"
           class="mb-1"
-        ></el-input>
+        >
+        <template #prefix>
+        <Icon size="20" name="ic:round-numbers"></Icon>
+        </template>
+        </el-input>
         <p v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</p>
 
         <!-- سلکت ظرفیت -->
@@ -30,12 +37,10 @@
           placeholder="ظرفیت"
           class="mb-4 w-full mt-4"
         >
-          <el-option
-            v-for="n in [2, 4, 6, 8]"
-            :key="n"
-            :label="n + ' نفر'"
-            :value="n"
-          />
+        <template #prefix>
+        <Icon size="18" name="ic:round-people-alt"></Icon>
+        </template>
+          <el-option v-for="n in 30" :key="n" :label="n + ' نفر'" :value="n" />
         </el-select>
 
         <!-- دکمه‌ها -->
