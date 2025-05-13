@@ -1,7 +1,6 @@
 <template>
   <AddGameForm v-if="isAddGameModalOpen" />
   <div v-else class="py-14 px-10">
-    <!-- نمایش در حال بارگذاری -->
     <div v-if="isLoading" class="flex justify-center items-center">
       <Icon
         size="50"
@@ -11,7 +10,6 @@
       <span class="text-grayText">در حال بارگذاری...</span>
     </div>
 
-    <!-- نمایش داده‌های بازی‌ها -->
     <div class="flex flex-row-reverse gap-x-8" v-else>
       <div v-if="isFilterBarOpen" class="w-96">
         <FilterBar
@@ -139,20 +137,16 @@ const boardGames = ref<GameItemResponse[]>([]);
 const currentPage = ref(1);
 const pageSize = computed(() => (isFilterBarOpen.value ? 6 : 8));
 
-// اضافه کردن متغیر isLoading برای نشان دادن وضعیت بارگذاری
 const isLoading = ref(true);
 
 onUnmounted(() => {
   closeAddGameModal();
 });
 
-// تغییرات برای اطمینان از بارگذاری اطلاعات کاربر
 onBeforeMount(async () => {
   try {
-    // ابتدا اطلاعات کاربر را بارگذاری می‌کنیم
     await authInit();
 
-    // اطمینان از اینکه توکن و اطلاعات کاربر موجود باشد
     const token = accessToken.value || localStorage.getItem("accessToken");
     if (!token) {
       console.error("توکن دسترسی یافت نشد. لطفاً دوباره وارد شوید.");
@@ -166,7 +160,6 @@ onBeforeMount(async () => {
 
     const cafeId = user.value.cafe.cafe_id;
 
-    // ارسال ریکوئست و تغییر وضعیت isLoading به false بعد از دریافت داده‌ها
     const { data, error } = await useFetch<GameItemResponse[]>(
       `${apiBase}cafes/${cafeId}/games/`,
       {
@@ -188,7 +181,6 @@ onBeforeMount(async () => {
     console.error("خطای ناگهانی در بارگذاری بازی‌ها");
     console.error("خطای ناگهانی:", err);
   } finally {
-    // بعد از دریافت داده‌ها، وضعیت isLoading به false تغییر می‌کند
     isLoading.value = false;
   }
 });

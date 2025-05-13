@@ -36,19 +36,14 @@ const isLoading = ref(true);
 
 onMounted(async () => {
   try {
-    // Initialize auth and wait for user data
     await authInit();
     
-    // Check if we have user data
     if (!user.value?.cafe?.cafe_id) {
-      console.error("User data not loaded properly");
       return;
     }
 
-    // Now fetch tables
     await fetchTables();
   } catch (error) {
-    console.error("Error loading data:", error);
   } finally {
     isLoading.value = false;
   }
