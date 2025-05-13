@@ -66,8 +66,16 @@
         </el-menu-item>
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
-          route="/boardgames"
+          route="/management"
           index="2"
+        >
+          <Icon size="30" name="material-symbols-light:table-edit-rounded"></Icon>
+          <div class="font-medium" v-show="!isCollapse">مدیریت میزها</div>
+        </el-menu-item>
+        <el-menu-item
+          class="flex flex-row justify-start items-center gap-5"
+          route="/boardgames"
+          index="3"
         >
           <Icon size="30" name="game-icons:rolling-dices"></Icon>
           <div class="font-medium" v-show="!isCollapse">بازی‌ها</div>
@@ -75,7 +83,7 @@
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
           route="/report"
-          index="3"
+          index="4"
         >
           <Icon size="25" name="simple-icons:googleanalytics"></Icon>
           <div class="font-medium" v-show="!isCollapse">گزارش‌‌دهی و تحلیل</div>
@@ -83,7 +91,7 @@
         <el-menu-item
           class="flex flex-row justify-start items-center gap-5"
           route="/settings"
-          index="4"
+          index="5"
         >
           <Icon size="30" name="material-symbols:settings-rounded"></Icon>
           <div class="font-medium" v-show="!isCollapse">تنظیمات</div>
