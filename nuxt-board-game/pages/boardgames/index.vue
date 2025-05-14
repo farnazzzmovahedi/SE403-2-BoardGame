@@ -81,7 +81,7 @@ const activeFilters = ref({
   maxTime: 6000,
   minRating: 0,
   maxRating: 10,
-  minPlayers: 2,
+  minPlayers: 1,
   maxPlayers: 999,
 });
 function resetFilters() {
