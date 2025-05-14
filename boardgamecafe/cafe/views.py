@@ -12,6 +12,7 @@ from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGam
 from django.shortcuts import get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
+from games.serializers import GameSerializer
 
 
 class CafeGameViewSet(viewsets.ViewSet):
@@ -58,6 +59,22 @@ class CafeGameViewSet(viewsets.ViewSet):
         cafe_game = get_object_or_404(CafeGame, cafe_id=cafe_id, cafe_game_id=pk)
         cafe_game.delete()
         return Response({"status": "Game deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=['get'], url_path='details/(?P<cafe_game_id>\d+)')
+    def game_details(self, request, cafe_game_id=None):
+        """Get detailed information about a game by cafe_game_id"""
+        cafe = request.user.cafe
+        if not cafe:
+            return Response(
+                {"error": "User is not associated with any cafe"}, 
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=cafe_game_id)
+        game = cafe_game.game
+
+        serializer = GameSerializer(game)
+        return Response(serializer.data)
 
     def check_user_permission(self, user, cafe):
         if user.cafe != cafe:
