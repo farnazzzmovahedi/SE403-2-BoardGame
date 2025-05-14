@@ -27,7 +27,7 @@
     </div>
 
     <!-- نمایش جدول مربوطه -->
-    <div class="mt-6">
+    <div class="mt-6 w-full">
       <SessionTable v-if="activeTab === 'sessions'" />
       <ReservationTable v-else />
     </div>
