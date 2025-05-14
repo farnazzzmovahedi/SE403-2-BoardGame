@@ -59,3 +59,14 @@ export type AddTableRequest = {
   table_number: number;
   capacity: number;
 };
+
+export type ReservationInfo = {
+reservation_id: number | null;
+customer_name: string | null;
+customer_phone: string | null;
+start_time: string | null;
+end_time: string | null;
+number_of_people: number | null;
+status: string | null;
+created_at: string | null;
+}
