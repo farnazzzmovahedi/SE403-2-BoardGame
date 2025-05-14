@@ -27,7 +27,8 @@
         >
           <ItemCard
             v-for="game in paginatedBoardGames"
-            :key="game.game_id"
+            :key="game.game_detail.game_id"
+            :id="game.cafe_game_id"
             :image="'/images/boardgame-placeholder.png'"
             :title="game.game_detail.name"
             :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"

@@ -1,36 +1,51 @@
-<script setup>
-import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import GameDescription from '@/components/GameDescription.vue'
+<script setup lang="ts">
+import { ref, onMounted } from "vue";
+import { useRoute } from "vue-router";
+import GameDescription from "@/components/GameDescription.vue";
+import type { GameItemResponse } from "~/types/api";
 
-const route = useRoute()
-const game = ref(null)
-const id = route.params.id
+const route = useRoute();
+const game = ref<GameItemResponse | null>();
+const id = route.params.id;
+
+const { accessToken, user } = useAuth();
+
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 
 // Fetch game data from API
 const fetchGame = async () => {
   try {
-    const response = await fetch(`/games/${id}/`)
-    if (!response.ok) {
-      throw new Error('Failed to fetch game data')
-    }
-    game.value = await response.json()
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    const { data, error } = await useFetch<GameItemResponse>(
+      `${apiBase}games/${id}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    game.value = data.value;
   } catch (error) {
-    console.error('Error loading game:', error)
+    console.error("Error loading game:", error);
   }
-}
+};
 
 onMounted(() => {
-  fetchGame()
-})
+  fetchGame();
+});
 
 definePageMeta({
-  layout: false
-})
+  layout: false,
+});
 </script>
 
 <template>
-  <div class="flex h-screen w-screen justify-start gap-10 pl-10 pt-10 box-border bg-ghostWhite">
+  <div
+    class="flex h-screen w-screen justify-start gap-10 pl-10 pt-10 box-border bg-ghostWhite"
+  >
     <div>
       <SideBar />
     </div>
@@ -39,18 +54,18 @@ definePageMeta({
       <div class="w-[95%]">
         <GameDescription
           v-if="game"
-          :title="game.title"
-          :rating="game.rating"
-          :description="game.description"
-          :players="game.players"
-          :duration="game.duration"
-          :difficulty="game.difficulty"
-          :designer="game.designer"
-          :theme="game.theme"
-          :stock="game.stock"
-          :image="game.image"
+          :title="game.game_detail.name"
+          :rating="game.game_detail.rating_average"
+          :description="game.game_detail.description"
+          :min_players="game.game_detail.min_players"
+          :max_players="game.game_detail.max_players"
+          :duration="game.game_detail.play_time_minutes"
+          :difficulty="game.game_detail.complexity_average"
+          :count="game.count"
         />
-        <div v-else class="text-center text-gray-500 mt-20">در حال بارگذاری...</div>
+        <div v-else class="text-center text-gray-500 mt-20">
+          در حال بارگذاری...
+        </div>
       </div>
     </div>
   </div>
