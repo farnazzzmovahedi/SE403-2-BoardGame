@@ -138,7 +138,8 @@ const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
   useFilterBar();
 const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
-const { openTableModal } = useTable();
+const { openTableModal, openDeleteTableModal } = useTable();
+
 
 // Routing
 const route = useRoute();

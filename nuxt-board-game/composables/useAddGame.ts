@@ -225,7 +225,7 @@ watch(
 
     try {
       const { data, error } = await useFetch(
-        `${apiBase}cafes/${user.value?.cafe?.cafe_id}/games/`,
+        `${apiBase}games/`,
         {
           method: "POST",
           headers: {

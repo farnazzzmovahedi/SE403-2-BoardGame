@@ -61,7 +61,7 @@ export function useTable() {
     }
 
     const { data, error } = await useFetch<TableInfo[]>(
-      `${config.public.apiBase}cafes/${cafeId}/tables/`,
+      `${config.public.apiBase}tables/`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -116,7 +116,7 @@ export function useTable() {
     };
 
     const { data, error } = await useFetch<TableInfo>(
-      `${config.public.apiBase}cafes/${cafeId}/tables/`,
+      `${config.public.apiBase}tables/`,
       {
         method: "POST",
         body: payload,
@@ -141,15 +141,15 @@ export function useTable() {
     closeTableModal();
     return true;
   };
-  const deleteTable = async (tableId: number) => {
+  const deleteTable = async (id: number) => {
     const cafeId = user.value?.cafe?.cafe_id;
-    if (!cafeId || !tableId) {
+    if (!cafeId || !id) {
       ElMessage.error("مشخصات لازم برای حذف میز ناقص است");
       return;
     }
 
     const { error } = await useFetch(
-      `${config.public.apiBase}cafes/${cafeId}/tables/${tableId}/`,
+      `${config.public.apiBase}tables/${id}/`,
       {
         method: "DELETE",
         headers: {
@@ -167,7 +167,7 @@ export function useTable() {
     }
 
     // حذف میز از لیست لوکال
-    tableList.value = tableList.value.filter((t) => t.table_id !== tableId);
+    tableList.value = tableList.value.filter((t) => t.table_id !== id);
 
     ElMessage.success("میز با موفقیت حذف شد");
     closeDeleteTableModal();

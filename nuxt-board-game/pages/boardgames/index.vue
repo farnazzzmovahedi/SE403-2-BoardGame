@@ -161,7 +161,7 @@ onBeforeMount(async () => {
     const cafeId = user.value.cafe.cafe_id;
 
     const { data, error } = await useFetch<GameItemResponse[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
+      `${apiBase}games/`,
       {
         method: "GET",
         headers: {
