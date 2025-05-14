@@ -1,39 +1,180 @@
 # cafe/serializers.py
+import ast
+import json
+
+from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
-from .models import User, Cafe, Game
+from .models import CafeGame, Cafe, Table, TableStatus
+from games.models import Game
 
 
 class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafe
-        fields = ['cafe_id', 'name', 'address']
+        fields = ['cafe_id', 'name', 'address', 'hourly_rate']
 
 
-class UserSerializer(serializers.ModelSerializer):
-    cafe = CafeSerializer()
+class CafeGameSerializer(serializers.ModelSerializer):
+    cafe = serializers.PrimaryKeyRelatedField(queryset=Cafe.objects.all())
+    game = serializers.CharField(source='game.name')  # برای دریافت ورودی (ایجاد/ویرایش)
+    game_detail = serializers.SerializerMethodField()  # برای نمایش اطلاعات کامل بازی در پاسخ
+    in_use = serializers.IntegerField(required=False)
 
     class Meta:
-        model = User
-        fields = ['user_id', 'cafe', 'email', 'username', 'role', 'first_name', 'last_name']
+        model = CafeGame
+        fields = ['cafe_game_id', 'cafe', 'game', 'game_detail', 'count', 'in_use']
+        read_only_fields = ['cafe_game_id']
+
+    def get_game_detail(self, obj):
+        # استفاده از GameSerializer برای نمایش اطلاعات کامل بازی
+        return GameSerializer(obj.game).data
+
+    def validate(self, data):
+        # استخراج cafe و game از داده‌ها
+        cafe = data.get('cafe')
+        game_name = data.get('game', {}).get('name')  # نام بازی را از داده‌ها می‌خوانیم
+
+        # پیدا کردن شیء Game بر اساس نام
+        try:
+            game = Game.objects.get(name=game_name)
+        except Game.DoesNotExist:
+            raise serializers.ValidationError(f"بازی با نام '{game_name}' یافت نشد.")
+
+        # جایگزینی نام بازی با شیء Game در داده‌ها
+        data['game'] = game
+
+        # بررسی اینکه آیا این بازی قبلاً به این کافه اضافه شده است (فقط برای ایجاد)
+        if self.instance is None and CafeGame.objects.filter(cafe=cafe, game=game).exists():
+            raise serializers.ValidationError("این بازی قبلاً به این کافه اضافه شده است.")
+
+        # اعتبارسنجی count و in_use
+        count = data.get('count', 1)
+        in_use = data.get('in_use', 0)
+
+        if count < 0:
+            raise serializers.ValidationError("تعداد کل (count) نمی‌تواند منفی باشد.")
+        if in_use < 0:
+            raise serializers.ValidationError("تعداد در حال استفاده (in_use) نمی‌تواند منفی باشد.")
+        if in_use > count:
+            raise serializers.ValidationError("تعداد در حال استفاده (in_use) نمی‌تواند بیشتر از تعداد کل (count) باشد.")
+
+        return data
+
+    def create(self, validated_data):
+        validated_data['in_use'] = 0
+        return CafeGame.objects.create(**validated_data)
+
+    def to_representation(self, instance):
+        # هنگام نمایش، نام بازی را به جای شیء Game برگردانیم (برای فیلد game)
+        representation = super().to_representation(instance)
+        representation['game'] = instance.game.name
+        return representation
 
 
-class GameSerializer(serializers.ModelSerializer):
+class AddNewGameToCafeSerializer(serializers.Serializer):
+    cafe = serializers.PrimaryKeyRelatedField(queryset=Cafe.objects.all())
+    game = serializers.DictField()  # به جای GameSerializer، از DictField استفاده می‌کنیم
+    count = serializers.IntegerField(default=1)
+
+    def validate(self, data):
+        # اعتبارسنجی count
+        count = data.get('count', 1)
+        if count < 0:
+            raise serializers.ValidationError("تعداد کل (count) نمی‌تواند منفی باشد.")
+
+        # استخراج داده‌های بازی
+        game_data = data['game']
+        game_name = game_data.get('name')
+
+        if not game_name:
+            raise serializers.ValidationError({"game": {"name": "نام بازی الزامی است."}})
+
+        # چک کردن وجود بازی در جدول Game
+        try:
+            existing_game = Game.objects.get(name=game_name)
+            # اگر بازی وجود داره، شیء بازی رو ذخیره کن
+            data['game_instance'] = existing_game
+        except Game.DoesNotExist:
+            # اگر بازی وجود نداره، داده‌های جدید رو اعتبارسنجی کن
+            # پردازش دستی mechanics و domains
+            if 'mechanics' in game_data and isinstance(game_data['mechanics'], str):
+                try:
+                    game_data['mechanics'] = json.loads(game_data['mechanics'])
+                except json.JSONDecodeError:
+                    try:
+                        game_data['mechanics'] = ast.literal_eval(game_data['mechanics'])
+                    except (ValueError, SyntaxError):
+                        raise serializers.ValidationError({"game": {"mechanics": "فیلد mechanics باید یک JSON یا لیست معتبر باشد."}})
+                if not isinstance(game_data['mechanics'], list):
+                    raise serializers.ValidationError({"game": {"mechanics": "فیلد mechanics باید یک لیست باشد."}})
+
+            if 'domains' in game_data and isinstance(game_data['domains'], str):
+                try:
+                    game_data['domains'] = json.loads(game_data['domains'])
+                except json.JSONDecodeError:
+                    try:
+                        game_data['domains'] = ast.literal_eval(game_data['domains'])
+                    except (ValueError, SyntaxError):
+                        raise serializers.ValidationError({"game": {"domains": "فیلد domains باید یک JSON یا لیست معتبر باشد."}})
+                if not isinstance(game_data['domains'], list):
+                    raise serializers.ValidationError({"game": {"domains": "فیلد domains باید یک لیست باشد."}})
+
+            game_serializer = GameSerializer(data=game_data)
+            game_serializer.is_valid(raise_exception=True)
+            data['game_data'] = game_data  # نگه داشتن داده برای ایجاد
+
+        return data
+
+    def create(self, validated_data):
+        cafe = validated_data['cafe']
+        count = validated_data['count']
+
+        # اگر بازی موجوده
+        if 'game_instance' in validated_data:
+            game = validated_data['game_instance']
+        else:
+            # ایجاد بازی جدید
+            game_serializer = GameSerializer(data=validated_data['game_data'])
+            game_serializer.is_valid(raise_exception=True)
+            game = game_serializer.save()
+
+        # چک کردن اینکه بازی قبلاً به کافه اضافه نشده
+        if CafeGame.objects.filter(cafe=cafe, game=game).exists():
+            raise serializers.ValidationError(
+                {"error": "این بازی قبلاً به این کافه اضافه شده است."}
+            )
+
+        # ایجاد رکورد در CafeGame
+        cafe_game = CafeGame.objects.create(
+            cafe=cafe,
+            game=game,
+            count=count,
+            in_use=0
+        )
+        return cafe_game
+
+    def to_representation(self, instance):
+        # استفاده از CafeGameSerializer برای نمایش پاسخ
+        return CafeGameSerializer(instance).data
+
+
+class CafeGameEditSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Game
-        fields = [
-            'game_id',
-            'name',
-            'year_published',
-            'min_players',
-            'max_players',
-            'play_time_minutes',
-            'min_age',
-            'users_rated',
-            'rating_average',
-            'bgg_rank',
-            'complexity_average',
-            'owned_users',
-            'mechanics',
-            'domains',
-            'description'
-        ]
+        model = CafeGame
+        fields = ['count']
+        extra_kwargs = {
+            'count': {'required': True, 'min_value': 0}
+        }
+
+
+class TableSerializer(serializers.ModelSerializer):
+    status = serializers.SlugRelatedField(
+        slug_field='name',
+        queryset=TableStatus.objects.all(),
+        default=serializers.CreateOnlyDefault(lambda: TableStatus.objects.get(name='در دسترس'))
+    )
+
+    class Meta:
+        model = Table
+        fields = ['table_id', 'table_number', 'capacity', 'status']
+        read_only_fields = ['table_id']

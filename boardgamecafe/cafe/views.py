@@ -1,33 +1,158 @@
 # cafe/views.py
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework import viewsets, status, permissions
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
-from .serializers import UserSerializer, GameSerializer
-from rest_framework import generics
-from .models import Game, CafeGame
-from django.http import Http404
+from rest_framework.response import Response
+from rest_framework.viewsets import ViewSet
+from .models import Cafe, CafeGame, Table
+from .permissions import IsCafeOwner
+from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer, \
+    CafeSerializer
+from django.shortcuts import get_object_or_404
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
+from games.serializers import GameSerializer
 
 
-class UserProfileView(APIView):
+class CafeGameViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
-    def get(self, request):
-        user = request.user
-        serializer = UserSerializer(user)
+    def list(self, request):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        cafe_games = CafeGame.objects.filter(cafe=cafe).select_related('game')
+        if not cafe_games.exists():
+            return Response({"error": "No games found for this cafe"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = CafeGameSerializer(cafe_games, many=True)
         return Response(serializer.data)
 
+    def retrieve(self, request, pk=None):
+        """Get detailed information about a cafe game"""
+        cafe = request.user.cafe
+        if not cafe:
+            return Response(
+                {"error": "User is not associated with any cafe"}, 
+                status=status.HTTP_403_FORBIDDEN
+            )
 
-class GameListView(generics.ListAPIView):
-    queryset = Game.objects.all()
-    serializer_class = GameSerializer
+        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=pk)
+        serializer = CafeGameSerializer(cafe_game)
+        return Response(serializer.data)
+
+    def create(self, request):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = AddNewGameToCafeSerializer(data=request.data, context={'request': request})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        cafe_game = serializer.save()
+        return Response(CafeGameSerializer(cafe_game).data, status=status.HTTP_201_CREATED)
+
+    def update(self, request, pk=None):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=pk)
+
+        serializer = CafeGameEditSerializer(cafe_game, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"status": "Game count updated", "count": cafe_game.count})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def destroy(self, request, pk=None):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=pk)
+        cafe_game.delete()
+        return Response({"status": "Game deleted successfully"}, status=status.HTTP_204_NO_CONTENT)
 
 
-class CafeGamesView(APIView):
-    def post(self, request, cafe_id):  # اضافه کردن cafe_id به پارامترهای تابع
+class TableViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def list(self, request):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        tables = Table.objects.filter(cafe=cafe)
+        serializer = TableSerializer(tables, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
+        request_body=TableSerializer,
+        responses={
+            201: openapi.Response("میز با موفقیت ایجاد شد", TableSerializer),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            403: "شما مجاز به دسترسی به این کافه نیستید.",
+            404: "کافه‌ای با این شناسه پیدا نشد.",
+        }
+    )
+    def create(self, request):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = TableSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(cafe=cafe)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    def destroy(self, request, pk=None):
+        cafe = request.user.cafe
+        if not cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_404_NOT_FOUND)
+
         try:
-            cafe_games = CafeGame.objects.filter(cafe_id=cafe_id)
-            games = [cafe_game.game for cafe_game in cafe_games]
-            serializer = GameSerializer(games, many=True)
-            return Response(serializer.data)
-        except CafeGame.DoesNotExist:
-            raise Http404("Cafe or games not found")
+            table = Table.objects.get(pk=pk, cafe=cafe)
+        except Table.DoesNotExist:
+            return Response(
+                {"detail": "میزی با این مشخصات در این کافه یافت نشد."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        table.delete()
+        return Response(
+            {"detail": "میز با موفقیت حذف شد."},
+            status=status.HTTP_204_NO_CONTENT
+        )
+
+
+
+class CafeViewSet(ViewSet):
+    permission_classes = [permissions.IsAuthenticated, IsCafeOwner]
+
+    @action(detail=False, methods=['patch'], url_path='update-hourly-rate')
+    def update_hourly_rate(self, request):
+        try:
+            cafe = request.user.cafe
+        except Cafe.DoesNotExist:
+            return Response({"error": "کافه‌ای برای این کاربر یافت نشد"}, status=status.HTTP_404_NOT_FOUND)
+
+        hourly_rate = request.data.get('hourly_rate')
+        if hourly_rate is None:
+            return Response({"error": "hourly_rate الزامی است"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            cafe.hourly_rate = float(hourly_rate)
+            cafe.save()
+            serializer = CafeSerializer(cafe)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except ValueError:
+            return Response({"error": "مقدار hourly_rate نامعتبر است"}, status=status.HTTP_400_BAD_REQUEST)
+
+

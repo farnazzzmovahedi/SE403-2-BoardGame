@@ -1,0 +1,187 @@
+# reservations/view.py
+from rest_framework.viewsets import GenericViewSet
+
+from .models import Reservation
+from .serializers import ReservationSerializer, AddCustomerToSessionSerializer, UpdateSessionCustomerSerializer
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import action
+from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
+
+
+class SessionViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def create(self, request):
+        """ایجاد یه سشن جدید"""
+        serializer = SessionCreateSerializer(data=request.data, context={'request': request})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        session = serializer.save()
+
+        return Response({
+            "status": "Session created successfully",
+            "session_id": session.session_id,
+            "table_number": serializer.validated_data['table_number']
+        }, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['put'], url_path='end')
+    def end_session(self, request):
+        """پایان دادن به یه سشن"""
+        serializer = EndSessionSerializer(data=request.data, context={'request': request})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        session = serializer.save()
+
+        return Response({
+            "status": "Session ended successfully",
+            "session_id": session.session_id,
+            "end_time": session.end_time
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=['put'], url_path='end-customer')
+    def end_customer_session(self, request):
+        """پایان دادن به سشن یه مشتری"""
+        serializer = EndCustomerSessionSerializer(data=request.data, context={'request': request})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        customer = serializer.save()
+
+        return Response({
+            "status": "Customer session ended successfully",
+            "customer_id": customer.customer_id,
+            "leave_time": customer.leave_time
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=['post'], url_path='add-customer')
+    def add_customer(self, request):
+        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['put'], url_path='update-customer')
+    def update_customer(self, request):
+        serializer = UpdateSessionCustomerSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time,
+                "leave_time": customer.leave_time
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['post'], url_path='assign-game')
+    def assign_game(self, request):
+        """Assign a game to a session"""
+        serializer = AssignGameToSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            session_game = serializer.save()
+            return Response({
+                "status": "Game assigned successfully",
+                "session_game_id": session_game.session_game_id,
+                "session_id": session_game.session.session_id,
+                "game_name": session_game.cafe_game.game.name
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=False, methods=['post'], url_path='unassign-game')
+    def unassign_game(self, request):
+        """Unassign a game from a session"""
+        serializer = UnassignGameFromSessionSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            session_game = serializer.save()
+            return Response({
+                "status": "Game unassigned successfully",
+                "session_id": session_game.session.session_id,
+                "game_name": session_game.cafe_game.game.name
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ReservationViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def list(self, request):
+        user = request.user
+
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        reservations = Reservation.objects.filter(table__cafe=user.cafe).order_by('-created_at')
+
+        if not reservations.exists():
+            return Response({"error": "No reservations found for your cafe."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ReservationSerializer(reservations, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+    def create(self, request):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Pass the request context to the serializer for user and other contextual data
+        serializer = ReservationSerializer(data=request.data, context={'request': request})
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+        # Return serializer errors if not valid
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    def update(self, request, pk=None):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
+        except Reservation.DoesNotExist:
+            return Response({"error": "Reservation not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ReservationSerializer(reservation, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+    def destroy(self, request, pk=None):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            # Get the reservation object, ensuring it belongs to the user's cafe
+            reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
+        except Reservation.DoesNotExist:
+            return Response({"error": "Reservation not found or doesn't belong to your cafe"},
+                            status=status.HTTP_404_NOT_FOUND)
+
+        # Check if the reservation is already completed (تکمیل شده)
+        if reservation.status.name == "تکمیل شده":
+            return Response({"error": "Reservation cannot be deleted because it is already completed."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        # If the reservation is still reserved (رزرو شده), delete it
+        reservation.delete()
+
+        return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)

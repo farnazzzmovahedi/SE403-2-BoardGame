@@ -1,13 +1,13 @@
 <template>
-  <div class="sidebar bg-white px-8 relative z-10 overflow-y-visible overflow-x- rounded-3xl">
+  <div class="sidebar bg-white px-8 relative z-10 overflow-y-visible overflow-x-visible rounded-3xl">
     <Icon
-      class="top-10 right-[-10px] absolute text-[#2bafa0] cursor-pointer z-20"
+      class="top-10 right-[-10px] absolute text-[#2bafa0] cursor-pointer z-30"
       @click="handleCollapse"
       size="30"
       :name="
         isCollapse
-          ? 'ion:ios-arrow-dropleft-circle'
-          : 'ion:ios-arrow-dropright-circle'
+          ? 'iconamoon:arrow-left-6-circle-fill'
+          : 'iconamoon:arrow-right-6-circle-fill'
       "
     ></Icon>
     <el-menu

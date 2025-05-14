@@ -24,7 +24,7 @@ export interface UserResponse {
 export type Boardgame = {
   game_id: number;
   name: string;
-  year_published: number;
+  year_published: string;
   min_players: number;
   max_players: number;
   play_time_minutes: number;
@@ -33,8 +33,18 @@ export type Boardgame = {
   users_rated: number;
   rating_average: number;
   bgg_rank: number;
-  complexity_average: number;
-  owend_users: number;
+  complexity_average: string;
+  owned_users: number;
   mechanics: string[];
   domins: string[];
 };
+
+export type GameItemResponse = {
+  cafe_game_id: number,
+  cafe: number,
+  game: string,
+  game_detail: Boardgame | null,
+  count: number,
+  in_use: number
+}
+

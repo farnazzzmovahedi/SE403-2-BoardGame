@@ -30,8 +30,16 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework',  # اضافه کردن DRF
     'rest_framework_simplejwt',  # اضافه کردن Simple JWT
-    'cafe.apps.CafeConfig',
-]
+    'django_extensions',
+    'drf_yasg',
+    # 'cafe.apps.CafeConfig',
+    'users',
+    'cafe',
+    'games',
+    'reservations',
+    'analytics',
+    'billings',
+    ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -132,9 +140,21 @@ SIMPLE_JWT = {
     'USER_ID_FIELD': 'user_id',
 }
 
-AUTH_USER_MODEL = 'cafe.User'
+AUTH_USER_MODEL = 'users.User'
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",  # دامنه فرانت
     "http://127.0.0.1:3000",
 ]
+
+SWAGGER_SETTINGS = {
+    'SECURITY_DEFINITIONS': {
+        'Bearer': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header',
+            'description': 'JWT Authorization header using the Bearer scheme. Example: "Bearer {token}"',
+        }
+    },
+    'USE_SESSION_AUTH': False,  # This disables login/password popup (Basic Auth)
+}

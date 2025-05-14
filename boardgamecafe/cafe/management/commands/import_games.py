@@ -2,8 +2,7 @@ import pandas as pd
 import numpy as np
 from django.core.management.base import BaseCommand
 from cafe.models import Game
-from django.utils import timezone
-
+import json
 
 class Command(BaseCommand):
     help = 'Import board games from BGG dataset'
@@ -21,15 +20,31 @@ class Command(BaseCommand):
         df['Users Rated'] = df['Users Rated'].fillna(0).astype(int)
         df['Rating Average'] = df['Rating Average'].fillna(0.0).astype(float)
         df['BGG Rank'] = df['BGG Rank'].fillna(0).astype(int)
-        df['Complexity Average'] = df['Complexity Average'].fillna(0.0).astype(float)
+        df['Complexity Average'] = df['Complexity Average'].fillna('').astype(str)
         df['Owned Users'] = df['Owned Users'].fillna(0).astype(int)
         df['Mechanics'] = df['Mechanics'].fillna('').astype(str)
         df['Domains'] = df['Domains'].fillna('').astype(str)
 
-        Game.objects.all().delete()  # پاک کردن داده‌های قبلی
+        # پاک کردن داده‌های قبلی
+        Game.objects.all().delete()
 
         for index, row in df.iterrows():
             try:
+                # پردازش فیلد domains
+                domains = row['Domains'].strip()
+                if domains:
+                    domains_list = [domain.strip() for domain in domains.split(',')]
+                else:
+                    domains_list = []
+
+                # پردازش فیلد mechanics
+                mechanics = row['Mechanics'].strip()
+                if mechanics:
+                    mechanics_list = [mechanic.strip() for mechanic in mechanics.split(',')]
+                else:
+                    mechanics_list = []
+
+                # ذخیره مستقیم لیست‌ها (JSONField خودش به JSON تبدیل می‌کند)
                 Game.objects.create(
                     name=row['Name'],
                     year_published=row['Year Published'],
@@ -42,8 +57,8 @@ class Command(BaseCommand):
                     bgg_rank=row['BGG Rank'],
                     complexity_average=row['Complexity Average'],
                     owned_users=row['Owned Users'],
-                    mechanics=row['Mechanics'],
-                    domains=row['Domains'],
+                    mechanics=mechanics_list,
+                    domains=domains_list,
                     description=''
                 )
             except Exception as e:
