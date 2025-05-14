@@ -20,40 +20,41 @@
       @close="handleClose"
       popper-effect="light"
     >
-      <div class="flex flex-nowrap justify-center items-center">
-        <div class="mt-8 flex gap-3 text-black items-center">
+   <div class="flex flex-nowrap justify-center items-center">
+  <div class="mt-8 flex gap-3 text-black items-center">
+    <div
+      class="w-12 h-12 rounded-full overflow-hidden cursor-pointer border border-gray-300"
+    >
+      <el-image
+        ref="profileImage"
+        :src="'/images/default-avatar.png'"
+        fit="cover"
+        class="w-full h-full !bg-primary"
+        
+      >
+        <template #error>
           <div
-            class="w-12 h-12 rounded-full overflow-hidden cursor-pointer border border-gray-300"
+            class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm"
           >
-            <el-image
-              ref="profileImage"
-              :src="profileSrc"
-              fit="cover"
-              class="w-full h-full"
-            >
-              <template #error>
-                <div
-                  class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm"
-                >
-                  N/A
-                </div>
-              </template>
-            </el-image>
+            N/A
           </div>
-          <div
-            v-if="!isCollapse"
-            class="flex flex-col justify-start items-start"
-          >
-            <h3 class="text-[#24222066] text-xs">{{ user.role }}</h3>
-            <div
-              v-if="!isCollapse"
-              class="font-bold h-10 flex justify-center items-center text-[#242220]"
-            >
-              {{ user.first_name + " " + user.last_name }}
-            </div>
-          </div>
-        </div>
+        </template>
+      </el-image>
+    </div>
+    <div
+      v-if="!isCollapse"
+      class="flex flex-col justify-start items-start"
+    >
+      <h3 class="text-[#24222066] text-xs">{{ user.role }}</h3>
+      <div
+        v-if="!isCollapse"
+        class="font-bold h-10 flex justify-center items-center text-[#242220]"
+      >
+        {{ user.first_name + " " + user.last_name }}
       </div>
+    </div>
+  </div>
+</div>
       <div><el-divider></el-divider></div>
       <div class="gap-4 flex flex-col">
         <el-menu-item
