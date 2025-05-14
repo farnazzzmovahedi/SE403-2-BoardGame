@@ -66,7 +66,7 @@ class GamesListAPITestCase(TestCase):
 
     def test_list_games_without_search(self):
         """Test retrieving list of games without search query"""
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -74,7 +74,7 @@ class GamesListAPITestCase(TestCase):
 
     def test_list_games_with_search(self):
         """Test retrieving list of games with search query"""
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url, {'search': 'Test Game'})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -87,7 +87,7 @@ class GamesListAPITestCase(TestCase):
 
     def test_list_games_with_partial_search(self):
         """Test retrieving list of games with partial search query"""
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url, {'search': 'Game 1'})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -96,7 +96,7 @@ class GamesListAPITestCase(TestCase):
 
     def test_list_games_with_no_matches(self):
         """Test retrieving list of games with search query that has no matches"""
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url, {'search': 'Nonexistent Game'})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -105,14 +105,14 @@ class GamesListAPITestCase(TestCase):
     def test_list_games_unauthorized(self):
         """Test retrieving games without authentication"""
         self.client.force_authenticate(user=None)
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_game_details_in_response(self):
         """Test that game details are correctly included in the response"""
-        url = reverse('games-list')
+        url = reverse('games-catalog-list')
         response = self.client.get(url, {'search': 'Test Game'})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
