@@ -5,9 +5,8 @@ import type { Boardgame } from "~/types/api";
 import { useRuntimeConfig } from "#imports";
 import { watch } from "vue";
 
-const { accessToken, user } = useAuth();
-const config = useRuntimeConfig();
-const apiBase = config.public.apiBase;
+
+
 const gameNames = ref<string[]>([]); // لیست فقط نام بازی‌ها برای چک کردن شباهت
 const isReadonly = ref(false);
 // ❗ متغیرهای مشترک باید خارج از تابع باشن
@@ -19,7 +18,7 @@ const form = ref<Partial<Boardgame>>({
   max_players: 4,
   complexity_average: "easy",
   owned_users: 0,
-  domins: ["dwd"],
+  domains: [],
   description: "",
   play_time_minutes: 15,
   year_published: "1900",
@@ -31,7 +30,7 @@ const form = ref<Partial<Boardgame>>({
 });
 
 watch(
-  () => form.value.domins,
+  () => form.value.domains,
   (newVal) => {
     console.log("آرایه ژانرها:", newVal); // ببینید مقدار آرایه بعد از انتخاب‌ها چطور میشه
   }
@@ -49,8 +48,16 @@ watch(
     }
   }
 );
-import { computed } from "vue";
 
+
+
+
+export const useAddGame = () => {
+  
+  const { accessToken, user } = useAuth();
+  
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 watch(
   () => form.value.name,
   async (newName) => {
@@ -87,7 +94,7 @@ watch(
         complexity_average: found.complexity_average,
         owned_users: found.owned_users,
         mechanics: found.mechanics,
-        domins: found.domins,
+        domains: found.domains,
         description: found.description,
       };
       isReadonly.value = true;
@@ -97,8 +104,6 @@ watch(
   },
   { immediate: false }
 );
-
-export const useAddGame = () => {
   const isAddGameModalOpen = useState("is-add-game-modal-open", () => false);
   function openAddGameModal() {
     isAddGameModalOpen.value = true;
@@ -185,6 +190,7 @@ export const useAddGame = () => {
   const handleInput = (val: string) => {
     form.value.name = val;
     isReadonly.value = gameNames.value.includes(val.trim());
+    
   };
 
   const handleSelect = (item: Record<string, any>) => {
@@ -204,11 +210,12 @@ export const useAddGame = () => {
       complexity_average: selectedGame.complexity_average,
       owned_users: selectedGame.owned_users,
       mechanics: selectedGame.mechanics,
-      domins: selectedGame.domins,
+      domains: selectedGame.domains,
       description: selectedGame.description,
     };
     if (!gameNames.value.includes(selectedGame.name)) {
       gameNames.value.push(selectedGame.name);
+      
     }
   };
 
@@ -218,7 +225,7 @@ export const useAddGame = () => {
 
     try {
       const { data, error } = await useFetch(
-        `${apiBase}cafes/${user.value?.cafe?.cafe_id}/games/`,
+        `${apiBase}games/`,
         {
           method: "POST",
           headers: {
@@ -246,7 +253,7 @@ export const useAddGame = () => {
         max_players: 4,
         complexity_average: "easy",
         owned_users: 0,
-        domins: [],
+        domains: [],
         description: "",
         play_time_minutes: 15,
         year_published: "1900",

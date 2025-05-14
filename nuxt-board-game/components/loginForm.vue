@@ -69,7 +69,7 @@
         <el-form-item>
           <el-button
             @click="handleLogin"
-            class="w-full !rounded-xl !h-10 bg-primary text-white hover:bg-primary-dark transition duration-300 "
+            class="w-full !rounded-xl !h-10 !bg-primary !text-white hover:bg-primary-dark transition duration-300"
           >
             ورود
           </el-button>
@@ -110,4 +110,5 @@ const handleLogin = async () => {
 .el-form-item__content {
   flex-direction: row-reverse !important;
 }
+
 </style>
