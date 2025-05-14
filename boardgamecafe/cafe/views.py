@@ -143,12 +143,12 @@ class TableViewSet(viewsets.ViewSet):
 class CafeViewSet(ViewSet):
     permission_classes = [permissions.IsAuthenticated, IsCafeOwner]
 
-    @action(detail=True, methods=['patch'], url_path='update-hourly-rate')
-    def update_hourly_rate(self, request, pk=None):
+    @action(detail=False, methods=['patch'], url_path='update-hourly-rate')
+    def update_hourly_rate(self, request):
         try:
-            cafe = Cafe.objects.get(cafe_id=pk)
+            cafe = request.user.cafe
         except Cafe.DoesNotExist:
-            return Response({"error": "کافه یافت نشد"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": "کافه‌ای برای این کاربر یافت نشد"}, status=status.HTTP_404_NOT_FOUND)
 
         hourly_rate = request.data.get('hourly_rate')
         if hourly_rate is None:
