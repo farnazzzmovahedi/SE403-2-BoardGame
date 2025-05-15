@@ -158,21 +158,29 @@ const saveChanges = () => {
     return;
   }
 
+  if (editableCount.value < props.in_use) {
+    ElMessage.warning(`تعداد نمی‌تواند کمتر از نسخه‌های در حال استفاده (${props.in_use}) باشد.`);
+    return;
+  }
+
   emit("save", editableCount.value);
   isEditing.value = false;
 };
+
 
 const increase = () => {
   editableCount.value++;
 };
 
 const decrease = () => {
-  if (editableCount.value > 1) {
+  const minRequired = Math.max(1, props.in_use);
+  if (editableCount.value > minRequired) {
     editableCount.value--;
   } else {
-    ElMessage.warning("تعداد نمی‌تواند کمتر از ۱ باشد.");
+    ElMessage.warning(`تعداد نمی‌تواند کمتر از ${minRequired} باشد.`);
   }
 };
+
 const domainTranslations = {
   "Abstract Games": "انتزاعی",
   "Children's Games": "کودکان",
