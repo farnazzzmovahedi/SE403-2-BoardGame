@@ -17,9 +17,9 @@ const props = defineProps({
 const starIcon = computed(() => {
   const r = props.rating
 
-  if (r >= 4.75) return 'fluent:star-12-filled'
-  if (r >= 3.25) return 'fluent:star-three-quarter-12-regular'
-  if (r >= 1.75) return 'fluent:star-one-quarter-12-regular'
+  if (r >= 7.5) return 'fluent:star-12-filled'
+  if (r >= 5) return 'fluent:star-three-quarter-12-regular'
+  if (r >= 2.5) return 'fluent:star-one-quarter-12-regular'
   return 'fluent:star-12-regular'
 })
 </script>

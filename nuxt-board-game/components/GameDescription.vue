@@ -57,7 +57,9 @@
             name="material-symbols:swords-rounded"
             class="text-gray-600 w-5 h-5"
           />
-          <span v-for="domain in domains">{{ domain }}</span>
+          <span>
+            {{ domains && domains.length ? domains.join(', ') : 'No Data' }}
+          </span>
         </div>
       </div>
 
@@ -87,7 +89,7 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   title: String,
   rating: Number,
   description: String,
@@ -95,9 +97,9 @@ defineProps({
   max_players: Number,
   duration: Number,
   difficulty: String,
-  domains: String[],
   count: Number,
   image: String,
+  domains: Array
 });
 
 const getImageUrl = (path) => {

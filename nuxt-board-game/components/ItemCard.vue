@@ -61,6 +61,7 @@ const props = defineProps({
   title: String,
   players: String,
   duration: Number,
+  domains: Array,
 })
 
 // Navigation method

@@ -33,6 +33,7 @@
             :title="game.game_detail.name"
             :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
             :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
+            :domains="game.game_detail.domains"
           />
         </div>
 

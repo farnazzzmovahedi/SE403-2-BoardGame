@@ -62,6 +62,7 @@ definePageMeta({
           :duration="game.game_detail.play_time_minutes"
           :difficulty="game.game_detail.complexity_average"
           :count="game.count"
+          :domains="game.game_detail.domains"
         />
         <div v-else class="text-center text-gray-500 mt-20">
           در حال بارگذاری...
