@@ -9,7 +9,7 @@
     >
       <!-- Image in front of the card -->
       <img
-        :src="image"
+        src="@\assets\images\wingspan.png"
         alt="box image"
         class="absolute -top-12 w-32 h-32 object-contain z-20"
       />
