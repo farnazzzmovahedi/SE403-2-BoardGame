@@ -120,12 +120,28 @@
 
       <!-- Notification Icon (Visible Unless Back Button is Shown) -->
     </div>
+
+    <!-- Back Button for Game Detail Page -->
+    <div v-if="isGameDetailPage" class="relative cursor-pointer">
+      <div
+        @click="router.back()"
+        class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md hover:bg-gray-100"
+      >
+        <Icon
+          name="material-symbols:arrow-back-ios-new-rounded"
+          size="25"
+          class="text-[#2bafa0]"
+        />
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed } from "vue";
 import { useRoute } from "vue-router";
+import { useRouter } from "vue-router";
+const router = useRouter();
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
 import { useAuth } from "~/composables/useAuth"; // Hypothetical auth composable
@@ -145,6 +161,10 @@ const { user } = useAuth(); // Assuming useAuth returns user info
 // Computed property to check if the user is a cafe owner
 const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
 
+const isGameDetailPage = computed(() =>
+  route.path.startsWith("/boardGames/game/")
+);
+
 // Computed property to check if current page is settings
 const isSettingsPage = computed(() => route.path === "/settings");
 
@@ -157,13 +177,20 @@ const pageTitles = {
   "/settings": "تنظیمات",
 };
 
-// Computed properties for page title and page checks
-const pageTitle = computed(() => pageTitles[route.path]);
+const pageTitle = computed(() => {
+  const path = route.path;
+
+  if (path.startsWith("/boardGames/game/")) {
+    return "توضیحات بازی";
+  }
+
+  return pageTitles[path] || "داشبورد اصلی";
+});
+
 const isBoardgamesPage = computed(() => route.path === "/boardgames");
 const isMenuPage = computed(() => route.path === "/menu");
 const isTablesPage = computed(() => route.path === "/tables");
 const isManagementPage = computed(() => route.path === "/management");
-
 
 // Event handlers
 const onSearchClick = () => {
@@ -181,9 +208,7 @@ const onInsertClick = () => {
   // Trigger insert logic here
 };
 
-import { useReservation } from '~/composables/useReservation';
+import { useReservation } from "~/composables/useReservation";
 
-const {
-    openAddReservationModal,
-} = useReservation();
+const { openAddReservationModal } = useReservation();
 </script>

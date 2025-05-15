@@ -28,10 +28,12 @@
           <ItemCard
             v-for="game in paginatedBoardGames"
             :key="game.cafe_game_id"
+            :id="game.cafe_game_id"
             :image="'/images/boardgame-placeholder.png'"
             :title="game.game_detail.name"
             :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
             :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
+            :domains="game.game_detail.domains"
           />
         </div>
 

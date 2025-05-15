@@ -1,9 +1,7 @@
 <template>
   <div class="relative w-60 max-w-xs flex justify-center">
     <!-- Blue circle behind the white card -->
-    <div
-      class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"
-    ></div>
+    <div class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"></div>
 
     <!-- Card -->
     <div
@@ -11,7 +9,7 @@
     >
       <!-- Image in front of the card -->
       <img
-        src="@\assets\images\wingspan.png"
+        :src="image"
         alt="box image"
         class="absolute -top-12 w-32 h-32 object-contain z-20"
       />
@@ -36,25 +34,42 @@
       <!-- Buttons -->
       <div class="flex gap-4 w-full justify-center">
         <button
+          @click="goToDetail"
           class="px-4 py-1 bg-teal-600 text-white rounded-xl hover:bg-teal-700 w-24"
         >
           توضیحات
         </button>
-        <button
+        <!--<button
           class="px-4 py-1 border border-teal-500 text-teal-500 rounded-xl hover:bg-teal-100 w-24"
         >
           ویرایش
-        </button>
+        </button> -->
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-defineProps({
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
+// Props
+const props = defineProps({
+  id: Number,
   image: String,
   title: String,
   players: String,
   duration: Number,
-});
+  domains: Array,
+})
+
+// Navigation method
+const goToDetail = () => {
+  if (props.id) {
+    router.push(`/boardGames/game/${props.id}`)
+  } else {
+    console.warn("No ID provided for navigation")
+  }
+}
 </script>
