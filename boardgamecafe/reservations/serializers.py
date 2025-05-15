@@ -188,94 +188,117 @@ class EndCustomerSessionSerializer(serializers.Serializer):
 
 
 class ReservationSerializer(serializers.ModelSerializer):
-    table_id = serializers.IntegerField(write_only=True)  # Accepts ID from request
+    table_id = serializers.IntegerField(write_only=True)
+    table_number = serializers.CharField(source='table.table_number', read_only=True)
+    status = serializers.CharField(required=False)  # Overrides the default behavior
+
     class Meta:
         model = Reservation
         fields = [
             'reservation_id',
-            'table_id',  # from client
+            'table_id',
+            'table_number',
             'customer_name',
             'customer_phone',
             'start_time',
             'end_time',
             'number_of_people',
-            'status',
+            'status',       # used for both input and output
             'created_at',
         ]
         read_only_fields = ['reservation_id', 'created_at']
+
+    def to_representation(self, instance):
+        rep = super().to_representation(instance)
+
+        # Keep readable status
+        rep['status'] = instance.status.name if instance.status else None
+
+        # Helper to split datetime into date and time
+        def split_datetime(dt):
+            if dt:
+                return dt.strftime('%Y-%m-%d'), dt.strftime('%H:%M')
+            return None, None
+
+        # Split start_time
+        start_date, start_clock = split_datetime(instance.start_time)
+        rep['start_date'] = start_date
+        rep['start_clock'] = start_clock
+
+        # Split end_time
+        end_date, end_clock = split_datetime(instance.end_time)
+        rep['end_date'] = end_date
+        rep['end_clock'] = end_clock
+
+        # Split created_at
+        created_date, created_clock = split_datetime(instance.created_at)
+        rep['created_date'] = created_date
+        rep['created_clock'] = created_clock
+
+        # Optionally remove original fields
+        rep.pop('start_time', None)
+        rep.pop('end_time', None)
+        rep.pop('created_at', None)
+
+        return rep
 
     def validate(self, data):
         user = self.context['request'].user
         table_id = data.get('table_id')
 
-        if table_id is not None:
+        if table_id:
             try:
                 table = Table.objects.get(table_id=table_id, cafe=user.cafe)
+                self._validated_table = table
             except Table.DoesNotExist:
-                raise serializers.ValidationError(
-                    {'table_id': 'This table does not exist.'})
-            self._validated_table = table  # store it only if provided
+                raise serializers.ValidationError({'table_id': 'This table does not exist.'})
+
+        # Convert Persian status name to model instance
+        if 'status' in data:
+            status_name = data['status']
+            try:
+                data['status'] = ReservationStatus.objects.get(name=status_name)
+            except ReservationStatus.DoesNotExist:
+                raise serializers.ValidationError({'status': 'وضعیت نامعتبر است. مقادیر مجاز رزرو شده یا تکمیل شده هستند.'})
 
         return data
 
     def create(self, validated_data):
-        # Make sure _validated_table is set
-        if hasattr(self, '_validated_table'):
-            table = self._validated_table
-        else:
+        table = getattr(self, '_validated_table', None)
+        if not table:
             raise serializers.ValidationError({'table_id': 'Table is required'})
 
-        # Change table status to "رزرو شده"
+        # Set table to 'رزرو شده'
         reserved_status = TableStatus.objects.get(name="رزرو شده")
         table.status = reserved_status
         table.save()
 
-        # Create reservation with actual table object
-        reservation = Reservation.objects.create(
-            table=table,
-            customer_name=validated_data['customer_name'],
-            customer_phone=validated_data['customer_phone'],
-            start_time=validated_data['start_time'],
-            end_time=validated_data.get('end_time'),
-            number_of_people=validated_data['number_of_people'],
-            status=ReservationStatus.objects.get(name="رزرو شده")
-        )
-        return reservation
+        validated_data['table'] = table
+        validated_data['status'] = ReservationStatus.objects.get(name="رزرو شده")
+        return Reservation.objects.create(**validated_data)
 
     def update(self, instance, validated_data):
-        # Make sure _validated_table is set
-        if hasattr(self, '_validated_table'):
-            new_table = self._validated_table
-        else:
-            new_table = instance.table  # No table change, so keep the existing one
+        new_table = getattr(self, '_validated_table', instance.table)
 
-        # Updating status if provided
-        if 'status' in validated_data:
-            status_name = validated_data.pop('status')
-            try:
-                instance.status = ReservationStatus.objects.get(name=status_name)
-            except ReservationStatus.DoesNotExist:
-                raise serializers.ValidationError({"status": "Invalid status value."})
-
-        # If the table has changed, update the status of the previous table and new table
         if instance.table != new_table:
-            # Update the status of the old table to 'available'
-            old_table_status = TableStatus.objects.get(name="در دسترس")
-            instance.table.status = old_table_status
+            available_status = TableStatus.objects.get(name="در دسترس")
+            reserved_status = TableStatus.objects.get(name="رزرو شده")
+
+            instance.table.status = available_status
             instance.table.save()
 
-            # Set new table status to 'رزرو شده'
-            reserved_status = TableStatus.objects.get(name="رزرو شده")
             new_table.status = reserved_status
             new_table.save()
 
-        # Update the fields
         instance.table = new_table
         instance.customer_name = validated_data.get('customer_name', instance.customer_name)
         instance.customer_phone = validated_data.get('customer_phone', instance.customer_phone)
         instance.start_time = validated_data.get('start_time', instance.start_time)
         instance.end_time = validated_data.get('end_time', instance.end_time)
         instance.number_of_people = validated_data.get('number_of_people', instance.number_of_people)
+
+        if 'status' in validated_data:
+            instance.status = validated_data['status']
 
         instance.save()
         return instance

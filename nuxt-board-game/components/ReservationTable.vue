@@ -15,26 +15,13 @@
       style="width: 100%"
       v-loading="loading"
     >
-      <el-table-column prop="reservation_id" label="شناسه رزرو" width="100" />
+      <el-table-column prop="table_number" label="شماره میز" />
       <el-table-column prop="customer_name" label="نام مشتری" />
       <el-table-column prop="customer_phone" label="شماره تماس" />
-
-      <el-table-column
-        prop="start_time"
-        label="تاریخ شروع"
-        :formatter="(_, __, row) => formatDateOnly(row.start_time)"
-      />
-      <el-table-column
-        prop="start_time"
-        label="ساعت شروع"
-        :formatter="(_, __, row) => formatTimeOnly(row.start_time)"
-      />
       <el-table-column prop="number_of_people" label="تعداد نفرات" />
-      <el-table-column
-        prop="status"
-        label="وضعیت"
-        :formatter="(_, __, row) => formatStatus(row.status)"
-      />
+      <el-table-column prop="start_date" label="تاریخ شروع" />
+      <el-table-column prop="start_clock" label="ساعت شروع" />
+      <el-table-column prop="status" label="وضعیت" />
 
       <!-- 🔧 عملیات -->
       <el-table-column label="عملیات" width="140">
@@ -47,7 +34,6 @@
             >
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
-
             <el-button
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
@@ -106,47 +92,6 @@ onMounted(() => {
   fetchReservations();
 });
 
-const formatDateOnly = (value: string | null): string => {
-  if (!value) return "---";
-  try {
-    const date = new Date(value);
-    return new Intl.DateTimeFormat("fa-IR", {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date);
-  } catch {
-    return "نامعتبر";
-  }
-};
-
-const formatTimeOnly = (value: string | null): string => {
-  if (!value) return "---";
-  try {
-    const date = new Date(value);
-    return new Intl.DateTimeFormat("fa-IR", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(date);
-  } catch {
-    return "نامعتبر";
-  }
-};
-
-const formatStatus = (status: number): string => {
-  switch (status) {
-    case 0:
-      return "لغو شده";
-    case 1:
-      return "فعال";
-    case 2:
-      return "پایان یافته";
-    default:
-      return "نامشخص";
-  }
-};
-
 // ✅ حذف رزرو
 const handleDelete = async (id: number) => {
   try {
@@ -180,13 +125,13 @@ const handleEdit = (row: any) => {
   console.log("TODO");
 };
 
-import { useReservation } from '~/composables/useReservation';
+import { useReservation } from "~/composables/useReservation";
 
 const {
-    addReservationForm,
-    showAddReservationModal,
-    openAddReservationModal,
-    closeAddReservationModal,
-    submitReservation,
+  addReservationForm,
+  showAddReservationModal,
+  openAddReservationModal,
+  closeAddReservationModal,
+  submitReservation,
 } = useReservation();
 </script>

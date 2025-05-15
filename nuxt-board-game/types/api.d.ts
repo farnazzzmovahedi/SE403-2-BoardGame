@@ -61,15 +61,17 @@ export type AddTableRequest = {
 };
 
 export type ReservationInfo = {
-  table_id: number | null;
-  reservation_id: number | null;
+  table_number: string;
   customer_name: string | null;
   customer_phone: string | null;
-  start_time: string | null;
-  end_time: string | null;
+  start_date: string ;
+  start_clock: string ;
+  end_date: string | null;
+  end_clock: string | null;
   number_of_people: number | null;
   status: string | null;
-  created_at: string | null;
+  created_date: string | null;
+  created_clock: string | null;
 };
 
 export type ReservationForm = {
@@ -83,3 +85,4 @@ export type ReservationForm = {
   status: string | null;
   created_at: string | null;
 };
+

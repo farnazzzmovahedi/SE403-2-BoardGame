@@ -10,28 +10,32 @@ export function useReservation() {
   const loading = ref(false);
 
   const addReservationForm = ref<ReservationInfo>({
+    table_number: "",
     customer_name: "",
     customer_phone: "",
-    number_of_people: 1,
-    start_time: "",
-    end_time: "",
-    created_at: "",
-    status: "رزرو",
-    table_id: 1,
-    reservation_id: 1,
+    start_date: "",
+    start_clock: "",
+    end_date: "",
+    end_clock: "",
+    number_of_people: 0,
+    status: "رزرو شده",
+    created_date: null,
+    created_clock: null,
   });
 
   const resetForm = () => {
     addReservationForm.value = {
+      table_number: "",
       customer_name: "",
       customer_phone: "",
-      number_of_people: 1,
-      start_time: "",
-      end_time: "",
-      created_at: "",
-      status: "رزرو",
-      table_id: 1,
-      reservation_id: 1,
+      start_date: "",
+      start_clock: "",
+      end_date: "",
+      end_clock: "",
+      number_of_people: 0,
+      status: "رزرو شده",
+      created_date: null,
+      created_clock: null,
     };
   };
 
@@ -39,7 +43,6 @@ export function useReservation() {
     resetForm();
     showAddReservationModal.value = true;
     console.log("dwa");
-    
   };
 
   const closeAddReservationModal = () => {
