@@ -66,36 +66,59 @@
       <hr class="border-2 border-ghostWhite" />
 
       <!-- Stock Info and Buttons -->
-      <div class="flex justify-between items-center p-14 pt-0">
-        <div class="flex items-center text-gray-600 gap-2">
-          <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
-          <span>تعداد نسخه موجود: {{ count }}</span>
-        </div>
-        <div class="flex gap-4">
-          <button
-            class="border border-red-500 text-red-500 px-10 py-3 rounded-xl hover:bg-red-50"
-            @click="emit('delete')"
-          >
-            حذف
-          </button>
-          <button
-            class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
-          >
-            ویرایش
-          </button>
-        </div>
+      <!-- Stock Info and Buttons -->
+<div class="flex justify-between items-center p-14 pt-0">
+  <!-- Stock Display -->
+  <div class="flex items-center text-gray-600 gap-2">
+    <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
+    <span>تعداد نسخه موجود:</span>
+    <template v-if="isEditing">
+      <button @click="decrease" class="px-2 py-1 bg-gray-100 rounded">-</button>
+      <span class="px-4">{{ editableCount }}</span>
+      <button @click="increase" class="px-2 py-1 bg-gray-100 rounded">+</button>
+    </template>
+    <template v-else>
+      <span> {{in_stock}} از {{ count }}</span>
+    </template>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex gap-4">
+    <template v-if="!isEditing">
+      <button
+        class="border border-red-500 text-red-500 px-10 py-3 rounded-xl hover:bg-red-50"
+        @click="emit('delete')"
+      >
+        حذف
+      </button>
+      <button
+        class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
+        @click="enterEditMode"
+      >
+        ویرایش
+      </button>
+    </template>
+    <template v-else>
+      <button
+        class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
+        @click="saveChanges"
+      >
+        ذخیره
+      </button>
+    </template>
+
+</div>
+
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-const emit = defineEmits(["delete"]);
 
-const route = useRoute();
-const router = useRouter();
+const emit = defineEmits(["delete", "save"]);
 
 const props = defineProps({
   title: String,
@@ -106,29 +129,33 @@ const props = defineProps({
   duration: Number,
   difficulty: String,
   count: Number,
+  in_use: Number,
   image: String,
   domains: Array,
+  in_stock: Number,
 });
 
-// DELETE function
-const deleteGame = async () => {
-  try {
-    const gameId = route.params.id; // Gets `id` from URL
-    const response = await fetch(`http://localhost:8000/api/games/${gameId}/`, {
-      method: 'DELETE',
-    });
+const isEditing = ref(false);
+const editableCount = ref(props.count);
 
-    if (response.status === 204) {
-      alert('بازی با موفقیت حذف شد.');
-      router.push("/boardgames"); // Redirect after delete
-    } else {
-      const error = await response.text();
-      console.error("Failed to delete game:", error);
-      alert("حذف بازی با مشکل مواجه شد.");
-    }
-  } catch (err) {
-    console.error("Error during delete:", err);
-    alert("خطا در ارتباط با سرور.");
+watch(
+  () => props.count,
+  (newCount) => {
+    editableCount.value = newCount;
   }
+);
+
+const enterEditMode = () => {
+  isEditing.value = true;
+};
+
+const saveChanges = () => {
+  emit("save", editableCount.value);
+  isEditing.value = false;
+};
+
+const increase = () => editableCount.value++;
+const decrease = () => {
+  if (editableCount.value > 0) editableCount.value--;
 };
 </script>

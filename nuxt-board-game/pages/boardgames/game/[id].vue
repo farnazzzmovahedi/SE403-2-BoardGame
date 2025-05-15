@@ -36,6 +36,44 @@ const fetchGame = async () => {
 import { useRouter } from "vue-router";
 const router = useRouter();
 
+const saveStock = async (newCount: number) => {
+  try {
+    const token = accessToken.value || localStorage.getItem("accessToken");
+
+    if (!game.value) {
+      ElMessage.error("بازی یافت نشد.");
+      return;
+    }
+
+    const fullPayload = {
+      ...game.value,           // Copy all existing fields
+      count: newCount,         // Update only count
+      game_detail: game.value.game_detail.id,  // You must reference the foreign key ID, not nested object
+    };
+
+    const { error } = await useFetch(`${apiBase}games/${id}/`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: fullPayload,
+    });
+
+    if (error.value) {
+      console.error(error.value);
+      ElMessage.error("ذخیره تعداد با خطا مواجه شد.");
+    } else {
+      ElMessage.success("تعداد با موفقیت به‌روزرسانی شد.");
+      game.value.count = newCount;
+    }
+  } catch (err) {
+    console.error("Unexpected error:", err);
+    ElMessage.error("خطایی رخ داد.");
+  }
+};
+
+
 const deleteGame = async () => {
   try {
     await ElMessageBox.confirm(
@@ -102,8 +140,11 @@ definePageMeta({
   :duration="game.game_detail.play_time_minutes"
   :difficulty="game.game_detail.complexity_average"
   :count="game.count"
+  :in_use="game.in_use"
+  :in_stock="Math.ceil(game.count - game.in_use)"
   :domains="game.game_detail.domains"
   @delete="deleteGame"
+  @save="saveStock"
 />
 
         <div v-else class="text-center text-gray-500 mt-20">

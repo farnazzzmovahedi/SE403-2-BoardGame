@@ -39,11 +39,11 @@
         >
           توضیحات
         </button>
-        <button
+        <!--<button
           class="px-4 py-1 border border-teal-500 text-teal-500 rounded-xl hover:bg-teal-100 w-24"
         >
           ویرایش
-        </button>
+        </button> -->
       </div>
     </div>
   </div>
