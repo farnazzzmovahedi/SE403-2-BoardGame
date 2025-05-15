@@ -74,6 +74,7 @@
         <div class="flex gap-4">
           <button
             class="border border-red-500 text-red-500 px-10 py-3 rounded-xl hover:bg-red-50"
+            @click="emit('delete')"
           >
             حذف
           </button>
@@ -89,6 +90,13 @@
 </template>
 
 <script setup>
+import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+const emit = defineEmits(["delete"]);
+
+const route = useRoute();
+const router = useRouter();
+
 const props = defineProps({
   title: String,
   rating: Number,
@@ -99,14 +107,28 @@ const props = defineProps({
   difficulty: String,
   count: Number,
   image: String,
-  domains: Array
+  domains: Array,
 });
 
-const getImageUrl = (path) => {
+// DELETE function
+const deleteGame = async () => {
   try {
-    return new URL(`@/assets/images/${path}`, import.meta.url).href;
-  } catch {
-    return "";
+    const gameId = route.params.id; // Gets `id` from URL
+    const response = await fetch(`http://localhost:8000/api/games/${gameId}/`, {
+      method: 'DELETE',
+    });
+
+    if (response.status === 204) {
+      alert('بازی با موفقیت حذف شد.');
+      router.push("/boardgames"); // Redirect after delete
+    } else {
+      const error = await response.text();
+      console.error("Failed to delete game:", error);
+      alert("حذف بازی با مشکل مواجه شد.");
+    }
+  } catch (err) {
+    console.error("Error during delete:", err);
+    alert("خطا در ارتباط با سرور.");
   }
 };
 </script>
