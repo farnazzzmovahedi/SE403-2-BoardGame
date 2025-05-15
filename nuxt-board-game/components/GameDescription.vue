@@ -38,28 +38,27 @@
 
       <!-- Game Info -->
       <div class="grid sm:grid-cols-3 gap-2 text-gray-500 p-14">
-        <div class="flex items-center">
+        <div class="flex items-center gap-2">
           <Icon name="material-symbols:group" class="text-gray-600 w-5 h-5" />
-          <span>{{ min_players }}</span> - <span>{{ max_players }}</span>
-          <span> نفره </span>
+          <span>{{ max_players }}-{{ min_players }} نفره</span>
         </div>
-        <div class="flex items-center">
+        <div class="flex items-center gap-2">
           <Icon name="material-symbols:alarm" class="text-gray-600 w-5 h-5" />
-          <span>{{ duration }}</span>
+          <span>{{ duration }} دقیقه </span>
         </div>
-        <div class="flex items-center">
-          <Icon name="ion:sad-sharp" class="text-gray-600 w-5 h-5" />
-          <span>{{ difficulty }}</span>
+
+        <div class="flex items-center gap-2">
+          <Icon :name="difficultyIcon" class="text-gray-600 w-5 h-5" />
+          <span>{{ translatedDifficulty }}</span>
         </div>
-        <div class="flex items-center">
-          <Icon
-            name="material-symbols:swords-rounded"
-            class="text-gray-600 w-5 h-5"
-          />
-          <span>
-            {{ domains && domains.length ? domains.join(', ') : 'No Data' }}
-          </span>
-        </div>
+
+        <div class="flex items-center gap-2">
+  <Icon name="material-symbols:swords-rounded" class="text-gray-600 w-5 h-5" />
+  <span>
+    {{ translatedDomains.length ? translatedDomains.join(', ') : 'بدون دسته‌بندی' }}
+  </span>
+</div>
+
       </div>
 
       <hr class="border-2 border-ghostWhite" />
@@ -174,4 +173,39 @@ const decrease = () => {
     ElMessage.warning("تعداد نمی‌تواند کمتر از ۱ باشد.");
   }
 };
+const domainTranslations = {
+  "Abstract Games": "انتزاعی",
+  "Children's Games": "کودکان",
+  "Customizable Games": "قابل سفارشی‌سازی",
+  "Family Games": "خانوادگی",
+  "Party Games": "مهمانی",
+  "Strategy Games": "استراتژیک",
+  "Thematic Games": "موضوعی",
+  "Wargames": "جنگی"
+};
+
+const complexityTranslations = {
+  easy: "آسان",
+  medium: "متوسط",
+  hard: "سخت"
+};
+
+const difficultyIconMap = {
+  easy: "material-symbols:sentiment-satisfied",
+  medium: "material-symbols:sentiment-neutral",
+  hard: "material-symbols:sentiment-dissatisfied"
+};
+
+const translatedDomains = computed(() =>
+  props.domains?.map((d) => domainTranslations[d] || d)
+);
+
+const translatedDifficulty = computed(() =>
+  complexityTranslations[props.difficulty] || props.difficulty
+);
+
+const difficultyIcon = computed(() =>
+  difficultyIconMap[props.difficulty] || "material-symbols:sentiment-neutral"
+);
+
 </script>
