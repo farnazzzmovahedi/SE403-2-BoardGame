@@ -42,7 +42,7 @@
           :page-size="pageSize"
           :total="filteredBoardGames.length"
           v-model:current-page="currentPage"
-          class="absolute bottom-10 left-1/2 transform -translate-x-1/2"
+          class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-50"
           style="direction: ltr"
         />
 
