@@ -4,7 +4,6 @@
     <div
       class="relative w-64 h-full flex items-center justify-center overflow-hidden"
     >
-      <!--<div class="absolute inset-0 rounded-[80px] z-0"></div>-->
       <div class="absolute bg-[#6DB7B275] w-[85%] h-full rounded-[80px]"></div>
       <div class="relative z-10">
         <img
@@ -66,49 +65,54 @@
       <hr class="border-2 border-ghostWhite" />
 
       <!-- Stock Info and Buttons -->
-      <!-- Stock Info and Buttons -->
-<div class="flex justify-between items-center p-14 pt-0">
-  <!-- Stock Display -->
-  <div class="flex items-center text-gray-600 gap-2">
-    <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
-    <span>تعداد نسخه موجود:</span>
-    <template v-if="isEditing">
-      <button @click="decrease" class="px-2 py-1 bg-gray-100 rounded">-</button>
-      <span class="px-4">{{ editableCount }}</span>
-      <button @click="increase" class="px-2 py-1 bg-gray-100 rounded">+</button>
-    </template>
-    <template v-else>
-      <span> {{in_stock}} از {{ count }}</span>
-    </template>
-  </div>
+      <div class="flex justify-between items-center p-14 pt-0">
+        <!-- Stock Display -->
+        <div class="flex items-center text-gray-600 gap-2">
+          <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
+          <span>تعداد نسخه موجود:</span>
+          <template v-if="isEditing">
+            <button
+              @click="decrease"
+              class="px-2 py-1 bg-gray-100 rounded"
 
-  <!-- Action Buttons -->
-  <div class="flex gap-4">
-    <template v-if="!isEditing">
-      <button
-        class="border border-red-500 text-red-500 px-10 py-3 rounded-xl hover:bg-red-50"
-        @click="emit('delete')"
-      >
-        حذف
-      </button>
-      <button
-        class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
-        @click="enterEditMode"
-      >
-        ویرایش
-      </button>
-    </template>
-    <template v-else>
-      <button
-        class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
-        @click="saveChanges"
-      >
-        ذخیره
-      </button>
-    </template>
+            >
+              -
+            </button>
+            <span class="px-4">{{ editableCount }}</span>
+            <button @click="increase" class="px-2 py-1 bg-gray-100 rounded">
+              +
+            </button>
+          </template>
+          <template v-else>
+            <span> {{ in_stock }} از {{ count }}</span>
+          </template>
+        </div>
 
-</div>
-
+        <!-- Action Buttons -->
+        <div class="flex gap-4">
+          <template v-if="!isEditing">
+            <button
+              class="border border-red-500 text-red-500 px-10 py-3 rounded-xl hover:bg-red-50"
+              @click="emit('delete')"
+            >
+              حذف
+            </button>
+            <button
+              class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
+              @click="enterEditMode"
+            >
+              ویرایش
+            </button>
+          </template>
+          <template v-else>
+            <button
+              class="bg-teal-600 hover:bg-teal-700 text-white px-10 py-3 rounded-xl"
+              @click="saveChanges"
+            >
+              ذخیره
+            </button>
+          </template>
+        </div>
       </div>
     </div>
   </div>
@@ -116,7 +120,7 @@
 
 <script setup>
 import { ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
 
 const emit = defineEmits(["delete", "save"]);
 
@@ -150,12 +154,24 @@ const enterEditMode = () => {
 };
 
 const saveChanges = () => {
+  if (editableCount.value < 1) {
+    ElMessage.warning("تعداد نمی‌تواند کمتر از ۱ باشد.");
+    return;
+  }
+
   emit("save", editableCount.value);
   isEditing.value = false;
 };
 
-const increase = () => editableCount.value++;
+const increase = () => {
+  editableCount.value++;
+};
+
 const decrease = () => {
-  if (editableCount.value > 0) editableCount.value--;
+  if (editableCount.value > 1) {
+    editableCount.value--;
+  } else {
+    ElMessage.warning("تعداد نمی‌تواند کمتر از ۱ باشد.");
+  }
 };
 </script>
