@@ -66,7 +66,7 @@ watch(
 
     const token = accessToken.value || localStorage.getItem("accessToken");
     const { data, error } = await useFetch<Boardgame[]>(
-      `${apiBase}games/?search=${trimmedName}`,
+      `${apiBase}games/catalog/?search=${trimmedName}`,
       {
         method: "GET",
         headers: {
@@ -157,7 +157,7 @@ watch(
     const token = accessToken.value || localStorage.getItem("accessToken");
 
     const { data, error } = await useFetch<Boardgame[]>(
-      `${apiBase}games/?search=${queryString}`,
+      `${apiBase}games/catalog/?search=${queryString}`,
       {
         method: "GET",
         headers: {
