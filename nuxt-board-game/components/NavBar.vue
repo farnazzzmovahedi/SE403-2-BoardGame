@@ -62,6 +62,13 @@
         <Icon name="material-symbols:delete" size="25" />
       </button>
 
+      <button
+        v-if="isManagementPage"
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
+        @click="openAddReservationModal"
+      >
+        <Icon name="material-symbols:add-circle-rounded" size="30" />
+      </button>
       <!-- Add Button (Visible on Tables Page) -->
       <button
         v-if="isTablesPage"
@@ -103,24 +110,15 @@
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
         >
-          <Icon name="fluent:people-community-12-filled" size="30" class="text-[#2bafa0]" />
+          <Icon
+            name="fluent:people-community-12-filled"
+            size="30"
+            class="text-[#2bafa0]"
+          />
         </div>
       </div>
 
       <!-- Notification Icon (Visible Unless Back Button is Shown) -->
-      <div v-if="!isAddGameModalOpen" class="relative cursor-pointer">
-        <div
-          class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
-        >
-          <Icon name="fa6-solid:bell" size="25" class="text-[#2bafa0]" />
-          <span
-            v-if="notificationCount > 0"
-            class="absolute top-0 left-0 bg-yellow-500 text-black text-[13px] w-5 h-5 flex items-center justify-center rounded-full"
-          >
-            {{ notificationCount }}
-          </span>
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -140,7 +138,6 @@ const { isAddGameModalOpen, openAddGameModal, closeAddGameModal, saveNewGame } =
   useAddGame();
 const { openTableModal, openDeleteTableModal } = useTable();
 
-
 // Routing
 const route = useRoute();
 const { user } = useAuth(); // Assuming useAuth returns user info
@@ -155,17 +152,18 @@ const isSettingsPage = computed(() => route.path === "/settings");
 const pageTitles = {
   "/tables": "میزها",
   "/boardgames": "بازی‌ها",
-  "/menu": "منوی غذایی",
-  "/fin": "امور مالی و فاکتورینگ",
+  "/management": "مدیریت میزها",
   "/ddw": "گزارش‌دهی و تحلیل",
   "/settings": "تنظیمات",
 };
 
 // Computed properties for page title and page checks
-const pageTitle = computed(() => pageTitles[route.path] || "داشبورد اصلی");
+const pageTitle = computed(() => pageTitles[route.path]);
 const isBoardgamesPage = computed(() => route.path === "/boardgames");
 const isMenuPage = computed(() => route.path === "/menu");
 const isTablesPage = computed(() => route.path === "/tables");
+const isManagementPage = computed(() => route.path === "/management");
+
 
 // Event handlers
 const onSearchClick = () => {
@@ -183,12 +181,9 @@ const onInsertClick = () => {
   // Trigger insert logic here
 };
 
-// Component props
-defineProps({
-  notificationCount: {
-    type: Number,
-    required: true,
-    default: 12,
-  },
-});
+import { useReservation } from '~/composables/useReservation';
+
+const {
+    openAddReservationModal,
+} = useReservation();
 </script>

@@ -26,7 +26,7 @@
               <Icon
                 class="text-[#A8ABB2]"
                 size="25"
-                name="material-symbols:ink-pen-sharp"
+                name="material-symbols:ink-pen-rounded"
               ></Icon>
             </el-element>
           </template>
