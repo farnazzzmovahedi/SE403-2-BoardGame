@@ -99,11 +99,19 @@
       </button>
 
       <!-- User Icon (Visible Only for Cafe Owner on Settings Page) -->
-      <div v-if="isCafeOwner && isSettingsPage" class="relative cursor-pointer">
+      <div
+        v-if="isCafeOwner && isSettingsPage"
+        class="relative cursor-pointer"
+        @click="navigateToMemberManagement"
+      >
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
         >
-          <Icon name="fluent:people-community-12-filled" size="30" class="text-[#2bafa0]" />
+          <Icon
+            name="fluent:people-community-12-filled"
+            size="30"
+            class="text-[#2bafa0]"
+          />
         </div>
       </div>
 
@@ -127,10 +135,10 @@
 
 <script setup>
 import { computed } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
-import { useAuth } from "~/composables/useAuth"; // Hypothetical auth composable
+import { useAuth } from "~/composables/useAuth";
 
 // State and composables
 const { searchQuery } = useSearchQuery();
@@ -142,7 +150,8 @@ const { openTableModal } = useTable();
 
 // Routing
 const route = useRoute();
-const { user } = useAuth(); // Assuming useAuth returns user info
+const router = useRouter();
+const { user } = useAuth();
 
 // Computed property to check if the user is a cafe owner
 const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
@@ -159,6 +168,7 @@ const pageTitles = {
   "/fin": "امور مالی و فاکتورینگ",
   "/ddw": "گزارش‌دهی و تحلیل",
   "/settings": "تنظیمات",
+  "/settings/memberManagement": "مدیریت اعضا",
 };
 
 // Computed properties for page title and page checks
@@ -170,17 +180,15 @@ const isTablesPage = computed(() => route.path === "/tables");
 // Event handlers
 const onSearchClick = () => {
   console.log("Search clicked");
-  // Trigger search logic here
 };
 
 const onFilterClick = () => {
   console.log("Filter clicked");
-  // Trigger filter UI/modal here
 };
 
-const onInsertClick = () => {
-  console.log("Insert clicked");
-  // Trigger insert logic here
+// memberManagement
+const navigateToMemberManagement = () => {
+  router.push("/settings/memberManagement");
 };
 
 // Component props
