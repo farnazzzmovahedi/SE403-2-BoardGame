@@ -24,9 +24,16 @@
       <el-table-column prop="status" label="وضعیت" />
 
       <!-- 🔧 عملیات -->
-      <el-table-column label="عملیات" width="140">
+      <el-table-column label="عملیات" width="200">
         <template #default="{ row }">
           <div class="flex gap-2 justify-center">
+            <el-button
+              class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
+              type="success"
+              @click="handleCompelete(row)"
+            >
+              <Icon size="27" name="material-symbols:check-rounded" />
+            </el-button>
             <el-button
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="primary"
@@ -119,10 +126,33 @@ const handleDelete = async (id: number) => {
     }
   }
 };
-const editDialogVisible = ref(false);
 
-const handleEdit = (row: any) => {
-  console.log("TODO");
+const handleEdit = (row: ReservationInfo) => {
+  // مقداردهی فرم بر اساس ردیف انتخاب‌شده
+  addReservationForm.value = {
+    table_number: row.table_number,
+    customer_name: row.customer_name,
+    customer_phone: row.customer_phone,
+    number_of_people: row.number_of_people,
+    start_date: row.start_date,
+    start_clock: row.start_clock,
+    end_date: row.end_date,
+    end_clock: row.end_clock,
+    status: row.status,
+    created_date: row.created_date,
+    created_clock: row.created_clock,
+  };
+
+  // فعال کردن حالت ویرایش و ذخیره آیدی
+  isEditMode.value = true;
+  editingReservationId.value = (row as any).reservation_id;
+
+  // نمایش مودال
+  showAddReservationModal.value = true;
+};
+
+const handleCompelete = (row: ReservationInfo) => {
+  compeleteTheReservation(row);
 };
 
 import { useReservation } from "~/composables/useReservation";
@@ -130,8 +160,11 @@ import { useReservation } from "~/composables/useReservation";
 const {
   addReservationForm,
   showAddReservationModal,
+  isEditMode,
+  editingReservationId,
   openAddReservationModal,
   closeAddReservationModal,
   submitReservation,
+  compeleteTheReservation,
 } = useReservation();
 </script>
