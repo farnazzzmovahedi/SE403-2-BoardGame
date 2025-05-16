@@ -10,7 +10,12 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
-from .swagger_schemas import reservation_create_schema, reservation_update_schema, session_create_schema
+from .swagger_schemas import (
+    reservation_create_schema,
+    reservation_update_schema,
+    session_create_schema,
+    add_customer_to_session_schema
+)
 
 
 class SessionViewSet(viewsets.ViewSet):
@@ -36,7 +41,7 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     def create(self, request):
-        """ایجاد یه سشن جدید"""
+        """creating a new session"""
         serializer = SessionCreateSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -79,8 +84,29 @@ class SessionViewSet(viewsets.ViewSet):
             "leave_time": customer.leave_time
         }, status=status.HTTP_200_OK)
 
+    @swagger_auto_schema(
+        request_body=add_customer_to_session_schema,
+        responses={
+            201: openapi.Response(
+                description="Customer added to session successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "name": openapi.Schema(type=openapi.TYPE_STRING),
+                        "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
     @action(detail=False, methods=['post'], url_path='add-customer')
     def add_customer(self, request):
+        """add a new customer to the session"""
         serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             customer = serializer.save()
