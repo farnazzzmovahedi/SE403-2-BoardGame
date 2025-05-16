@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col md:flex-row p-6 gap-10 w-full h-full ">
+  <div class="flex flex-col md:flex-row p-6 gap-10 w-full h-full">
     <!-- Current Members List -->
-    <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px] ">
+    <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px]">
       <h2 class="text-lg font-semibold mb-4">اعضای کافه</h2>
       <div v-if="members.length" class="space-y-4 overflow-scroll">
         <div
@@ -12,10 +12,18 @@
           <div
             class="flex items-center space-x-3 space-x-reverse overflow-hidden"
           >
-            <el-avatar :size="40" src="/images/default-avatar.png" class="!bg-primary"/>
+            <el-avatar
+              :size="40"
+              src="/images/default-avatar.png"
+              class="!bg-primary"
+            />
             <div class="text-right overflow-hidden">
-              <p class="text-sm font-medium truncate text-left ml-3">{{ member.name }}</p>
-              <p class="text-xs text-gray-500 truncate text-left ml-3">{{ member.email }}</p>
+              <p class="text-sm font-medium truncate text-left ml-3">
+                {{ member.name }}
+              </p>
+              <p class="text-xs text-gray-500 truncate text-left ml-3">
+                {{ member.email }}
+              </p>
             </div>
           </div>
           <el-icon class="cursor-pointer text-gray-400 hover:text-gray-600">
@@ -29,12 +37,19 @@
     <!-- Add User Form -->
     <div class="bg-white shadow space-y-4 w-1/3 p-12 rounded-[40px] h-full">
       <h2 class="text-lg font-semibold mb-4">افزودن کاربر جدید</h2>
-      <el-form :model="form" label-position="top" :rules="rules" ref="formRef">
+      <el-form
+        :model="form"
+        label-position="top"
+        :rules="rules"
+        ref="formRef"
+        autocomplete="off"
+      >
         <el-form-item label="نام و نام خانوادگی" prop="name">
           <el-input
             v-model="form.name"
             placeholder="نام و نام خانوادگی"
             class="text-right"
+            autocomplete="off"
           >
             <template #suffix>
               <el-icon class="text-gray-400">
@@ -45,7 +60,12 @@
         </el-form-item>
 
         <el-form-item label="ایمیل" prop="email">
-          <el-input v-model="form.email" placeholder="ایمیل" class="text-right">
+          <el-input
+            v-model="form.email"
+            placeholder="ایمیل"
+            class="text-right"
+            autocomplete="off"
+          >
             <template #suffix>
               <el-icon class="text-gray-400">
                 <Message />
@@ -60,6 +80,7 @@
             type="password"
             placeholder="رمز عبور"
             class="text-right"
+            autocomplete="off"
           >
             <template #suffix>
               <el-icon class="text-gray-400">
@@ -75,6 +96,7 @@
             type="password"
             placeholder="تکرار رمز عبور"
             class="text-right"
+            autocomplete="new-password"
           >
             <template #suffix>
               <el-icon class="text-gray-400">
@@ -210,7 +232,6 @@ const members = ref([
     email: "کارمند کافه",
     avatar: "/images/avatar3.png",
   },
-  
 ]);
 
 // Form submission method
