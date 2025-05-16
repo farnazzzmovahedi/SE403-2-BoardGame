@@ -30,9 +30,9 @@ class SessionViewSet(viewsets.ViewSet):
                     }
                 )
             ),
-            400: "Invalid data provided",
-            401: "Authentication credentials were not provided",
-            404: "Table not found or user has no associated cafe"
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "میز یافت نشد یا کاربر به هیچ کافه‌ای مربوط نیست."
         }
     )
     def create(self, request):
