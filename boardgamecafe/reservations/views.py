@@ -14,7 +14,8 @@ from .swagger_schemas import (
     reservation_create_schema,
     reservation_update_schema,
     session_create_schema,
-    add_customer_to_session_schema
+    add_customer_to_session_schema,
+    assign_game_to_session_schema
 )
 
 
@@ -132,9 +133,29 @@ class SessionViewSet(viewsets.ViewSet):
             }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @swagger_auto_schema(
+        request_body=assign_game_to_session_schema,
+        responses={
+            201: openapi.Response(
+                description="Game assigned to session successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_game_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "game_name": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یا بازی یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
     @action(detail=False, methods=['post'], url_path='assign-game')
     def assign_game(self, request):
-        """Assign a game to a session"""
+        """assign a game to the session"""
         serializer = AssignGameToSessionSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             session_game = serializer.save()

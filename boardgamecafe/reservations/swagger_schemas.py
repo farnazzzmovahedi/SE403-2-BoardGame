@@ -80,3 +80,18 @@ add_customer_to_session_schema = openapi.Schema(
     },
     required=["session_id"]
 )
+
+assign_game_to_session_schema = openapi.Schema(
+    type=openapi.TYPE_OBJECT,
+    properties={
+        "session_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the session to assign the game to"
+        ),
+        "cafe_game_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the cafe game to assign"
+        ),
+    },
+    required=["session_id", "cafe_game_id"]
+)
