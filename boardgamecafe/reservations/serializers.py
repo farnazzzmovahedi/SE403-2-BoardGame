@@ -455,13 +455,17 @@ class UpdateSessionCustomerSerializer(serializers.ModelSerializer):
 
 
 class AssignGameToSessionSerializer(serializers.Serializer):
-    session_id = serializers.IntegerField()
     cafe_game_id = serializers.IntegerField()
 
     def validate(self, data):
+        # Get session_id from context
+        session_id = self.context.get('session_id')
+        if not session_id:
+            raise serializers.ValidationError({"session_id": "Session ID is required"})
+
         # Find the session
         try:
-            session = Session.objects.get(session_id=data['session_id'])
+            session = Session.objects.get(session_id=session_id)
         except Session.DoesNotExist:
             raise serializers.ValidationError({"session_id": "Session not found"})
 

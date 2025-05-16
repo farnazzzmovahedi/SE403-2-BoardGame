@@ -201,10 +201,13 @@ class SessionViewSet(viewsets.ViewSet):
             404: "نشست یا بازی یافت نشد یا به کافه کاربر مربوط نیست."
         }
     )
-    @action(detail=False, methods=['post'], url_path='assign-game')
-    def assign_game(self, request):
+    @action(detail=True, methods=['post'], url_path='game')
+    def assign_game(self, request, id=None):
         """assign a game to the session"""
-        serializer = AssignGameToSessionSerializer(data=request.data, context={'request': request})
+        serializer = AssignGameToSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': id}
+        )
         if serializer.is_valid():
             session_game = serializer.save()
             return Response({
