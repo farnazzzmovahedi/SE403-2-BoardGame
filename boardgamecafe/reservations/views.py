@@ -1,4 +1,6 @@
 # reservations/view.py
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework.viewsets import GenericViewSet
 
 from .models import Reservation
@@ -8,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
+from .swagger_schemas import reservation_create_schema, reservation_update_schema
 
 
 class SessionViewSet(viewsets.ViewSet):
@@ -129,7 +132,13 @@ class ReservationViewSet(viewsets.ViewSet):
         serializer = ReservationSerializer(reservations, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-
+    @swagger_auto_schema(
+        request_body=reservation_create_schema,
+        responses={
+            201: openapi.Response("رزرو با موفقیت ایجاد شد"),
+            400: "داده‌های ارسال‌شده نامعتبر هستند."
+        }
+    )
     def create(self, request):
         user = request.user
         if not user.cafe:
@@ -145,7 +154,14 @@ class ReservationViewSet(viewsets.ViewSet):
         # Return serializer errors if not valid
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
+    @swagger_auto_schema(
+        request_body=reservation_update_schema,
+        responses={
+            200: openapi.Response("رزرو با موفقیت ویرایش شد"),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            404: "رزرو موردنظر یافت نشد."
+        }
+    )
     def update(self, request, pk=None):
         user = request.user
         if not user.cafe:
@@ -154,7 +170,7 @@ class ReservationViewSet(viewsets.ViewSet):
         try:
             reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
         except Reservation.DoesNotExist:
-            return Response({"error": "Reservation not found"}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": "رزرو مورد نظر یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
 
         serializer = ReservationSerializer(reservation, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():

@@ -161,10 +161,20 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
 class CafeGameEditSerializer(serializers.ModelSerializer):
     class Meta:
         model = CafeGame
-        fields = ['count']
+        fields = ['count', 'in_use']
         extra_kwargs = {
-            'count': {'required': True, 'min_value': 0}
+            'count': {'required': True, 'min_value': 0},
+            'in_use': {'required': False, 'min_value': 0},
         }
+
+    def validate(self, data):
+        count = data.get('count', self.instance.count)
+        in_use = data.get('in_use', self.instance.in_use)
+
+        if in_use > count:
+            raise serializers.ValidationError("تعداد بازی های در حال استفاده (in_use) نمی‌تواند بیشتر از تعداد کل (count) باشد.")
+
+        return data
 
 
 class TableSerializer(serializers.ModelSerializer):
