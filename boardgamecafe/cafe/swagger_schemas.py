@@ -48,3 +48,18 @@ update_game_schema = openapi.Schema(
     required=[]
 )
 
+table_create_schema = openapi.Schema(
+    type=openapi.TYPE_OBJECT,
+    properties={
+        "table_number": openapi.Schema(type=openapi.TYPE_INTEGER, description="شماره میز"),
+        "capacity": openapi.Schema(type=openapi.TYPE_INTEGER, description="ظرفیت میز"),
+        "status": openapi.Schema(
+            type=openapi.TYPE_STRING,
+            description="وضعیت میز (در دسترس، رزرو شده و ...)",
+            default="در دسترس"
+        ),
+    },
+    required=["table_number", "capacity"]
+)
+
+

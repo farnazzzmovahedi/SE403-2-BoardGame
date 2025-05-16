@@ -13,7 +13,7 @@ from django.shortcuts import get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from games.serializers import GameSerializer
-from .swagger_schemas import add_new_game_request_schema, update_game_schema
+from .swagger_schemas import add_new_game_request_schema, update_game_schema, table_create_schema
 
 
 class CafeGameViewSet(viewsets.ViewSet):
@@ -104,11 +104,10 @@ class TableViewSet(viewsets.ViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
-        request_body=TableSerializer,
+        request_body=table_create_schema,
         responses={
             201: openapi.Response("میز با موفقیت ایجاد شد", TableSerializer),
             400: "داده‌های ارسال‌شده نامعتبر هستند.",
-            403: "شما مجاز به دسترسی به این کافه نیستید.",
             404: "کافه‌ای با این شناسه پیدا نشد.",
         }
     )
