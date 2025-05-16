@@ -227,31 +227,10 @@ class SessionViewSet(viewsets.ViewSet):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @swagger_auto_schema(
-        responses={
-            200: openapi.Response(
-                description="Game unassigned successfully",
-                schema=openapi.Schema(
-                    type=openapi.TYPE_OBJECT,
-                    properties={
-                        "status": openapi.Schema(type=openapi.TYPE_STRING),
-                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
-                        "game_name": openapi.Schema(type=openapi.TYPE_STRING)
-                    }
-                )
-            ),
-            400: "داده‌های ارسال‌شده نامعتبر هستند.",
-            401: "احراز هویت نامعتبر است.",
-            404: "نشست یا بازی یافت نشد یا به کافه کاربر مربوط نیست."
-        }
-    )
-    @action(detail=True, methods=['delete'], url_path='game/(?P<session_game_id>[^/.]+)')
-    def unassign_game(self, request, id=None, session_game_id=None):
+    @action(detail=False, methods=['post'], url_path='unassign-game')
+    def unassign_game(self, request):
         """Unassign a game from a session"""
-        serializer = UnassignGameFromSessionSerializer(
-            data={'session_game_id': session_game_id},
-            context={'request': request, 'session_id': id}
-        )
+        serializer = UnassignGameFromSessionSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             session_game = serializer.save()
             return Response({
