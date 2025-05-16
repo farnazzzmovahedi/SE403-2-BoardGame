@@ -13,6 +13,7 @@ from django.shortcuts import get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from games.serializers import GameSerializer
+from .swagger_schemas import add_new_game_request_schema, update_game_schema
 
 
 class CafeGameViewSet(viewsets.ViewSet):
@@ -43,6 +44,13 @@ class CafeGameViewSet(viewsets.ViewSet):
         serializer = CafeGameSerializer(cafe_game)
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        request_body=add_new_game_request_schema,
+        responses={
+            201: openapi.Response("بازی با موفقیت به کافه اضافه شد", CafeGameSerializer),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+        }
+    )
     def create(self, request):
         cafe = request.user.cafe
         if not cafe:
@@ -55,6 +63,11 @@ class CafeGameViewSet(viewsets.ViewSet):
         cafe_game = serializer.save()
         return Response(CafeGameSerializer(cafe_game).data, status=status.HTTP_201_CREATED)
 
+    @swagger_auto_schema(
+        request_body=update_game_schema,
+        responses={200: openapi.Response("بازی با موفقیت ویرایش شد"),
+                   400: "داده‌های ارسال‌شده نامعتبر هستند."}
+    )
     def update(self, request, pk=None):
         cafe = request.user.cafe
         if not cafe:
@@ -65,7 +78,7 @@ class CafeGameViewSet(viewsets.ViewSet):
         serializer = CafeGameEditSerializer(cafe_game, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
-            return Response({"status": "Game count updated", "count": cafe_game.count})
+            return Response({"status": "بازی با موفقیت ویرایش شد"})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def destroy(self, request, pk=None):
