@@ -51,7 +51,9 @@ export function useReservation() {
     const selectedTable = tableList.value.find(
       (t) => t.table_number === parseInt(row.table_number)
     );
-
+    console.log(selectedTable?.table_number);
+    console.log(selectedTable?.table_id);
+    
     if (!selectedTable) {
       ElMessage.error("میز انتخاب‌شده یافت نشد");
       loading.value = false;
@@ -62,7 +64,7 @@ export function useReservation() {
       status: "تکمیل شده",
     };
 
-    const url = `${apiBase}reservations/${selectedTable.table_id}/`;
+    const url = `${apiBase}reservations/${editingReservationId.value}/`;
 
     const method = "PUT";
 

@@ -151,7 +151,8 @@ const handleEdit = (row: ReservationInfo) => {
   showAddReservationModal.value = true;
 };
 
-const handleCompelete = (row: ReservationInfo) => {
+const handleComplete = (row: ReservationInfo) => {
+  editingReservationId.value = (row as any).reservation_id;
   completeTheReservation(row);
 };
 
