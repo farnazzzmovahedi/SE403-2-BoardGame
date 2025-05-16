@@ -309,18 +309,22 @@ class ReservationSerializer(serializers.ModelSerializer):
 
 
 class AddCustomerToSessionSerializer(serializers.ModelSerializer):
-    session_id = serializers.IntegerField()
     name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
     join_time = serializers.DateTimeField(default=timezone.now)
 
     class Meta:
         model = SessionCustomer
-        fields = ['session_id', 'name', 'join_time']
+        fields = ['name', 'join_time']
 
     def validate(self, data):
+        # Get session_id from context
+        session_id = self.context.get('session_id')
+        if not session_id:
+            raise serializers.ValidationError({"session_id": "Session ID is required"})
+
         # پیدا کردن Session
         try:
-            session = Session.objects.get(session_id=data['session_id'])
+            session = Session.objects.get(session_id=session_id)
         except Session.DoesNotExist:
             raise serializers.ValidationError({"session_id": "Session not found"})
 

@@ -147,10 +147,13 @@ class SessionViewSet(viewsets.ViewSet):
             404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
         }
     )
-    @action(detail=False, methods=['post'], url_path='add-customer')
-    def add_customer(self, request):
+    @action(detail=True, methods=['post'], url_path='customer')
+    def add_customer(self, request, pk=None):
         """add a new customer to the session"""
-        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
+        serializer = AddCustomerToSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': pk}
+        )
         if serializer.is_valid():
             customer = serializer.save()
             return Response({

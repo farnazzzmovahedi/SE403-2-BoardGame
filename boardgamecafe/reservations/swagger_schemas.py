@@ -62,10 +62,6 @@ session_create_schema = openapi.Schema(
 add_customer_to_session_schema = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={
-        "session_id": openapi.Schema(
-            type=openapi.TYPE_INTEGER,
-            description="ID of the session to add the customer to"
-        ),
         "name": openapi.Schema(
             type=openapi.TYPE_STRING,
             description="Name of the customer (optional)",
@@ -78,7 +74,7 @@ add_customer_to_session_schema = openapi.Schema(
             example="2025-05-16T18:00:00Z"
         ),
     },
-    required=["session_id"]
+    required=[]
 )
 
 assign_game_to_session_schema = openapi.Schema(
