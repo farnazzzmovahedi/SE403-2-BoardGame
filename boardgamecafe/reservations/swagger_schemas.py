@@ -95,3 +95,20 @@ assign_game_to_session_schema = openapi.Schema(
     },
     required=["session_id", "cafe_game_id"]
 )
+
+end_customer_session_schema = openapi.Schema(
+    type=openapi.TYPE_OBJECT,
+    properties={
+        "customer_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the customer to end their session"
+        ),
+        "leave_time": openapi.Schema(
+            type=openapi.TYPE_STRING,
+            format="date-time",
+            description="Time when the customer left the session (defaults to current time)",
+            example="2025-05-16T20:00:00Z"
+        ),
+    },
+    required=["customer_id"]
+)

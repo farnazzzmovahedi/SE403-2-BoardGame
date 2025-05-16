@@ -15,7 +15,8 @@ from .swagger_schemas import (
     reservation_update_schema,
     session_create_schema,
     add_customer_to_session_schema,
-    assign_game_to_session_schema
+    assign_game_to_session_schema,
+    end_customer_session_schema
 )
 
 
@@ -70,9 +71,28 @@ class SessionViewSet(viewsets.ViewSet):
             "end_time": session.end_time
         }, status=status.HTTP_200_OK)
 
+    @swagger_auto_schema(
+        request_body=end_customer_session_schema,
+        responses={
+            200: openapi.Response(
+                description="Customer session ended successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "مشتری یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
     @action(detail=False, methods=['put'], url_path='end-customer')
     def end_customer_session(self, request):
-        """پایان دادن به سشن یه مشتری"""
+        """ending a session for a particular customer"""
         serializer = EndCustomerSessionSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
