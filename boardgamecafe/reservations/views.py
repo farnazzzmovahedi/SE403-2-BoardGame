@@ -16,7 +16,8 @@ from .swagger_schemas import (
     session_create_schema,
     add_customer_to_session_schema,
     assign_game_to_session_schema,
-    end_customer_session_schema
+    end_customer_session_schema,
+    end_session_schema
 )
 
 
@@ -56,6 +57,25 @@ class SessionViewSet(viewsets.ViewSet):
             "table_number": serializer.validated_data['table_number']
         }, status=status.HTTP_201_CREATED)
 
+    @swagger_auto_schema(
+        request_body=end_session_schema,
+        responses={
+            200: openapi.Response(
+                description="Session ended successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
     @action(detail=False, methods=['put'], url_path='end')
     def end_session(self, request):
         """پایان دادن به یه سشن"""
