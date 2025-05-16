@@ -182,7 +182,16 @@ class SessionViewSet(viewsets.ViewSet):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @swagger_auto_schema(
-        request_body=assign_game_to_session_schema,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            properties={
+                "cafe_game_id": openapi.Schema(
+                    type=openapi.TYPE_INTEGER,
+                    description="ID of the cafe game to assign"
+                ),
+            },
+            required=["cafe_game_id"]
+        ),
         responses={
             201: openapi.Response(
                 description="Game assigned to session successfully",
