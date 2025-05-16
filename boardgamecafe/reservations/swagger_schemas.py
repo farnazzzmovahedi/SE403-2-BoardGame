@@ -36,3 +36,25 @@ reservation_update_schema = openapi.Schema(
     },
     required=[]  # All optional for PATCH-like behavior
 )
+
+session_create_schema = openapi.Schema(
+    type=openapi.TYPE_OBJECT,
+    properties={
+        "table_number": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="Number of the table in the cafe"
+        ),
+        "reservation_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the associated reservation (optional)",
+            nullable=True
+        ),
+        "start_time": openapi.Schema(
+            type=openapi.TYPE_STRING,
+            format="date-time",
+            description="Start time of the session (defaults to current time)",
+            example="2025-05-16T18:00:00Z"
+        ),
+    },
+    required=["table_number"]
+)

@@ -10,12 +10,31 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
-from .swagger_schemas import reservation_create_schema, reservation_update_schema
+from .swagger_schemas import reservation_create_schema, reservation_update_schema, session_create_schema
 
 
 class SessionViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(
+        request_body=session_create_schema,
+        responses={
+            201: openapi.Response(
+                description="Session created successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "table_number": openapi.Schema(type=openapi.TYPE_INTEGER)
+                    }
+                )
+            ),
+            400: "Invalid data provided",
+            401: "Authentication credentials were not provided",
+            404: "Table not found or user has no associated cafe"
+        }
+    )
     def create(self, request):
         """ایجاد یه سشن جدید"""
         serializer = SessionCreateSerializer(data=request.data, context={'request': request})
