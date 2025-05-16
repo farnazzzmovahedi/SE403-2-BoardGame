@@ -116,10 +116,6 @@ end_customer_session_schema = openapi.Schema(
 end_session_schema = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={
-        "session_id": openapi.Schema(
-            type=openapi.TYPE_INTEGER,
-            description="ID of the session to end"
-        ),
         "end_time": openapi.Schema(
             type=openapi.TYPE_STRING,
             format="date-time",
@@ -127,5 +123,5 @@ end_session_schema = openapi.Schema(
             example="2025-05-16T20:00:00Z"
         ),
     },
-    required=["session_id"]
+    required=[]
 )

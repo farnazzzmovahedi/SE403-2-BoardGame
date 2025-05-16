@@ -71,13 +71,17 @@ class SessionCreateSerializer(serializers.ModelSerializer):
 
 
 class EndSessionSerializer(serializers.Serializer):
-    session_id = serializers.IntegerField()
     end_time = serializers.DateTimeField(default=timezone.now)
 
     def validate(self, data):
+        # Get session_id from context
+        session_id = self.context.get('session_id')
+        if not session_id:
+            raise serializers.ValidationError({"session_id": "Session ID is required"})
+
         # پیدا کردن Session
         try:
-            session = Session.objects.get(session_id=data['session_id'])
+            session = Session.objects.get(session_id=session_id)
         except Session.DoesNotExist:
             raise serializers.ValidationError({"session_id": "Session not found"})
 

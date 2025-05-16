@@ -76,10 +76,12 @@ class SessionViewSet(viewsets.ViewSet):
             404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
         }
     )
-    @action(detail=False, methods=['put'], url_path='end')
-    def end_session(self, request):
-        """پایان دادن به یه سشن"""
-        serializer = EndSessionSerializer(data=request.data, context={'request': request})
+    def update(self, request, pk=None):
+        """ending a session"""
+        serializer = EndSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': pk}
+        )
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
