@@ -30,7 +30,7 @@
             <el-button
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="success"
-              @click="handleCompelete(row)"
+              @click="handleComplete(row)"
             >
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
@@ -152,7 +152,7 @@ const handleEdit = (row: ReservationInfo) => {
 };
 
 const handleCompelete = (row: ReservationInfo) => {
-  compeleteTheReservation(row);
+  completeTheReservation(row);
 };
 
 import { useReservation } from "~/composables/useReservation";
@@ -165,6 +165,6 @@ const {
   openAddReservationModal,
   closeAddReservationModal,
   submitReservation,
-  compeleteTheReservation,
+  completeTheReservation,
 } = useReservation();
 </script>

@@ -45,7 +45,7 @@ export function useReservation() {
     };
   };
 
-  const compeleteTheReservation = async (row: ReservationInfo) => {
+  const completeTheReservation = async (row: ReservationInfo) => {
     const token = accessToken.value || localStorage.getItem("accessToken");
 
     const selectedTable = tableList.value.find(
@@ -173,6 +173,6 @@ export function useReservation() {
     closeAddReservationModal,
     submitReservation,
     setTables,
-    compeleteTheReservation
+    completeTheReservation
   };
 }
