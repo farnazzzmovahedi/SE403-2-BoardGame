@@ -112,10 +112,13 @@ class SessionViewSet(viewsets.ViewSet):
             404: "مشتری یافت نشد یا به کافه کاربر مربوط نیست."
         }
     )
-    @action(detail=False, methods=['put'], url_path='end-customer')
-    def end_customer_session(self, request):
+    @action(detail=True, methods=['put'], url_path='customer/(?P<customer_id>[^/.]+)')
+    def end_customer(self, request, id=None, customer_id=None):
         """ending a session for a particular customer"""
-        serializer = EndCustomerSessionSerializer(data=request.data, context={'request': request})
+        serializer = EndCustomerSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': id, 'id': customer_id}
+        )
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

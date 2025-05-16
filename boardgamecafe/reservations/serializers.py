@@ -146,15 +146,23 @@ class EndSessionSerializer(serializers.Serializer):
 
 
 class EndCustomerSessionSerializer(serializers.Serializer):
-    customer_id = serializers.IntegerField()
     leave_time = serializers.DateTimeField(default=timezone.now)
 
     def validate(self, data):
+        # Get IDs from context
+        session_id = self.context.get('session_id')
+        customer_id = self.context.get('id')
+        if not session_id or not customer_id:
+            raise serializers.ValidationError({"customer_id": "Both session_id and customer_id are required"})
+
         # پیدا کردن SessionCustomer
         try:
-            customer = SessionCustomer.objects.get(customer_id=data['customer_id'])
+            customer = SessionCustomer.objects.get(
+                customer_id=customer_id,
+                session_id=session_id
+            )
         except SessionCustomer.DoesNotExist:
-            raise serializers.ValidationError({"customer_id": "Customer not found"})
+            raise serializers.ValidationError({"customer_id": "Customer not found in this session"})
 
         # چک کردن اینکه مشتری قبلاً سشن رو ترک نکرده
         if customer.leave_time is not None:
