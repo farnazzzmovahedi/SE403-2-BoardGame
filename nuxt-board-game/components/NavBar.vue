@@ -98,6 +98,15 @@
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
       </button>
 
+      <!-- Back Button (Visible on Member Management Page) -->
+      <button
+        v-if="isMemberManagementPage"
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1 shadow-md"
+        @click="navigateToSettings"
+      >
+        <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
+      </button>
+
       <!-- User Icon (Visible Only for Cafe Owner on Settings Page) -->
       <div
         v-if="isCafeOwner && isSettingsPage"
@@ -159,6 +168,11 @@ const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
 // Computed property to check if current page is settings
 const isSettingsPage = computed(() => route.path === "/settings");
 
+// Computed property to check if current page is member management
+const isMemberManagementPage = computed(
+  () => route.path === "/settings/memberManagement"
+);
+
 // Page titles mapping
 const pageTitles = {
   "/dashboard": "داشبورد اصلی",
@@ -189,6 +203,11 @@ const onFilterClick = () => {
 // memberManagement
 const navigateToMemberManagement = () => {
   router.push("/settings/memberManagement");
+};
+
+// Navigate to settings
+const navigateToSettings = () => {
+  router.push("/settings");
 };
 
 // Component props
