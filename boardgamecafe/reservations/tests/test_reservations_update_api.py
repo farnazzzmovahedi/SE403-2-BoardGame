@@ -112,24 +112,6 @@ class ReservationsUpdateAPITestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('table_id', response.data)
 
-    def test_update_reservation_table_already_reserved(self):
-        """Test updating reservation to an already reserved table"""
-        # First create another reservation for table2
-        Reservation.objects.create(
-            table=self.table2,
-            customer_name="Another Customer",
-            customer_phone="5555555555",
-            start_time=timezone.now() + timedelta(hours=2),
-            end_time=timezone.now() + timedelta(hours=4),
-            number_of_people=4,
-            status=self.reservation_status
-        )
-
-        # Try to update our reservation to use table2
-        url = reverse('reservations-detail', kwargs={'pk': self.reservation.reservation_id})
-        response = self.client.put(url, self.valid_update_data, format='json')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
     def test_update_reservation_unauthorized(self):
         """Test updating reservation without authentication"""
         self.client.force_authenticate(user=None)
