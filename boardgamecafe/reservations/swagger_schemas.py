@@ -77,17 +77,6 @@ add_customer_to_session_schema = openapi.Schema(
     required=[]
 )
 
-assign_game_to_session_schema = openapi.Schema(
-    type=openapi.TYPE_OBJECT,
-    properties={
-        "cafe_game_id": openapi.Schema(
-            type=openapi.TYPE_INTEGER,
-            description="ID of the cafe game to assign"
-        ),
-    },
-    required=["cafe_game_id"]
-)
-
 end_customer_session_schema = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={

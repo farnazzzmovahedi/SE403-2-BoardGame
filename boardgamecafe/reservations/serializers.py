@@ -523,25 +523,39 @@ class UnassignGameFromSessionSerializer(serializers.Serializer):
     session_game_id = serializers.IntegerField()
 
     def validate(self, data):
-        # Find the session game
+        # Get session_id from context
+        session_id = self.context.get('session_id')
+        if not session_id:
+            raise serializers.ValidationError({"session_id": "Session ID is required"})
+
+        # Find the session
         try:
-            session_game = SessionGame.objects.get(session_game_id=data['session_game_id'])
-        except SessionGame.DoesNotExist:
-            raise serializers.ValidationError({"session_game_id": "Session game not found"})
+            session = Session.objects.get(session_id=session_id)
+        except Session.DoesNotExist:
+            raise serializers.ValidationError({"session_id": "Session not found"})
 
         # Check if session is still active
-        if session_game.session.end_time is not None:
-            raise serializers.ValidationError({"session_game_id": "Session has already ended"})
+        if session.end_time is not None:
+            raise serializers.ValidationError({"session_id": "Session has already ended"})
+
+        # Find the session game
+        try:
+            session_game = SessionGame.objects.get(
+                session_game_id=data['session_game_id'],
+                session=session
+            )
+        except SessionGame.DoesNotExist:
+            raise serializers.ValidationError({"session_game_id": "Game not found in this session"})
 
         # Get user's cafe
         user = self.context['request'].user
         cafe = user.cafe
         if not cafe:
-            raise serializers.ValidationError({"session_game_id": "User is not associated with any cafe"})
+            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
 
         # Check if session belongs to user's cafe
-        if session_game.session.table.cafe != cafe:
-            raise serializers.ValidationError({"session_game_id": "Session does not belong to your cafe"})
+        if session.table.cafe != cafe:
+            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
 
         # Store validated object for use in save method
         self._validated_session_game = session_game
