@@ -9,15 +9,15 @@ from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
-from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
+from .serializers import SessionCreateSerializer, EndSessionSerializer,UpdateSessionCustomerSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
 from .swagger_schemas import (
     reservation_create_schema,
     reservation_update_schema,
     session_create_schema,
     add_customer_to_session_schema,
     assign_game_to_session_schema,
-    end_customer_session_schema,
-    end_session_schema
+    end_session_schema,
+    update_customer_schema
 )
 
 
@@ -94,15 +94,17 @@ class SessionViewSet(viewsets.ViewSet):
         }, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
-        request_body=end_customer_session_schema,
+        request_body=update_customer_schema,
         responses={
             200: openapi.Response(
-                description="Customer session ended successfully",
+                description="Customer updated successfully",
                 schema=openapi.Schema(
                     type=openapi.TYPE_OBJECT,
                     properties={
-                        "status": openapi.Schema(type=openapi.TYPE_STRING),
                         "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "name": openapi.Schema(type=openapi.TYPE_STRING),
+                        "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
                         "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
                     }
                 )
@@ -113,22 +115,22 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     @action(detail=True, methods=['put'], url_path='customer/(?P<customer_id>[^/.]+)')
-    def end_customer(self, request, id=None, customer_id=None):
-        """ending a session for a particular customer"""
-        serializer = EndCustomerSessionSerializer(
+    def update_customer(self, request, id=None, customer_id=None):
+        """Update customer details or end their session"""
+        serializer = UpdateSessionCustomerSerializer(
             data=request.data,
             context={'request': request, 'session_id': id, 'id': customer_id}
         )
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-        customer = serializer.save()
-
-        return Response({
-            "status": "Customer session ended successfully",
-            "customer_id": customer.customer_id,
-            "leave_time": customer.leave_time
-        }, status=status.HTTP_200_OK)
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time,
+                "leave_time": customer.leave_time
+            }, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @swagger_auto_schema(
         request_body=add_customer_to_session_schema,
@@ -167,31 +169,8 @@ class SessionViewSet(viewsets.ViewSet):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=False, methods=['put'], url_path='update-customer')
-    def update_customer(self, request):
-        serializer = UpdateSessionCustomerSerializer(data=request.data, context={'request': request})
-        if serializer.is_valid():
-            customer = serializer.save()
-            return Response({
-                "customer_id": customer.customer_id,
-                "session_id": customer.session.session_id,
-                "name": customer.name,
-                "join_time": customer.join_time,
-                "leave_time": customer.leave_time
-            }, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
     @swagger_auto_schema(
-        request_body=openapi.Schema(
-            type=openapi.TYPE_OBJECT,
-            properties={
-                "cafe_game_id": openapi.Schema(
-                    type=openapi.TYPE_INTEGER,
-                    description="ID of the cafe game to assign"
-                ),
-            },
-            required=["cafe_game_id"]
-        ),
+        request_body=assign_game_to_session_schema,
         responses={
             201: openapi.Response(
                 description="Game assigned to session successfully",
