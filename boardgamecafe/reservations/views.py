@@ -228,8 +228,8 @@ class SessionViewSet(viewsets.ViewSet):
     def unassign_game(self, request, id=None, session_game_id=None):
         """Unassign a game from a session"""
         serializer = UnassignGameFromSessionSerializer(
-            data={'session_game_id': session_game_id},
-            context={'request': request, 'session_id': id}
+            data={},  # No data needed since IDs come from URL
+            context={'request': request, 'session_id': id, 'session_game_id': session_game_id}
         )
         if serializer.is_valid():
             session_game = serializer.save()

@@ -465,18 +465,17 @@ class AssignGameToSessionSerializer(serializers.Serializer):
 
 
 class UnassignGameFromSessionSerializer(serializers.Serializer):
-    session_game_id = serializers.IntegerField()
-
     def validate(self, data):
-        # Get session_id from context (which comes from URL parameter 'id')
+        # Get IDs from context
         session_id = self.context.get('session_id')
-        if not session_id:
-            raise serializers.ValidationError({"session_id": "Session ID is required from URL"})
+        session_game_id = self.context.get('session_game_id')
+        if not session_id or not session_game_id:
+            raise serializers.ValidationError({"session_id": "Both session_id and session_game_id are required from URL"})
 
         # Find the session game and validate it belongs to the session from URL
         try:
             session_game = SessionGame.objects.get(
-                session_game_id=data['session_game_id'],
+                session_game_id=session_game_id,
                 session_id=session_id  # Ensure game belongs to the session from URL
             )
         except SessionGame.DoesNotExist:
