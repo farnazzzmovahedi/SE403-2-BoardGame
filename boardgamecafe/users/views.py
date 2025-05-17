@@ -45,14 +45,14 @@ class EmployeeManagementViewSet(viewsets.ViewSet):
     @swagger_auto_schema(
         responses={
             200: openapi.Response(
-                description="لیست کاربران کافه با موفقیت دریافت شد.",
+                description="لیست کارمندان کافه با موفقیت دریافت شد.",
                 schema=EmployeeSerializer(many=True)
             ),
             403: "شما مجاز به انجام این عملیات نیستید.",
         }
     )
     def list(self, request):
-        # فقط کاربرانی که به کافه‌ی صاحب کافه مرتبط هستند
-        users = User.objects.filter(cafe=request.user.cafe)
+        # فقط کارمندانی که به کافه‌ی صاحب کافه مرتبط هستند
+        users = User.objects.filter(cafe=request.user.cafe, role=User.Role.EMPLOYEE)
         serializer = EmployeeSerializer(users, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
