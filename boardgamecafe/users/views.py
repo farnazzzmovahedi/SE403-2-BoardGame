@@ -8,6 +8,7 @@ from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from .serializers import EmployeeWriteSerializer
 from .permissions import IsCafeOwner
+from .models import User
 
 
 class UserProfileView(APIView):
@@ -17,6 +18,7 @@ class UserProfileView(APIView):
         user = request.user
         serializer = UserSerializer(user)
         return Response(serializer.data)
+
 
 class EmployeeManagementViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated, IsCafeOwner]
@@ -39,3 +41,18 @@ class EmployeeManagementViewSet(viewsets.ViewSet):
             output_serializer = EmployeeSerializer(employee)
             return Response(output_serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="لیست کاربران کافه با موفقیت دریافت شد.",
+                schema=EmployeeSerializer(many=True)
+            ),
+            403: "شما مجاز به انجام این عملیات نیستید.",
+        }
+    )
+    def list(self, request):
+        # فقط کاربرانی که به کافه‌ی صاحب کافه مرتبط هستند
+        users = User.objects.filter(cafe=request.user.cafe)
+        serializer = EmployeeSerializer(users, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
