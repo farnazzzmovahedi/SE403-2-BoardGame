@@ -182,7 +182,7 @@ const pageTitles = {
   "/fin": "امور مالی و فاکتورینگ",
   "/ddw": "گزارش‌دهی و تحلیل",
   "/settings": "تنظیمات",
-  "/settings/memberManagement": "مدیریت اعضا",
+  "/settings/memberManagement": "مدیریت اعضا و کافه",
 };
 
 // Computed properties for page title and page checks
