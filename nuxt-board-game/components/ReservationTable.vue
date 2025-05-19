@@ -9,11 +9,11 @@
 
     <el-table
       border
-      stripe
       class="rounded-3xl !w-full"
       :data="reservations"
       style="width: 100%"
       v-loading="loading"
+      :row-class-name="getRowClassName"
     >
       <el-table-column prop="table_number" label="شماره میز" />
       <el-table-column prop="customer_name" label="نام مشتری" />
@@ -28,6 +28,7 @@
         <template #default="{ row }">
           <div class="flex gap-2 justify-center">
             <el-button
+              v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="success"
               @click="handleComplete(row)"
@@ -35,6 +36,7 @@
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
             <el-button
+              v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="primary"
               @click="handleEdit(row)"
@@ -42,6 +44,7 @@
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
             <el-button
+            v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
               @click="handleDelete(row.reservation_id)"
@@ -68,6 +71,19 @@ const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
 
+const sortReservations = (reservations: ReservationInfo[]) => {
+  return [...reservations].sort((a, b) => {
+    // اگر هر دو تکمیل شده باشند، بر اساس زمان مرتب کن
+    if (a.status === 'تکمیل شده' && b.status === 'تکمیل شده') {
+      const dateA = new Date(`${a.start_date}T${a.start_clock}`);
+      const dateB = new Date(`${b.start_date}T${b.start_clock}`);
+      return dateB.getTime() - dateA.getTime();
+    }
+    // اگر یکی تکمیل شده و دیگری نه، تکمیل شده را به آخر ببر
+    return a.status === 'تکمیل شده' ? 1 : -1;
+  });
+};
+
 const fetchReservations = async () => {
   loading.value = true;
 
@@ -89,7 +105,7 @@ const fetchReservations = async () => {
   }
 
   if (data.value) {
-    reservations.value = data.value;
+    reservations.value = sortReservations(data.value);
   }
 
   loading.value = false;
@@ -168,4 +184,17 @@ const {
   submitReservation,
   completeTheReservation,
 } = useReservation();
+
+const getRowClassName = ({ row }: { row: ReservationInfo }) => {
+  return row.status === 'تکمیل شده' ? 'success-row' : '';
+};
 </script>
+
+<style>
+.el-table .warning-row {
+  --el-table-tr-bg-color: var(--el-color-warning-light-9);
+}
+.el-table .success-row {
+  --el-table-tr-bg-color: var(--el-color-success-light-9);
+}
+</style>

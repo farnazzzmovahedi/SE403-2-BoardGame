@@ -161,7 +161,7 @@ export function useReservation() {
       );
       closeAddReservationModal();
     }
-
+    isEditMode.value = false;
     loading.value = false;
   };
 
