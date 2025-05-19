@@ -1,11 +1,11 @@
 <template>
   <div
-    class="login-form-container max-w-md mx-auto p-5 bg-white shadow-lg rounded-[40px]"
+    class="login-form-container max-w-md mx-auto p-7 bg-white shadow-lg rounded-[30px]"
   >
     <!-- User avatar -->
     <div class="avatar-wrapper flex justify-center mb-5">
       <el-avatar
-        :size="100"
+        :size="150"
         src="/images/default-avatar.png"
         class="!bg-primary"
       />
@@ -63,10 +63,10 @@
       </el-form-item>
 
       <!-- Buttons -->
-      <div class="buttons-wrapper flex flex-col gap-3">
+      <div class="buttons-wrapper flex flex-col gap-3 !mt-6">
         <el-button
           type="primary"
-          class="login-btn w-full rounded-lg text-base font-bold bg-[#2bafa0] border-[#2bafa0] !m-0"
+          class="login-btn w-full rounded-lg text-base font-bold !m-0 !py-4  !bg-primary hover:!bg-primary-shade-1 hover:!border-primary-shade-1 transition duration-500 ease-in-out"
           @click="submitForm"
         >
           ذخیره
@@ -74,7 +74,7 @@
         
         <el-button
           type="danger"
-          class="cancel-btn w-full rounded-lg text-base font-bold bg-wa border-[#ff4d4f] !m-0"
+          class="cancel-btn w-full rounded-sm text-base font-bold !m-0 !py-4 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
           @click="cancelForm"
           
         >
