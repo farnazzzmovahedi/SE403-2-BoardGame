@@ -3,6 +3,7 @@
     <!-- Current Members List -->
     <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px]">
       <h2 class="text-lg font-semibold mb-4">اعضای کافه</h2>
+
       <div v-if="members && members.length > 0" class="space-y-4 overflow-scroll max-h-[500px]">
         <div
           v-for="(member, index) in members"
@@ -152,7 +153,6 @@ import { User, Message, Lock, Edit } from "@element-plus/icons-vue";
 import { useRuntimeConfig } from "#imports";
 import { useAuth } from "~/composables/useAuth";
 import type { NewEmployeeRequest } from "~/types/api";
-
 // Form and form reference for validation
 const { accessToken } = useAuth();
 
@@ -170,6 +170,7 @@ const form = ref<NewEmployeeRequest>({
   last_name: "",
 });
 const loading = ref(false);
+
 
 // Validation rules
 const rules = ref({
@@ -272,6 +273,7 @@ const submitForm = async () => {
     if (valid) {
       loading.value = true;
       try {
+
         const response = await useFetch<NewEmployeeRequest>(`${apiBase}employees/`, {
           method: "POST",
           body: form.value,
@@ -280,6 +282,7 @@ const submitForm = async () => {
             Authorization: `Bearer ${token}`,
           },
         });
+
         if (response.error.value) {
           throw response.error.value;
         }
