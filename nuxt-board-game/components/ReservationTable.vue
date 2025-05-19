@@ -9,7 +9,7 @@
 
     <el-table
       border
-      class="rounded-3xl !w-full"
+      class="rounded-3xl !w-full !text-[15px] font-medium"
       :data="reservations"
       style="width: 100%"
       v-loading="loading"
