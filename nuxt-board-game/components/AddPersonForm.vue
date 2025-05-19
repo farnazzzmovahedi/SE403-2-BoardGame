@@ -3,10 +3,7 @@
     <!-- Current Members List -->
     <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px]">
       <h2 class="text-lg font-semibold mb-4">اعضای کافه</h2>
-      <div
-        v-if="members.length"
-        class="space-y-4 overflow-scroll max-h-[500px]"
-      >
+      <div v-if="members" class="space-y-4 overflow-scroll max-h-[500px]">
         <div
           v-for="(member, index) in members"
           :key="index"
@@ -154,14 +151,13 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { User, Message, Lock, Edit } from "@element-plus/icons-vue";
 import { useRuntimeConfig } from "#imports";
 import { useAuth } from "~/composables/useAuth";
 import type { NewEmployeeRequest } from "~/types/api";
-
 // Form and form reference for validation
 const { accessToken, user } = useAuth();
 
@@ -170,21 +166,19 @@ const apiBase = config.public.apiBase;
 const formRef = ref(null);
 
 // تعریف متغیر تایپ‌شده برای فرم
-const newEmployee =
-  ref <
-  NewEmployeeRequest >
-  {
-    username: "",
-    email: "",
-    password: "",
-    password_confirm: "",
-    first_name: "",
-    last_name: "",
-  };
+const form = ref<NewEmployeeRequest>({
+  username: "",
+  password: "",
+  password_confirm: "",
+  email: "",
+  first_name: "",
+  last_name: "",
+});
+
 const loading = ref(false);
 
 // اتصال فرم به newEmployee
-const form = newEmployee; // فرم مستقیماً به newEmployee اشاره می‌کنه
+// const form = newEmployee; // فرم مستقیماً به newEmployee اشاره می‌کنه
 
 // Validation rules
 const rules = ref({
@@ -284,10 +278,8 @@ const submitForm = async () => {
     if (valid) {
       loading.value = true;
       try {
-        const response =
-          (await useFetch) <
-          NewEmployeeRequest >
-          (`${apiBase}employees/`,
+        const response = (await useFetch)<NewEmployeeRequest>(
+          `${apiBase}employees/`,
           {
             method: "POST",
             body: newEmployee.value, // استفاده از newEmployee به جای form.value
@@ -295,7 +287,8 @@ const submitForm = async () => {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-          });
+          }
+        );
         if (response.error.value) {
           throw response.error.value;
         }
