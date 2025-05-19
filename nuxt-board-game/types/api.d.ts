@@ -40,18 +40,26 @@ export type Boardgame = {
 };
 
 export type GameItemResponse = {
-  cafe_game_id: number,
-  cafe: number,
-  game: string,
-  game_detail: Boardgame,
-  count: number,
-  in_use: number
-}
+  cafe_game_id: number;
+  cafe: number;
+  game: string;
+  game_detail: Boardgame;
+  count: number;
+  in_use: number;
+};
 
 export type TableInfo = {
-  table_id: number,
-  table_number: number,
-  capacity: number,
-  status: string,
-}
+  table_id: number;
+  table_number: number;
+  capacity: number;
+  status: string;
+};
 
+export type NewEmployeeRequest = {
+  username: string;
+  email: string;
+  password: string;
+  password_confirm: string;
+  first_name: string;
+  last_name: string;
+};
