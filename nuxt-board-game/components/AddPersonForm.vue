@@ -3,7 +3,10 @@
     <!-- Current Members List -->
     <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px]">
       <h2 class="text-lg font-semibold mb-4">اعضای کافه</h2>
-      <div v-if="members.length" class="space-y-4 overflow-scroll">
+      <div
+        v-if="members.length"
+        class="space-y-4 overflow-scroll max-h-[500px]"
+      >
         <div
           v-for="(member, index) in members"
           :key="index"
@@ -19,7 +22,7 @@
             />
             <div class="text-right overflow-hidden">
               <p class="text-sm font-medium truncate text-left ml-3">
-                {{ member.name }}
+                {{ member.first_name }} {{ member.last_name }}
               </p>
               <p class="text-xs text-gray-500 truncate text-left ml-3">
                 {{ member.email }}
@@ -36,7 +39,7 @@
 
     <!-- Add User Form -->
     <div class="bg-white shadow space-y-4 w-1/3 p-12 rounded-[40px] h-full">
-      <h2 class="text-lg font-semibold mb-4">افزودن کاربر جدید</h2>
+      <h2 class="text-lg font-semibold mb-4">افزودن کارمند جدید</h2>
       <el-form
         :model="form"
         label-position="top"
@@ -44,10 +47,40 @@
         ref="formRef"
         autocomplete="off"
       >
-        <el-form-item label="نام و نام خانوادگی" prop="name">
+        <el-form-item label="نام کاربری" prop="username">
           <el-input
-            v-model="form.name"
-            placeholder="نام و نام خانوادگی"
+            v-model="form.username"
+            placeholder="نام کاربری"
+            class="text-right"
+            autocomplete="off"
+          >
+            <template #suffix>
+              <el-icon class="text-gray-400">
+                <User />
+              </el-icon>
+            </template>
+          </el-input>
+        </el-form-item>
+
+        <el-form-item label="نام" prop="first_name">
+          <el-input
+            v-model="form.first_name"
+            placeholder="نام"
+            class="text-right"
+            autocomplete="off"
+          >
+            <template #suffix>
+              <el-icon class="text-gray-400">
+                <User />
+              </el-icon>
+            </template>
+          </el-input>
+        </el-form-item>
+
+        <el-form-item label="نام خانوادگی" prop="last_name">
+          <el-input
+            v-model="form.last_name"
+            placeholder="نام خانوادگی"
             class="text-right"
             autocomplete="off"
           >
@@ -90,9 +123,9 @@
           </el-input>
         </el-form-item>
 
-        <el-form-item label="تکرار رمز عبور" prop="confirmPassword">
+        <el-form-item label="تکرار رمز عبور" prop="password_confirm">
           <el-input
-            v-model="form.confirmPassword"
+            v-model="form.password_confirm"
             type="password"
             placeholder="تکرار رمز عبور"
             class="text-right"
@@ -110,6 +143,7 @@
           <el-button
             type="primary"
             @click="submitForm"
+            :loading="loading"
             class="w-full !h-12 !bg-primary hover:!bg-primary-shade-1 hover:!border-primary-shade-1 transition duration-500 ease-in-out"
           >
             ذخیره
@@ -121,25 +155,53 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { User, Message, Lock, Edit } from "@element-plus/icons-vue";
+import { useRuntimeConfig } from "#imports";
+import { useAuth } from "~/composables/useAuth";
+import type { NewEmployeeRequest } from "~/types/api";
 
 // Form and form reference for validation
+const { accessToken, user } = useAuth();
+
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 const formRef = ref(null);
-const form = ref({
-  name: "",
-  email: "",
-  password: "",
-  confirmPassword: "",
-});
+
+// تعریف متغیر تایپ‌شده برای فرم
+const newEmployee =
+  ref <
+  NewEmployeeRequest >
+  {
+    username: "",
+    email: "",
+    password: "",
+    password_confirm: "",
+    first_name: "",
+    last_name: "",
+  };
+const loading = ref(false);
+
+// اتصال فرم به newEmployee
+const form = newEmployee; // فرم مستقیماً به newEmployee اشاره می‌کنه
 
 // Validation rules
 const rules = ref({
-  name: [
+  username: [
     {
       required: true,
-      message: "لطفاً نام و نام خانوادگی را وارد کنید",
+      message: "لطفاً نام کاربری را وارد کنید",
+      trigger: "blur",
+    },
+    {
+      min: 3,
+      message: "نام کاربری باید حداقل ۳ کاراکتر باشد",
+      trigger: "blur",
+    },
+    {
+      pattern: /^[a-zA-Z0-9_-]+$/,
+      message: "نام کاربری فقط می‌تواند شامل حروف، اعداد، - و _ باشد",
       trigger: "blur",
     },
   ],
@@ -151,7 +213,7 @@ const rules = ref({
     { required: true, message: "لطفاً رمز عبور را وارد کنید", trigger: "blur" },
     { min: 6, message: "رمز عبور باید حداقل ۶ کاراکتر باشد", trigger: "blur" },
   ],
-  confirmPassword: [
+  password_confirm: [
     {
       required: true,
       message: "لطفاً تکرار رمز عبور را وارد کنید",
@@ -168,84 +230,117 @@ const rules = ref({
       trigger: "blur",
     },
   ],
+  first_name: [
+    { required: true, message: "لطفاً نام را وارد کنید", trigger: "blur" },
+    {
+      max: 150,
+      message: "نام نمی‌تواند بیشتر از ۱۵۰ کاراکتر باشد",
+      trigger: "blur",
+    },
+  ],
+  last_name: [
+    {
+      required: true,
+      message: "لطفاً نام خانوادگی را وارد کنید",
+      trigger: "blur",
+    },
+    {
+      max: 150,
+      message: "نام خانوادگی نمی‌تواند بیشتر از ۱۵۰ کاراکتر باشد",
+      trigger: "blur",
+    },
+  ],
 });
 
-// List of current members (sample data)
-const members = ref([
-  {
-    name: "علی رحیمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar1.png",
-  },
-  {
-    name: "محمد احمدی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar2.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-  {
-    name: "حسن کریمی",
-    email: "کارمند کافه",
-    avatar: "/images/avatar3.png",
-  },
-]);
+// List of current members
+const members = ref([]);
 
-// Form submission method
-const submitForm = () => {
-  formRef.value.validate((valid) => {
+// Fetch members from API
+const {
+  data: membersData,
+  error: fetchError,
+  pending: fetchPending,
+} = await useFetch(`${apiBase}employees/`, {
+  method: "GET",
+  headers: { "Content-Type": "application/json" },
+});
+
+onMounted(() => {
+  if (fetchError.value) {
+    ElMessage.error(
+      "خطا در بارگذاری لیست کارمندان: " + fetchError.value.message
+    );
+    console.error("Fetch error:", fetchError.value);
+  } else {
+    members.value = membersData.value || [];
+  }
+});
+
+// Form submission to API
+const submitForm = async () => {
+  const token = accessToken.value || localStorage.getItem("accessToken");
+
+  formRef.value.validate(async (valid) => {
     if (valid) {
-      console.log("Form submitted:", form.value);
-      members.value.push({
-        name: form.value.name,
-        email: form.value.email,
-        avatar: "/images/default-avatar.png",
-      });
-      ElMessage.success("کاربر با موفقیتdodded");
-      form.value = { name: "", email: "", password: "", confirmPassword: "" }; // Reset form
+      loading.value = true;
+      try {
+        const response =
+          (await useFetch) <
+          NewEmployeeRequest >
+          (`${apiBase}employees/`,
+          {
+            method: "POST",
+            body: newEmployee.value, // استفاده از newEmployee به جای form.value
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          });
+        if (response.error.value) {
+          throw response.error.value;
+        }
+        ElMessage.success("کارمند با موفقیت ثبت شد");
+        newEmployee.value = {
+          // ریست فرم با استفاده از newEmployee
+          username: "",
+          email: "",
+          password: "",
+          password_confirm: "",
+          first_name: "",
+          last_name: "",
+        };
+        formRef.value.resetFields();
+        // به‌روزرسانی لیست کارمندان
+        const { data: newMembersData } = await useFetch(
+          `${apiBase}employees/`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+        members.value = newMembersData.value || [];
+      } catch (error) {
+        console.log("Submit error:", error);
+        let errorMessage = "خطا در ثبت کارمند";
+        if (error.data?.value) {
+          const errors = error.data.value;
+          if (errors.email) errorMessage = `ایمیل: ${errors.email[0]}`;
+          else if (errors.username)
+            errorMessage = `نام کاربری: ${errors.username[0]}`;
+          else if (errors.password)
+            errorMessage = `رمز عبور: ${errors.password[0]}`;
+          else if (errors.password_confirm)
+            errorMessage = `تکرار رمز عبور: ${errors.password_confirm[0]}`;
+          else if (errors.detail) errorMessage = errors.detail;
+          else if (errors.non_field_errors)
+            errorMessage = errors.non_field_errors[0];
+        } else {
+          errorMessage = error.message || "خطا ناشناخته";
+        }
+        ElMessage.error(errorMessage);
+      } finally {
+        loading.value = false;
+      }
     } else {
       ElMessage.error("لطفاً تمام فیلدها را به درستی پر کنید");
     }
@@ -271,5 +366,21 @@ const submitForm = () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Scrollbar styling */
+.overflow-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db #f3f4f6;
+}
+.overflow-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.overflow-scroll::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+.overflow-scroll::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
 }
 </style>
