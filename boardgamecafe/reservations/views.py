@@ -9,15 +9,42 @@ from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
-from .serializers import SessionCreateSerializer, EndSessionSerializer, EndCustomerSessionSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
-from .swagger_schemas import reservation_create_schema, reservation_update_schema
+from .serializers import SessionCreateSerializer, EndSessionSerializer,UpdateSessionCustomerSerializer, AssignGameToSessionSerializer, UnassignGameFromSessionSerializer
+from .swagger_schemas import (
+    reservation_create_schema,
+    reservation_update_schema,
+    session_create_schema,
+    add_customer_to_session_schema,
+    assign_game_to_session_schema,
+    end_session_schema,
+    update_customer_schema
+)
 
 
 class SessionViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
+    @swagger_auto_schema(
+        request_body=session_create_schema,
+        responses={
+            201: openapi.Response(
+                description="Session created successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "table_number": openapi.Schema(type=openapi.TYPE_INTEGER)
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "میز یافت نشد یا کاربر به هیچ کافه‌ای مربوط نیست."
+        }
+    )
     def create(self, request):
-        """ایجاد یه سشن جدید"""
+        """creating a new session"""
         serializer = SessionCreateSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -30,10 +57,31 @@ class SessionViewSet(viewsets.ViewSet):
             "table_number": serializer.validated_data['table_number']
         }, status=status.HTTP_201_CREATED)
 
-    @action(detail=False, methods=['put'], url_path='end')
-    def end_session(self, request):
-        """پایان دادن به یه سشن"""
-        serializer = EndSessionSerializer(data=request.data, context={'request': request})
+    @swagger_auto_schema(
+        request_body=end_session_schema,
+        responses={
+            200: openapi.Response(
+                description="Session ended successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    def update(self, request, pk=None):
+        """ending a session"""
+        serializer = EndSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': pk}
+        )
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -45,37 +93,34 @@ class SessionViewSet(viewsets.ViewSet):
             "end_time": session.end_time
         }, status=status.HTTP_200_OK)
 
-    @action(detail=False, methods=['put'], url_path='end-customer')
-    def end_customer_session(self, request):
-        """پایان دادن به سشن یه مشتری"""
-        serializer = EndCustomerSessionSerializer(data=request.data, context={'request': request})
-        if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-        customer = serializer.save()
-
-        return Response({
-            "status": "Customer session ended successfully",
-            "customer_id": customer.customer_id,
-            "leave_time": customer.leave_time
-        }, status=status.HTTP_200_OK)
-
-    @action(detail=False, methods=['post'], url_path='add-customer')
-    def add_customer(self, request):
-        serializer = AddCustomerToSessionSerializer(data=request.data, context={'request': request})
-        if serializer.is_valid():
-            customer = serializer.save()
-            return Response({
-                "customer_id": customer.customer_id,
-                "session_id": customer.session.session_id,
-                "name": customer.name,
-                "join_time": customer.join_time
-            }, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-    @action(detail=False, methods=['put'], url_path='update-customer')
-    def update_customer(self, request):
-        serializer = UpdateSessionCustomerSerializer(data=request.data, context={'request': request})
+    @swagger_auto_schema(
+        request_body=update_customer_schema,
+        responses={
+            200: openapi.Response(
+                description="Customer updated successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "name": openapi.Schema(type=openapi.TYPE_STRING),
+                        "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
+                        "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "مشتری یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    @action(detail=True, methods=['put'], url_path='customer/(?P<customer_id>[^/.]+)')
+    def update_customer(self, request, id=None, customer_id=None):
+        """Update customer details or end their session"""
+        serializer = UpdateSessionCustomerSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': id, 'id': customer_id}
+        )
         if serializer.is_valid():
             customer = serializer.save()
             return Response({
@@ -87,10 +132,70 @@ class SessionViewSet(viewsets.ViewSet):
             }, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=False, methods=['post'], url_path='assign-game')
-    def assign_game(self, request):
-        """Assign a game to a session"""
-        serializer = AssignGameToSessionSerializer(data=request.data, context={'request': request})
+    @swagger_auto_schema(
+        request_body=add_customer_to_session_schema,
+        responses={
+            201: openapi.Response(
+                description="Customer added to session successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "name": openapi.Schema(type=openapi.TYPE_STRING),
+                        "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time")
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    @action(detail=True, methods=['post'], url_path='customer')
+    def add_customer(self, request, pk=None):
+        """add a new customer to the session"""
+        serializer = AddCustomerToSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': pk}
+        )
+        if serializer.is_valid():
+            customer = serializer.save()
+            return Response({
+                "customer_id": customer.customer_id,
+                "session_id": customer.session.session_id,
+                "name": customer.name,
+                "join_time": customer.join_time
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    @swagger_auto_schema(
+        request_body=assign_game_to_session_schema,
+        responses={
+            201: openapi.Response(
+                description="Game assigned to session successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_game_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "game_name": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یا بازی یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    @action(detail=True, methods=['post'], url_path='game')
+    def assign_game(self, request, id=None):
+        """assign a game to the session"""
+        serializer = AssignGameToSessionSerializer(
+            data=request.data,
+            context={'request': request, 'session_id': id}
+        )
         if serializer.is_valid():
             session_game = serializer.save()
             return Response({
@@ -101,10 +206,31 @@ class SessionViewSet(viewsets.ViewSet):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @action(detail=False, methods=['post'], url_path='unassign-game')
-    def unassign_game(self, request):
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="Game unassigned successfully",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "status": openapi.Schema(type=openapi.TYPE_STRING),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "game_name": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یا بازی یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    @action(detail=True, methods=['delete'], url_path='game/(?P<session_game_id>[^/.]+)')
+    def unassign_game(self, request, id=None, session_game_id=None):
         """Unassign a game from a session"""
-        serializer = UnassignGameFromSessionSerializer(data=request.data, context={'request': request})
+        serializer = UnassignGameFromSessionSerializer(
+            data={},  # No data needed since IDs come from URL
+            context={'request': request, 'session_id': id, 'session_game_id': session_game_id}
+        )
         if serializer.is_valid():
             session_game = serializer.save()
             return Response({

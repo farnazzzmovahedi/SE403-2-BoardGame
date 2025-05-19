@@ -1,7 +1,13 @@
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .serializers import UserSerializer
+from .serializers import UserSerializer, EmployeeSerializer
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from .serializers import EmployeeWriteSerializer
+from .permissions import IsCafeOwner
 
 
 class UserProfileView(APIView):
@@ -12,3 +18,24 @@ class UserProfileView(APIView):
         serializer = UserSerializer(user)
         return Response(serializer.data)
 
+class EmployeeManagementViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated, IsCafeOwner]
+
+    @swagger_auto_schema(
+        request_body=EmployeeWriteSerializer,
+        responses={
+            201: openapi.Response(
+                description="کارمند با موفقیت اضافه شد.",
+                schema=EmployeeSerializer()
+            ),
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            403: "شما مجاز به انجام این عملیات نیستید.",
+        }
+    )
+    def create(self, request):
+        serializer = EmployeeWriteSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            employee = serializer.save()
+            output_serializer = EmployeeSerializer(employee)
+            return Response(output_serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
