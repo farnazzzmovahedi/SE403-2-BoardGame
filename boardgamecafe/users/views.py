@@ -21,6 +21,24 @@ class UserProfileView(APIView):
 class EmployeeManagementViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated, IsCafeOwner]
 
+
+
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="لیست کارمندان کافه با موفقیت دریافت شد.",
+                schema=EmployeeSerializer(many=True)
+            ),
+            403: "شما مجاز به انجام این عملیات نیستید.",
+        }
+    )
+    def list(self, request):
+        # فقط کارمندانی که به کافه‌ی صاحب کافه مرتبط هستند
+        users = User.objects.filter(cafe=request.user.cafe, role=User.Role.EMPLOYEE)
+        serializer = EmployeeSerializer(users, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
     @swagger_auto_schema(
         request_body=EmployeeWriteSerializer,
         responses={

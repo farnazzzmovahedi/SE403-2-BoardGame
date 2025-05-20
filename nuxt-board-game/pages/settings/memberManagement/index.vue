@@ -25,40 +25,63 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRuntimeConfig } from "#imports";
+import { useAuth } from "~/composables/useAuth";
 import MembersList from '~/components/MembersList.vue';
 import AddUserForm from '~/components/AddUserForm.vue';
 import EmployeeForm from '~/components/EmployeeForm.vue';
 
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
+const { accessToken, user, authInit } = useAuth();
 
 // List of current members
 const members = ref([]);
 const showEditModal = ref(false);
 const selectedMember = ref(null);
+const isLoading = ref(true);
+const fetchErrorMessage = ref("");
 
-// Fetch members from API (فعلاً غیرفعال چون API آماده نیست)
-const { data: membersData, error: fetchError, pending: fetchPending } = await useFetch(
-  `${apiBase}employees/`,
-  {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
+onMounted(async () => {
+  try {
+    // Initialize auth
+    authInit();
+
+    // Get token from accessToken or localStorage
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    if (!token) {
+      console.error("توکن یافت نشد");
+      return;
+    }
+
+    const { data: membersData, error: fetchError } = await useFetch(
+      `${apiBase}employees/`,
+      {
+        method: "GET",
+        headers: { 
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+      }
+    );
+
+    if (fetchError.value) {
+      fetchErrorMessage.value = "خطا در بارگذاری لیست کارمندان: " + (fetchError.value.message || "");
+      members.value = [];
+    } else if (membersData.value) {
+      // Map user_id to id for MembersList compatibility
+      members.value = membersData.value.map((m) => ({
+        id: m.user_id,
+        first_name: m.first_name,
+        last_name: m.last_name,
+        email: m.email,
+      }));
+    }
+  } catch (err) {
+    console.error("خطای ناگهانی:", err);
+    fetchErrorMessage.value = "خطای ناگهانی در بارگذاری لیست کارمندان";
+  } finally {
+    isLoading.value = false;
   }
-);
-
-onMounted(() => {
-  // اگر API آماده بود، این بخش رو فعال کنید
-  // if (fetchError.value) {
-  //   ElMessage.error("خطا در بارگذاری لیست کارمندان: " + fetchError.value.message);
-  //   console.error("Fetch error:", fetchError.value);
-  // } else {
-  //   members.value = membersData.value || [];
-  // }
-  // داده‌های تستی موقت
-  members.value = [
-    { id: 1, first_name: "علی", last_name: "رحیمی", email: "ali@example.com" },
-    { id: 2, first_name: "سارا", last_name: "کریمی", email: "sara@example.com" },
-  ];
 });
 
 const handleMemberAdded = (newMember) => {
