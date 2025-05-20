@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white shadow space-y-4 w-1/3 p-12 rounded-[40px] h-full">
+  <div class="bg-white shadow space-y-4 w-[30%] p-12 rounded-[40px] h-full">
     <h2 class="text-lg font-semibold mb-4">افزودن کارمند جدید</h2>
     <el-form
       :model="form"

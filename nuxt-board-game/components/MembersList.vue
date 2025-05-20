@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-white p-12 shadow space-y-4 w-1/3 rounded-[40px]">
+  <div class="bg-white p-12 shadow space-y-4 w-[60%] rounded-[40px]">
     <h2 class="text-lg font-semibold mb-4">اعضای کافه</h2>
 
-    <div v-if="members && members.length > 0" class="space-y-4 overflow-scroll max-h-[500px]">
+    <div v-if="members && members.length > 0" class="space-y-4 overflow-y-auto overflow-x-hidden max-h-[600px]">
       <div
         v-for="(member, index) in members"
         :key="index"
