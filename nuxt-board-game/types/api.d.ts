@@ -74,15 +74,24 @@ export type ReservationInfo = {
   created_clock: string | null;
 };
 
-export type ReservationForm = {
-  reservation_id: number | null;
-  table_id: number;
+export type SessionInfo = {
+  table_number: string;
   customer_name: string | null;
-  customer_phone: string | null;
-  start_time: string | null;
-  end_time: string | null;
+  start_date: string ;
+  start_clock: string ;
+  end_date: string | null;
+  end_clock: string | null;
   number_of_people: number | null;
   status: string | null;
-  created_at: string | null;
+  games: GameItemResponse[];
+  customers: Customer[]; 
 };
 
+export type Customer = {
+  name: string;
+  session: SessionInfo;
+  arrive_date: string;
+  arrive_clock: string;
+  exit_date: string;
+  exit_clock: string;
+}
