@@ -19,7 +19,7 @@
             </p>
           </div>
         </div>
-        <el-icon class="cursor-pointer text-gray-400 hover:text-gray-600">
+        <el-icon class="cursor-pointer text-gray-400 hover:text-gray-600" @click="handleEdit(member)">
           <Edit />
         </el-icon>
       </div>
@@ -31,6 +31,8 @@
 <script setup lang="ts">
 import { Edit } from "@element-plus/icons-vue";
 
+const emit = defineEmits(['edit-member']);
+
 defineProps<{
   members: Array<{
     id: number;
@@ -39,6 +41,10 @@ defineProps<{
     email: string;
   }>;
 }>();
+
+const handleEdit = (member) => {
+  emit('edit-member', member);
+};
 </script>
 
 <style scoped>

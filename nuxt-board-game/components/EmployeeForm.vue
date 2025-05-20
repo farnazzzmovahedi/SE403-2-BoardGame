@@ -76,7 +76,6 @@
           type="danger"
           class="cancel-btn w-full rounded-sm text-base font-bold !m-0 !py-4 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
           @click="cancelForm"
-          
         >
           حذف
         </el-button>
@@ -86,16 +85,38 @@
 </template>
 
 <script setup>
-import { ref, reactive } from "vue";
+import { ref, reactive, watch } from "vue";
+
+const emit = defineEmits(['close']);
+
+const props = defineProps({
+  memberData: {
+    type: Object,
+    default: () => ({
+      first_name: "",
+      last_name: "",
+      email: "",
+    })
+  }
+});
 
 // Define form and data
 const loginFormRef = ref(null);
 const loginForm = reactive({
-  firstName: "سعید",
-  lastName: "عزیزی",
-  email: "ali.bokaei@gmail.com",
-  password: "12345",
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
 });
+
+// Watch for changes in memberData
+watch(() => props.memberData, (newVal) => {
+  if (newVal) {
+    loginForm.firstName = newVal.first_name;
+    loginForm.lastName = newVal.last_name;
+    loginForm.email = newVal.email;
+  }
+}, { immediate: true });
 
 // Form validation rules
 const rules = {
@@ -128,7 +149,8 @@ const submitForm = () => {
   loginFormRef.value.validate((valid) => {
     if (valid) {
       console.log("Form submitted successfully:", loginForm);
-      // Here you can implement login logic (e.g., sending request to server)
+      // Here you can implement update logic
+      emit('close');
     } else {
       console.log("Error in form validation");
     }
@@ -138,6 +160,6 @@ const submitForm = () => {
 // Function to cancel
 const cancelForm = () => {
   loginFormRef.value.resetFields();
-  console.log("Form canceled");
+  emit('close');
 };
 </script>
