@@ -73,8 +73,12 @@ class SessionCreateSerializer(serializers.ModelSerializer):
 class SessionListSerializer(serializers.ModelSerializer):
     table_number = serializers.IntegerField(source='table.table_number')
     cafe_name = serializers.CharField(source='table.cafe.name')
-    active_customers = serializers.SerializerMethodField()
+    customers_num = serializers.SerializerMethodField()
     games = serializers.SerializerMethodField()
+    start_date = serializers.SerializerMethodField()
+    start_time = serializers.SerializerMethodField()
+    end_date = serializers.SerializerMethodField()
+    end_time = serializers.SerializerMethodField()
 
     class Meta:
         model = Session
@@ -82,16 +86,17 @@ class SessionListSerializer(serializers.ModelSerializer):
             'cafe_name',
             'table_number',
             'session_id',
+            'start_date',
             'start_time',
+            'end_date',
             'end_time',
-            'active_customers',
+            'customers_num',
             'games'
         ]
 
-    def get_active_customers(self, obj):
+    def get_customers_num(self, obj):
         return SessionCustomer.objects.filter(
-            session=obj,
-            leave_time__isnull=True
+            session=obj
         ).count()
 
     def get_games(self, obj):
@@ -102,6 +107,18 @@ class SessionListSerializer(serializers.ModelSerializer):
             }
             for sg in SessionGame.objects.filter(session=obj)
         ]
+
+    def get_start_date(self, obj):
+        return obj.start_time.strftime('%Y-%m-%d') if obj.start_time else None
+
+    def get_start_time(self, obj):
+        return obj.start_time.strftime('%H:%M') if obj.start_time else None
+
+    def get_end_date(self, obj):
+        return obj.end_time.strftime('%Y-%m-%d') if obj.end_time else None
+
+    def get_end_time(self, obj):
+        return obj.end_time.strftime('%H:%M') if obj.end_time else None
 
 
 class EndSessionSerializer(serializers.Serializer):
