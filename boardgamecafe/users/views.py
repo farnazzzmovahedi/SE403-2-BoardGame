@@ -56,3 +56,24 @@ class EmployeeManagementViewSet(viewsets.ViewSet):
         users = User.objects.filter(cafe=request.user.cafe, role=User.Role.EMPLOYEE)
         serializer = EmployeeSerializer(users, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
+        operation_description="حذف یک کارمند خاص از کافه توسط صاحب کافه.",
+        responses={
+            204: openapi.Response(
+                description="کارمند با موفقیت حذف شد."
+            ),
+            403: "شما مجاز به انجام این عملیات نیستید.",
+            404: "کارمند موردنظر پیدا نشد یا متعلق به کافه شما نیست.",
+        }
+    )
+    def destroy(self, request, pk=None):
+        # پیدا کردن کارمند با pk و اطمینان از اینکه متعلق به کافه‌ی صاحب کافه است
+        employee = get_object_or_404(
+            User,
+            pk=pk,
+            cafe=request.user.cafe,
+            role=User.Role.EMPLOYEE
+        )
+        employee.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
