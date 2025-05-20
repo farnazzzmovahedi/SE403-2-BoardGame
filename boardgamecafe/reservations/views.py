@@ -34,7 +34,7 @@ class SessionViewSet(viewsets.ViewSet):
                     properties={
                         "status": openapi.Schema(type=openapi.TYPE_STRING),
                         "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
-                        "table_number": openapi.Schema(type=openapi.TYPE_INTEGER)
+                        "table_id": openapi.Schema(type=openapi.TYPE_INTEGER)
                     }
                 )
             ),
@@ -50,11 +50,29 @@ class SessionViewSet(viewsets.ViewSet):
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         session = serializer.save()
+        created_customers = getattr(serializer, '_created_customers', [])
+        created_games = getattr(serializer, '_created_games', [])
 
         return Response({
             "status": "Session created successfully",
             "session_id": session.session_id,
-            "table_number": serializer.validated_data['table_number']
+            "table_id": session.table.table_id,
+            "customers": [
+                {
+                    "customer_id": customer.customer_id,
+                    "name": customer.name,
+                    "join_time": customer.join_time,
+                    "leave_time": customer.leave_time
+                }
+                for customer in created_customers
+            ],
+            "games": [
+                {
+                    "session_game_id": game.session_game_id,
+                    "game_name": game.cafe_game.game.name
+                }
+                for game in created_games
+            ]
         }, status=status.HTTP_201_CREATED)
 
     @swagger_auto_schema(
