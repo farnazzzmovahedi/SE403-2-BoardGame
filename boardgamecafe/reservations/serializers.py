@@ -70,6 +70,40 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         return session
 
 
+class SessionListSerializer(serializers.ModelSerializer):
+    table_number = serializers.IntegerField(source='table.table_number')
+    cafe_name = serializers.CharField(source='table.cafe.name')
+    active_customers = serializers.SerializerMethodField()
+    games = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Session
+        fields = [
+            'cafe_name',
+            'table_number',
+            'session_id',
+            'start_time',
+            'end_time',
+            'active_customers',
+            'games'
+        ]
+
+    def get_active_customers(self, obj):
+        return SessionCustomer.objects.filter(
+            session=obj,
+            leave_time__isnull=True
+        ).count()
+
+    def get_games(self, obj):
+        return [
+            {
+                'cafe_game_id': sg.cafe_game.cafe_game_id,
+                'name': sg.cafe_game.game.name
+            }
+            for sg in SessionGame.objects.filter(session=obj)
+        ]
+
+
 class EndSessionSerializer(serializers.Serializer):
     end_time = serializers.DateTimeField(default=timezone.now)
 
