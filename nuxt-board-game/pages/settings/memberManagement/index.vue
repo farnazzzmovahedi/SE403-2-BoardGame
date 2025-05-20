@@ -73,8 +73,11 @@ const handleEditMember = (member) => {
 
 <style scoped>
 .edit-modal :deep(.el-dialog) {
-  border-radius: 30px;
-  overflow: hidden;
+  border-radius: 30px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  box-shadow: 0 0 0 0 transparent !important;
 }
 
 .edit-modal :deep(.el-dialog__header) {
@@ -83,6 +86,10 @@ const handleEditMember = (member) => {
 
 .edit-modal :deep(.el-dialog__body) {
   padding: 0;
+}
+
+.edit-modal :deep(.el-overlay) {
+  background: rgba(0, 0, 0, 0.5) !important;
 }
 </style>
 
