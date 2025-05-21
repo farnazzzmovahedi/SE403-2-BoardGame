@@ -68,6 +68,19 @@
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="بازی">
+            <el-select
+              v-model="addReservationForm.cafe_game_id"
+              placeholder="انتخاب بازی"
+            >
+              <el-option
+                v-for="table in tables"
+                :key="table.table_id"
+                :label="`میز ${table.table_number}`"
+                :value="table.table_number"
+              />
+            </el-select>
+          </el-form-item>
         </el-form>
       </div>
 

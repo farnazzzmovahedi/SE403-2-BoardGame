@@ -20,6 +20,7 @@ const addReservationForm = ref<ReservationInfo>({
   status: "رزرو شده",
   created_date: null,
   created_clock: null,
+  cafe_game_id: null,
 });
 
 export function useReservation() {
@@ -42,6 +43,7 @@ export function useReservation() {
       status: "رزرو شده",
       created_date: null,
       created_clock: null,
+      cafe_game_id: null,
     };
   };
 
@@ -53,7 +55,7 @@ export function useReservation() {
     );
     console.log(selectedTable?.table_number);
     console.log(selectedTable?.table_id);
-    
+
     if (!selectedTable) {
       ElMessage.error("میز انتخاب‌شده یافت نشد");
       loading.value = false;
@@ -135,6 +137,7 @@ export function useReservation() {
       customer_phone: addReservationForm.value.customer_phone,
       start_time: start_time_iso,
       number_of_people: addReservationForm.value.number_of_people,
+      cafe_game_id: addReservationForm.value.cafe_game_id
     };
 
     const url = isEditMode.value
@@ -175,6 +178,6 @@ export function useReservation() {
     closeAddReservationModal,
     submitReservation,
     setTables,
-    completeTheReservation
+    completeTheReservation,
   };
 }

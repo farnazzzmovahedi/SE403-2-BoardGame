@@ -72,6 +72,7 @@ export type ReservationInfo = {
   status: string | null;
   created_date: string | null;
   created_clock: string | null;
+  cafe_game_id: steing | null;
 };
 
 export type ReservationForm = {
