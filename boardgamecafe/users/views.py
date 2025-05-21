@@ -1,15 +1,14 @@
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.generics import get_object_or_404
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from .serializers import UserSerializer, EmployeeSerializer
 from rest_framework import status, viewsets
-from rest_framework.decorators import action
 from .serializers import EmployeeWriteSerializer
 from .permissions import IsCafeOwner
 from .models import User
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
 
 class UserProfileView(APIView):
@@ -17,8 +16,21 @@ class UserProfileView(APIView):
 
     def get(self, request):
         user = request.user
-        serializer = UserSerializer(user)
+        serializer = UserSerializer(user, context={'request': request})
         return Response(serializer.data)
+
+    def put(self, request):
+        user = request.user
+        serializer = UserSerializer(
+            user,
+            data=request.data,
+            partial=True,  # اجازه به‌روزرسانی جزئی
+            context={'request': request}
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 class EmployeeManagementViewSet(viewsets.ViewSet):
