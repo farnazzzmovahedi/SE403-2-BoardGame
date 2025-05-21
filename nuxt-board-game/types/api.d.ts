@@ -64,8 +64,8 @@ export type ReservationInfo = {
   table_number: string;
   customer_name: string | null;
   customer_phone: string | null;
-  start_date: string ;
-  start_clock: string ;
+  start_date: string;
+  start_clock: string;
   end_date: string | null;
   end_clock: string | null;
   number_of_people: number | null;
@@ -75,17 +75,21 @@ export type ReservationInfo = {
   cafe_game_id: steing | null;
 };
 
-export type SessionInfo = {
-  table_number: string;
-  customer_name: string | null;
-  start_date: string ;
-  start_clock: string ;
+export type SessionListItem = {
+  session_id: number;
+  table_number: number;
+  cafe_name: string;
+  customers_num: number;
+  start_date: string;
+  start_time: string;
   end_date: string | null;
-  end_clock: string | null;
-  number_of_people: number | null;
-  status: string | null;
-  games: GameItemResponse[];
-  customers: Customer[]; 
+  end_time: string | null;
+  games: GameSessionInfo[] | null;
+};
+
+export type GameSessionInfo = {
+  cafe_game_id: integer;
+  name: string;
 };
 
 export type Customer = {
@@ -95,7 +99,7 @@ export type Customer = {
   arrive_clock: string;
   exit_date: string;
   exit_clock: string;
-}
+};
 export type NewEmployeeRequest = {
   username: string;
   email: string;
@@ -103,4 +107,23 @@ export type NewEmployeeRequest = {
   password_confirm: string;
   first_name: string;
   last_name: string;
+};
+
+export type CreateSessionRequest = {
+  table_id: number;
+  reservation_id?: number;
+  start_date: string;
+  start_time: string;
+  customer_count: number;
+  games: number[];
+};
+
+export type ReservationListItem = {
+  reservation_id: number;
+  table_number: number;
+  customer_name: string;
+  start_date: string;
+  start_time: string;
+  number_of_people: number;
+  status: string;
 };

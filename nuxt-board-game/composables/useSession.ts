@@ -2,25 +2,21 @@ import { ref } from "vue";
 import { ElMessage } from "element-plus";
 import { useFetch } from "#app";
 import { useAuth } from "~/composables/useAuth";
-import type { SessionInfo, TableInfo, GameItemResponse } from "~/types/api";
+import type { TableInfo, GameItemResponse, SessionListItem, CreateSessionRequest } from "~/types/api";
 
 const showAddSessionModal = ref(false);
 const tableList = ref<TableInfo[]>([]);
 const gameList = ref<GameItemResponse[]>([]);
 const isEditMode = ref(false);
 const editingSessionId = ref<number | null>(null);
+const sessions = ref<SessionListItem[]>([]);
 
-const addSessionForm = ref<SessionInfo>({
-  table_number: "",
-  customer_name: "",
+const addSessionForm = ref<CreateSessionRequest>({
+  table_id: 0,
   start_date: "",
-  start_clock: "",
-  end_date: null,
-  end_clock: null,
-  number_of_people: 0,
-  status: "فعال",
-  games: [],
-  customers: []
+  start_time: "",
+  customer_count: 0,
+  games: []
 });
 
 export function useSession() {
@@ -36,16 +32,11 @@ export function useSession() {
 
   const resetForm = () => {
     addSessionForm.value = {
-      table_number: "",
-      customer_name: "",
+      table_id: 0,
       start_date: "",
-      start_clock: "",
-      end_date: null,
-      end_clock: null,
-      number_of_people: 0,
-      status: "فعال",
-      games: [],
-      customers: []
+      start_time: "",
+      customer_count: 0,
+      games: []
     };
   };
 
@@ -62,46 +53,14 @@ export function useSession() {
   const apiBase = config.public.apiBase;
   const { accessToken } = useAuth();
 
-  const submitSession = async () => {
-    if (
-      !addSessionForm.value.start_date ||
-      !addSessionForm.value.table_number ||
-      !addSessionForm.value.start_clock ||
-      !addSessionForm.value.games.length
-    ) {
+  const submitSession = async (sessionData: CreateSessionRequest) => {
+    if (!sessionData.start_date || !sessionData.table_id || !sessionData.start_time || !sessionData.games.length) {
       ElMessage.warning("لطفاً تاریخ، ساعت شروع، میز و بازی‌ها را مشخص کنید");
       return;
     }
 
     loading.value = true;
-
     const token = accessToken.value || localStorage.getItem("accessToken");
-
-    // تبدیل تاریخ و ساعت به ISO
-    const localDateTime = new Date(
-      `${addSessionForm.value.start_date}T${addSessionForm.value.start_clock}`
-    );
-    const start_time_iso = localDateTime.toISOString();
-
-    // پیدا کردن table_id از table_number
-    const selectedTable = tableList.value.find(
-      (t) => t.table_number === parseInt(addSessionForm.value.table_number)
-    );
-
-    if (!selectedTable) {
-      ElMessage.error("میز انتخاب‌شده یافت نشد");
-      loading.value = false;
-      return;
-    }
-
-    // آماده‌سازی payload نهایی
-    const payload = {
-      table_id: selectedTable.table_id,
-      customer_name: addSessionForm.value.customer_name,
-      start_time: start_time_iso,
-      number_of_people: addSessionForm.value.number_of_people,
-      games: addSessionForm.value.games.map(game => game.cafe_game_id)
-    };
 
     const url = isEditMode.value
       ? `${apiBase}sessions/${editingSessionId.value}/`
@@ -114,7 +73,7 @@ export function useSession() {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-      body: payload,
+      body: sessionData,
     });
 
     if (error.value) {
@@ -126,30 +85,39 @@ export function useSession() {
         isEditMode.value ? "سشن با موفقیت ویرایش شد" : "سشن با موفقیت ثبت شد"
       );
       closeAddSessionModal();
+      await fetchSessions();
     }
 
     loading.value = false;
   };
 
-  const completeSession = async (row: SessionInfo) => {
+  const fetchSessions = async () => {
+    loading.value = true;
     const token = accessToken.value || localStorage.getItem("accessToken");
 
-    const selectedTable = tableList.value.find(
-      (t) => t.table_number === parseInt(row.table_number)
-    );
-    
-    if (!selectedTable) {
-      ElMessage.error("میز انتخاب‌شده یافت نشد");
-      loading.value = false;
-      return;
+    const { data, error } = await useFetch(`${apiBase}sessions/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (error.value) {
+      ElMessage.error("خطا در دریافت لیست سشن‌ها");
+    } else {
+      sessions.value = data.value as SessionListItem[];
     }
 
+    loading.value = false;
+  };
+
+  const completeSession = async (row: SessionListItem) => {
+    const token = accessToken.value || localStorage.getItem("accessToken");
+
     const payload = {
-      status: "پایان یافته",
       end_time: new Date().toISOString()
     };
 
-    const url = `${apiBase}sessions/${editingSessionId.value}/`;
+    const url = `${apiBase}sessions/${row.session_id}/`;
 
     const { error } = await useFetch(url, {
       method: "PUT",
@@ -163,6 +131,7 @@ export function useSession() {
       ElMessage.error("خطا در تکمیل سشن");
     } else {
       ElMessage.success("سشن با موفقیت تکمیل شد");
+      await fetchSessions();
     }
   };
 
@@ -177,6 +146,8 @@ export function useSession() {
     submitSession,
     setTables,
     setGames,
-    completeSession
+    completeSession,
+    sessions,
+    fetchSessions
   };
 } 

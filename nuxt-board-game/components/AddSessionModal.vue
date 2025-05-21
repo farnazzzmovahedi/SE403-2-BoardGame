@@ -8,16 +8,25 @@
     <div class="flex gap-4 h-full">
       <div class="flex-1">
         <el-form label-position="top">
-          <el-form-item label="نام مشتری">
-            <el-input
-              v-model="addSessionForm.customer_name"
-              placeholder="مثلاً علی رضایی"
-            />
+          <el-form-item label="رزرو">
+            <el-select
+              v-model="selectedReservation"
+              placeholder="انتخاب رزرو"
+              clearable
+              @change="handleReservationSelect"
+            >
+              <el-option
+                v-for="reservation in reservations"
+                :key="reservation.reservation_id"
+                :label="`${reservation.customer_name} - ${reservation.start_date} ${reservation.start_time}`"
+                :value="reservation"
+              />
+            </el-select>
           </el-form-item>
 
           <el-form-item label="تعداد نفرات">
             <el-select
-              v-model="addSessionForm.number_of_people"
+              v-model="addSessionForm.customer_count"
               placeholder="انتخاب کنید"
             >
               <el-option
@@ -31,7 +40,7 @@
 
           <el-form-item label="بازی‌ها">
             <el-select
-              v-model="addSessionForm.games"
+              v-model="selectedGames"
               multiple
               placeholder="انتخاب بازی‌ها"
             >
@@ -39,7 +48,7 @@
                 v-for="game in gameList"
                 :key="game.cafe_game_id"
                 :label="game.game_detail.name"
-                :value="game"
+                :value="game.cafe_game_id"
               />
             </el-select>
           </el-form-item>
@@ -55,9 +64,9 @@
                 class="!w-full"
               />
               <el-time-picker
-                v-model="addSessionForm.start_clock"
-                format="HH:mm"
-                value-format="HH:mm"
+                v-model="addSessionForm.start_time"
+                format="HH:mm:ss"
+                value-format="HH:mm:ss"
                 placeholder="ساعت"
                 class="!w-full"
               />
@@ -66,14 +75,14 @@
 
           <el-form-item label="میز انتخابی">
             <el-select
-              v-model="addSessionForm.table_number"
+              v-model="addSessionForm.table_id"
               placeholder="انتخاب میز"
             >
               <el-option
                 v-for="table in tables"
                 :key="table.table_id"
                 :label="`میز ${table.table_number}`"
-                :value="table.table_number"
+                :value="table.table_id"
               />
             </el-select>
           </el-form-item>
@@ -105,7 +114,7 @@
 
     <template #footer>
       <el-button @click="closeAddSessionModal">لغو</el-button>
-      <el-button type="primary" :loading="loading" @click="submitSession">
+      <el-button type="primary" :loading="loading" @click="handleSubmit">
         ثبت سشن
       </el-button>
     </template>
@@ -113,12 +122,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, computed } from "vue";
 import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
-import type { TableInfo, GameItemResponse } from "~/types/api";
+import type { TableInfo, GameItemResponse, CreateSessionRequest, ReservationListItem } from "~/types/api";
 
 const {
   addSessionForm,
@@ -132,10 +141,48 @@ const {
 
 const tables = ref<TableInfo[]>([]);
 const gameList = ref<GameItemResponse[]>([]);
+const selectedGames = ref<number[]>([]);
+const reservations = ref<ReservationListItem[]>([]);
+const selectedReservation = ref<ReservationListItem | null>(null);
 
 const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
+
+const fetchReservations = async () => {
+  const token = accessToken.value || localStorage.getItem("accessToken");
+
+  const { data, error } = await useFetch<ReservationListItem[]>(`${apiBase}reservations/`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (error.value) {
+    ElMessage.error("خطا در دریافت لیست رزروها");
+    return;
+  }
+
+  reservations.value = data.value ?? [];
+};
+
+const handleReservationSelect = (reservation: ReservationListItem | null) => {
+  if (reservation) {
+    const selectedTable = tables.value.find(t => t.table_number === reservation.table_number);
+    if (selectedTable) {
+      addSessionForm.value.table_id = selectedTable.table_id;
+      addSessionForm.value.start_date = reservation.start_date;
+      addSessionForm.value.start_time = reservation.start_time;
+      addSessionForm.value.customer_count = reservation.number_of_people;
+    }
+  } else {
+    // Reset form when reservation is cleared
+    addSessionForm.value.table_id = 0;
+    addSessionForm.value.start_date = "";
+    addSessionForm.value.start_time = "";
+    addSessionForm.value.customer_count = 0;
+  }
+};
 
 const fetchTables = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
@@ -173,7 +220,25 @@ const fetchGames = async () => {
   setGames(gameList.value);
 };
 
+const handleSubmit = async () => {
+  if (!addSessionForm.value.table_id || !addSessionForm.value.start_date || !addSessionForm.value.start_time || !selectedGames.value.length) {
+    ElMessage.warning("لطفاً تمام فیلدهای ضروری را پر کنید");
+    return;
+  }
+
+  const sessionData: CreateSessionRequest = {
+    table_id: addSessionForm.value.table_id,
+    start_date: addSessionForm.value.start_date,
+    start_time: addSessionForm.value.start_time,
+    customer_count: addSessionForm.value.customer_count,
+    games: selectedGames.value,
+    reservation_id: selectedReservation.value?.reservation_id
+  };
+
+  await submitSession(sessionData);
+};
+
 onMounted(async () => {
-  await Promise.all([fetchTables(), fetchGames()]);
+  await Promise.all([fetchTables(), fetchGames(), fetchReservations()]);
 });
 </script> 
