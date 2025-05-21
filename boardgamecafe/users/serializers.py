@@ -1,5 +1,8 @@
 # users/serializers.py
 from rest_framework import serializers
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from cafe.serializers import CafeSerializer
 from users.models import User
@@ -88,3 +91,21 @@ class EmployeeSerializer(serializers.ModelSerializer):
         model = User
         fields = ['user_id', 'username', 'email', 'first_name', 'last_name', 'role', 'cafe']
         read_only_fields = fields  # Everything is read-only here
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    password = serializers.CharField(write_only=True, required=True)
+    password_confirm = serializers.CharField(write_only=True, required=True)
+
+    def validate(self, data):
+        if data['password'] != data['password_confirm']:
+            raise serializers.ValidationError({"password_confirm": "Passwords do not match."})
+        try:
+            validate_password(data['password'])
+        except ValidationError as e:
+            raise serializers.ValidationError({"password": list(e.messages)})
+        return data
