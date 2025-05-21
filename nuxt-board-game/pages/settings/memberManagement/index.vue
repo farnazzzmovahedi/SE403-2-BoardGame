@@ -17,6 +17,7 @@
         v-if="selectedMember"
         :member-data="selectedMember"
         @close="showEditModal = false"
+        @deleted="handleMemberDeleted"
       />
     </el-dialog>
   </div>
@@ -91,6 +92,11 @@ const handleMemberAdded = (newMember) => {
 const handleEditMember = (member) => {
   selectedMember.value = member;
   showEditModal.value = true;
+};
+
+const handleMemberDeleted = (deletedId) => {
+  members.value = members.value.filter(m => m.id !== deletedId);
+  showEditModal.value = false;
 };
 </script>
 

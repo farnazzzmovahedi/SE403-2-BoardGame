@@ -75,7 +75,7 @@
         <el-button
           type="danger"
           class="cancel-btn w-full rounded-sm text-base font-bold !m-0 !py-4 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
-          @click="cancelForm"
+          @click="deleteEmployee"
         >
           حذف
         </el-button>
@@ -86,8 +86,12 @@
 
 <script setup>
 import { ref, reactive, watch } from "vue";
+import { ElMessage } from "element-plus";
+import { useRuntimeConfig } from "#imports";
+import { useAuth } from "~/composables/useAuth";
+import { useFetch } from "#app";
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'deleted']);
 
 const props = defineProps({
   memberData: {
@@ -99,6 +103,10 @@ const props = defineProps({
     })
   }
 });
+
+const { accessToken } = useAuth();
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 
 // Define form and data
 const loginFormRef = ref(null);
@@ -157,10 +165,30 @@ const submitForm = () => {
   });
 };
 
-// Function to cancel
-const cancelForm = () => {
-  loginFormRef.value.resetFields();
-  emit('close');
+// Function to delete employee
+const deleteEmployee = async () => {
+  const token = accessToken.value || localStorage.getItem("accessToken");
+  if (!props.memberData.id) {
+    ElMessage.error("شناسه عضو نامعتبر است");
+    return;
+  }
+  try {
+    const { error } = await useFetch(`${apiBase}employees/${props.memberData.id}/`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (error.value) {
+      throw error.value;
+    }
+    ElMessage.success("عضو با موفقیت حذف شد");
+    emit('deleted', props.memberData.id);
+    emit('close');
+  } catch (err) {
+    ElMessage.error("خطا در حذف عضو");
+  }
 };
 </script>
 
