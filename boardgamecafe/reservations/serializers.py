@@ -110,7 +110,7 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             cafe_game.save()
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
-                'cafe_id': cafe_game.cafe.id,
+                'cafe_id': cafe_game.cafe.cafe_id,
                 'game_id': cafe_game.cafe_game_id,
                 'usage_date': session.start_time
             }
@@ -392,7 +392,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             cafe_game.save()
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
-                'cafe_id': cafe_game.cafe.id,
+                'cafe_id': cafe_game.cafe.cafe_id,
                 'game_id': cafe_game.cafe_game_id,
                 'usage_date': session.start_time
             }
@@ -632,7 +632,7 @@ class AssignGameToSessionSerializer(serializers.Serializer):
         cafe_game.save()
         # Create GameUsage record using GameUsageSerializer
         game_usage_data = {
-            'cafe_id': cafe_game.cafe.id,
+            'cafe_id': cafe_game.cafe.cafe_id,
             'game_id': cafe_game.cafe_game_id,
             'usage_date': session.start_time
         }
