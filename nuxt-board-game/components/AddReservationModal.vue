@@ -74,10 +74,10 @@
               placeholder="انتخاب بازی"
             >
               <el-option
-                v-for="table in tables"
-                :key="table.table_id"
-                :label="`میز ${table.table_number}`"
-                :value="table.table_number"
+                v-for="game in gameList"
+                :key="game.cafe_game_id"
+                :label="game.game_detail.name"
+                :value="game.cafe_game_id"
               />
             </el-select>
           </el-form-item>
@@ -145,14 +145,21 @@ const gameList = ref<GameItemResponse[]>([]);
 const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
+const setGames = (games: GameItemResponse[]) => {
+  gameList.value = games;
+};
+
 const fetchGames = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
 
-  const { data, error } = await useFetch<GameItemResponse[]>(`${apiBase}games/`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const { data, error } = await useFetch<GameItemResponse[]>(
+    `${apiBase}games/`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (error.value) {
     ElMessage.error("خطا در دریافت لیست بازی‌ها");
@@ -182,10 +189,6 @@ const fetchTables = async () => {
 
 onMounted(async () => {
   await Promise.all([fetchTables(), fetchGames()]);
-  setTables(tables.value); 
+  setTables(tables.value);
 });
-
-
-
-
 </script>

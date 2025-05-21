@@ -21,6 +21,7 @@
       <el-table-column prop="number_of_people" label="تعداد نفرات" />
       <el-table-column prop="start_date" label="تاریخ شروع" />
       <el-table-column prop="start_clock" label="ساعت شروع" />
+      <el-table-column prop="cafe_game.game_name" label="بازی" />
       <el-table-column prop="status" label="وضعیت" />
 
       <!-- 🔧 عملیات -->
@@ -44,7 +45,7 @@
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
             <el-button
-            v-if="row.status !== 'تکمیل شده'"
+              v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
               @click="handleDelete(row.reservation_id)"
@@ -74,13 +75,13 @@ const apiBase = config.public.apiBase;
 const sortReservations = (reservations: ReservationInfo[]) => {
   return [...reservations].sort((a, b) => {
     // اگر هر دو تکمیل شده باشند، بر اساس زمان مرتب کن
-    if (a.status === 'تکمیل شده' && b.status === 'تکمیل شده') {
+    if (a.status === "تکمیل شده" && b.status === "تکمیل شده") {
       const dateA = new Date(`${a.start_date}T${a.start_clock}`);
       const dateB = new Date(`${b.start_date}T${b.start_clock}`);
       return dateB.getTime() - dateA.getTime();
     }
     // اگر یکی تکمیل شده و دیگری نه، تکمیل شده را به آخر ببر
-    return a.status === 'تکمیل شده' ? 1 : -1;
+    return a.status === "تکمیل شده" ? 1 : -1;
   });
 };
 
@@ -186,7 +187,7 @@ const {
 } = useReservation();
 
 const getRowClassName = ({ row }: { row: ReservationInfo }) => {
-  return row.status === 'تکمیل شده' ? 'success-row' : '';
+  return row.status === "تکمیل شده" ? "success-row" : "";
 };
 </script>
 
