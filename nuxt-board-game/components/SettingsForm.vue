@@ -11,12 +11,12 @@
 
     <!-- Form -->
     <el-form :model="form" label-position="top">
-      <!-- Name field -->
       <el-form-item label="نام مسئول">
         <el-input
           v-model="form.name"
           :disabled="!isEditing.name"
           placeholder="نام شما"
+          autocomplete="off"
         >
           <template #suffix>
             <el-element
@@ -27,6 +27,29 @@
                 class="text-[#A8ABB2]"
                 size="25"
                 name="material-symbols:ink-pen-rounded"
+              ></Icon>
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- Last Name field -->
+      <el-form-item label="نام خانوادگی مسئول">
+        <el-input
+          v-model="form.lastName"
+          :disabled="!isEditing.lastName"
+          placeholder="نام خانوادگی شما"
+          autocomplete="off"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('lastName')"
+              class="cursor-pointer flex items-center justify-center ml-6"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-sharp"
               ></Icon>
             </el-element>
           </template>
@@ -120,6 +143,7 @@ const form = ref({
 // Editing state for each field
 const isEditing = ref({
   name: false,
+  lastName: false,
   email: false,
   password: false,
 });
@@ -132,8 +156,10 @@ const toggleEdit = (field) => {
 // Fill form with user data
 watchEffect(() => {
   if (user.value) {
-    form.value.name = `${user.value.first_name} ${user.value.last_name}`.trim();
+    form.value.name = user.value.first_name || "";
+    form.value.lastName = user.value.last_name || "";
     form.value.email = user.value.email || "";
+    form.value.password = ""; // Password is not pre-filled
   }
 });
 

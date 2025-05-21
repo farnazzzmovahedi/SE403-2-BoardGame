@@ -96,3 +96,11 @@ export type Customer = {
   exit_date: string;
   exit_clock: string;
 }
+export type NewEmployeeRequest = {
+  username: string;
+  email: string;
+  password: string;
+  password_confirm: string;
+  first_name: string;
+  last_name: string;
+};

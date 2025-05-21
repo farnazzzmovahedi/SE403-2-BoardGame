@@ -105,8 +105,21 @@
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
       </button>
 
+      <!-- Back Button (Visible on Member Management Page) -->
+      <button
+        v-if="isMemberManagementPage"
+        class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1 shadow-md"
+        @click="navigateToSettings"
+      >
+        <Icon name="material-symbols:arrow-back-ios-new-rounded" size="28" />
+      </button>
+
       <!-- User Icon (Visible Only for Cafe Owner on Settings Page) -->
-      <div v-if="isCafeOwner && isSettingsPage" class="relative cursor-pointer">
+      <div
+        v-if="isCafeOwner && isSettingsPage"
+        class="relative cursor-pointer"
+        @click="navigateToMemberManagement"
+      >
         <div
           class="w-10 h-10 rounded-full bg-white flex items-center justify-center relative shadow-md"
         >
@@ -141,10 +154,10 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRouter } from "vue-router";
-const router = useRouter();
+
 
 import { useSearchQuery } from "~/composables/useSearchQuery";
-import { useAuth } from "~/composables/useAuth"; // Hypothetical auth composable
+import { useAuth } from "~/composables/useAuth";
 
 // State and composables
 const { searchQuery } = useSearchQuery();
@@ -156,7 +169,8 @@ const { openTableModal, openDeleteTableModal } = useTable();
 
 // Routing
 const route = useRoute();
-const { user } = useAuth(); // Assuming useAuth returns user info
+const router = useRouter();
+const { user } = useAuth();
 
 // Computed property to check if the user is a cafe owner
 const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
@@ -168,6 +182,11 @@ const isGameDetailPage = computed(() =>
 // Computed property to check if current page is settings
 const isSettingsPage = computed(() => route.path === "/settings");
 
+// Computed property to check if current page is member management
+const isMemberManagementPage = computed(
+  () => route.path === "/settings/memberManagement"
+);
+
 // Page titles mapping
 const pageTitles = {
   "/tables": "میزها",
@@ -175,6 +194,7 @@ const pageTitles = {
   "/management": "مدیریت میزها",
   "/ddw": "گزارش‌دهی و تحلیل",
   "/settings": "تنظیمات",
+  "/settings/memberManagement": "مدیریت اعضا و کافه",
 };
 
 const pageTitle = computed(() => {
@@ -195,20 +215,24 @@ const isManagementPage = computed(() => route.path === "/management");
 // Event handlers
 const onSearchClick = () => {
   console.log("Search clicked");
-  // Trigger search logic here
 };
 
 const onFilterClick = () => {
   console.log("Filter clicked");
-  // Trigger filter UI/modal here
 };
 
-const onInsertClick = () => {
-  console.log("Insert clicked");
-  // Trigger insert logic here
+// memberManagement
+const navigateToMemberManagement = () => {
+  router.push("/settings/memberManagement");
+};
+
+// Navigate to settings
+const navigateToSettings = () => {
+  router.push("/settings");
 };
 
 import { useReservation } from "~/composables/useReservation";
 
 const { openAddReservationModal } = useReservation();
+
 </script>
