@@ -1,15 +1,43 @@
+# users/serializers.py
 from rest_framework import serializers
-
-from cafe.serializers import CafeSerializer
 from users.models import User
 
 
 class UserSerializer(serializers.ModelSerializer):
-    cafe = CafeSerializer()
+    password = serializers.CharField(write_only=True, required=False, min_length=8)
+    password_confirm = serializers.CharField(write_only=True, required=False, min_length=8)
 
     class Meta:
         model = User
-        fields = ['user_id', 'cafe', 'email', 'username', 'role', 'first_name', 'last_name']
+        fields = ['user_id', 'cafe', 'email', 'username', 'role', 'first_name', 'last_name', 'password', 'password_confirm']
+        read_only_fields = ['user_id', 'cafe', 'role']  # cafe و role فقط خواندنی هستند
+
+    def validate_email(self, value):
+        # بررسی یکتایی ایمیل
+        user = self.context['request'].user
+        if User.objects.exclude(pk=user.pk).filter(email=value).exists():
+            raise serializers.ValidationError("این ایمیل قبلاً استفاده شده است.")
+        return value
+
+    def validate(self, data):
+        # بررسی تطابق رمز عبور
+        if 'password' in data or 'password_confirm' in data:
+            if data.get('password') != data.get('password_confirm'):
+                raise serializers.ValidationError({"password_confirm": "کلمه عبور مطابقت ندارد."})
+        return data
+
+    def update(self, instance, validated_data):
+        validated_data.pop('password_confirm', None)
+        password = validated_data.pop('password', None)
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        if password:
+            instance.set_password(password)
+
+        instance.save()
+        return instance
 
 
 class EmployeeWriteSerializer(serializers.ModelSerializer):
@@ -57,6 +85,3 @@ class EmployeeSerializer(serializers.ModelSerializer):
         model = User
         fields = ['user_id', 'username', 'email', 'first_name', 'last_name', 'role', 'cafe']
         read_only_fields = fields  # Everything is read-only here
-
-
-
