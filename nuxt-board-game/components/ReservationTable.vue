@@ -63,7 +63,7 @@
 import { ref, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { useFetch } from "#app";
-import type { ReservationInfo, ReservationForm } from "~/types/api";
+import type { ReservationInfo } from "~/types/api";
 
 const reservations = ref<ReservationInfo[]>([]);
 const loading = ref(false);
