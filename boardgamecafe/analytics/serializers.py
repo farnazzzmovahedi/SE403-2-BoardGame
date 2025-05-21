@@ -21,7 +21,6 @@ class GameUsageSerializer(serializers.ModelSerializer):
             'cafe_name',
             'game_name',
             'usage_date',
-            'created_at'
         ]
         read_only_fields = ['game_usage_id', 'created_at']
 
