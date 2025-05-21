@@ -9,6 +9,11 @@ reservation_create_schema = openapi.Schema(
         "start_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", example="2025-05-16T18:00:00Z"),
         "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", example="2025-05-16T20:00:00Z"),
         "number_of_people": openapi.Schema(type=openapi.TYPE_INTEGER, description="Number of people in the reservation"),
+        "cafe_game_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the cafe game assigned to this reservation (optional)",
+            nullable=True
+        ),
         "status": openapi.Schema(
             type=openapi.TYPE_STRING,
             description="Reservation status (optional). Valid values: رزرو شده, تکمیل شده"
@@ -32,6 +37,11 @@ reservation_update_schema = openapi.Schema(
         "start_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
         "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
         "number_of_people": openapi.Schema(type=openapi.TYPE_INTEGER),
+        "cafe_game_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the cafe game assigned to this reservation (optional)",
+            nullable=True
+        ),
         "status": openapi.Schema(type=openapi.TYPE_STRING, description="New status (e.g. رزرو شده, تکمیل شده)")
     },
     required=[]  # All optional for PATCH-like behavior
@@ -40,87 +50,77 @@ reservation_update_schema = openapi.Schema(
 session_create_schema = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={
-        "table_number": openapi.Schema(
+        'table_id': openapi.Schema(
             type=openapi.TYPE_INTEGER,
-            description="Number of the table in the cafe"
+            description='ID of the table for the session'
         ),
-        "reservation_id": openapi.Schema(
+        'reservation_id': openapi.Schema(
             type=openapi.TYPE_INTEGER,
-            description="ID of the associated reservation (optional)",
+            description='ID of the reservation associated with the session (optional)',
             nullable=True
         ),
-        "start_time": openapi.Schema(
+        'start_time': openapi.Schema(
             type=openapi.TYPE_STRING,
-            format="date-time",
-            description="Start time of the session (defaults to current time)",
-            example="2025-05-16T18:00:00Z"
+            format='date-time',
+            description='Start time of the session in YYYY-MM-DDThh:mm:ss format (defaults to current time)'
         ),
+        'customers': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    'name': openapi.Schema(
+                        type=openapi.TYPE_STRING,
+                        description='Name of the customer (optional, defaults to "کاربر n ام")',
+                        nullable=True
+                    ),
+                    'end_time': openapi.Schema(
+                        type=openapi.TYPE_STRING,
+                        format='date-time',
+                        description='End time for the customer in YYYY-MM-DDThh:mm:ss format (optional)',
+                        nullable=True
+                    )
+                }
+            ),
+            description='List of customers for the session (optional)',
+            default=[]
+        ),
+        'games': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(
+                type=openapi.TYPE_INTEGER,
+                description='ID of a cafe game to assign to the session'
+            ),
+            description='List of cafe game IDs to assign to the session (optional)',
+            default=[]
+        )
     },
-    required=["table_number"]
+    required=['table_id']
 )
 
-add_customer_to_session_schema = openapi.Schema(
+session_update_schema = openapi.Schema(
     type=openapi.TYPE_OBJECT,
     properties={
-        "name": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            description="Name of the customer (optional)",
-            nullable=True
+        'end_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time', description='End time of the session'),
+        'customers': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                    'name': openapi.Schema(type=openapi.TYPE_STRING, nullable=True),
+                    'join_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time'),
+                    'leave_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time', nullable=True)
+                }
+            )
         ),
-        "join_time": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            format="date-time",
-            description="Time when the customer joined the session (defaults to current time)",
-            example="2025-05-16T18:00:00Z"
+        'games_to_assign': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(type=openapi.TYPE_INTEGER)
         ),
-    },
-    required=[]
-)
-
-assign_game_to_session_schema = openapi.Schema(
-    type=openapi.TYPE_OBJECT,
-    properties={
-        "cafe_game_id": openapi.Schema(
-            type=openapi.TYPE_INTEGER,
-            description="ID of the cafe game to assign"
-        ),
-    },
-    required=["cafe_game_id"]
-)
-
-end_session_schema = openapi.Schema(
-    type=openapi.TYPE_OBJECT,
-    properties={
-        "end_time": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            format="date-time",
-            description="Time when the session ended (defaults to current time)",
-            example="2025-05-16T20:00:00Z"
-        ),
-    },
-    required=[]
-)
-
-update_customer_schema = openapi.Schema(
-    type=openapi.TYPE_OBJECT,
-    properties={
-        "name": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            description="Name of the customer (optional)",
-            nullable=True
-        ),
-        "join_time": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            format="date-time",
-            description="Time when the customer joined the session",
-            example="2025-05-16T18:00:00Z"
-        ),
-        "leave_time": openapi.Schema(
-            type=openapi.TYPE_STRING,
-            format="date-time",
-            description="Time when the customer left the session (optional, to end their session)",
-            example="2025-05-16T20:00:00Z"
-        ),
-    },
-    required=["join_time"]  # Only join_time is required, name and leave_time are optional
+        'games_to_unassign': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(type=openapi.TYPE_INTEGER)
+        )
+    }
 )
