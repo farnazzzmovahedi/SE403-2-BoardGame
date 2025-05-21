@@ -2,6 +2,7 @@
 from rest_framework import serializers
 from django.utils import timezone
 from datetime import datetime
+from analytics.serializers import GameUsageSerializer
 from cafe.models import Table, TableStatus
 from .models import Session, Reservation, ReservationStatus, SessionCustomer, CafeGame, SessionGame
 
@@ -107,6 +108,17 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             )
             cafe_game.in_use += 1
             cafe_game.save()
+            # Create GameUsage record using GameUsageSerializer
+            game_usage_data = {
+                'cafe_id': cafe_game.cafe.id,
+                'game_id': cafe_game.cafe_game_id,
+                'usage_date': timezone.now()
+            }
+            game_usage_serializer = GameUsageSerializer(data=game_usage_data)
+            if game_usage_serializer.is_valid():
+                game_usage_serializer.save()
+            else:
+                raise serializers.ValidationError({"game_usage": game_usage_serializer.errors})
             created_games.append(session_game)
 
         self._created_customers = created_customers
@@ -378,6 +390,17 @@ class SessionUpdateSerializer(serializers.Serializer):
             )
             cafe_game.in_use += 1
             cafe_game.save()
+            # Create GameUsage record using GameUsageSerializer
+            game_usage_data = {
+                'cafe_id': cafe_game.cafe.id,
+                'game_id': cafe_game.cafe_game_id,
+                'usage_date': timezone.now()
+            }
+            game_usage_serializer = GameUsageSerializer(data=game_usage_data)
+            if game_usage_serializer.is_valid():
+                game_usage_serializer.save()
+            else:
+                raise serializers.ValidationError({"game_usage": game_usage_serializer.errors})
             response_data["assigned_games"].append({
                 "session_game_id": session_game.session_game_id,
                 "game_name": session_game.cafe_game.game.name
@@ -607,6 +630,17 @@ class AssignGameToSessionSerializer(serializers.Serializer):
         )
         cafe_game.in_use += 1
         cafe_game.save()
+        # Create GameUsage record using GameUsageSerializer
+        game_usage_data = {
+            'cafe_id': cafe_game.cafe.id,
+            'game_id': cafe_game.cafe_game_id,
+            'usage_date': timezone.now()
+        }
+        game_usage_serializer = GameUsageSerializer(data=game_usage_data)
+        if game_usage_serializer.is_valid():
+            game_usage_serializer.save()
+        else:
+            raise serializers.ValidationError({"game_usage": game_usage_serializer.errors})
         return session_game
 
 

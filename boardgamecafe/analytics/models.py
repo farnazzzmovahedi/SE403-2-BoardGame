@@ -1,3 +1,4 @@
+# analytics/models.py
 from django.db import models
 from django.utils import timezone
 from cafe.models import Cafe
