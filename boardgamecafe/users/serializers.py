@@ -9,8 +9,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['user_id', 'cafe', 'email', 'username', 'role', 'first_name', 'last_name', 'password', 'password_confirm']
-        read_only_fields = ['user_id', 'cafe', 'role']  # cafe و role فقط خواندنی هستند
+        fields = ['user_id', 'cafe_id', 'email', 'username', 'role', 'first_name', 'last_name', 'password', 'password_confirm']
+        read_only_fields = ['user_id', 'cafe_id', 'role']  # cafe و role فقط خواندنی هستند
 
     def validate_email(self, value):
         # بررسی یکتایی ایمیل

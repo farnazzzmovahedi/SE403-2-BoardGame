@@ -420,6 +420,34 @@ class SessionUpdateSerializer(serializers.Serializer):
         return response_data
 
 
+class TableSessionSerializer(serializers.ModelSerializer):
+    customers_num = serializers.SerializerMethodField()
+    games = serializers.SerializerMethodField()
+    start_time = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Session
+        fields = ['customers_num', 'games', 'start_time']
+
+    def get_customers_num(self, obj):
+        return SessionCustomer.objects.filter(
+            session=obj,
+            leave_time__isnull=True
+        ).count()
+
+    def get_games(self, obj):
+        return [
+            {
+                'cafe_game_id': sg.cafe_game.cafe_game_id,
+                'name': sg.cafe_game.game.name
+            }
+            for sg in SessionGame.objects.filter(session=obj)
+        ]
+
+    def get_start_time(self, obj):
+        return obj.start_time.strftime('%H:%M') if obj.start_time else None
+
+
 class ReservationSerializer(serializers.ModelSerializer):
     table_id = serializers.IntegerField(write_only=True)
     cafe_game_id = serializers.IntegerField(write_only=True, required=False, allow_null=True)
@@ -532,148 +560,3 @@ class ReservationSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
 
-
-class AddCustomerToSessionSerializer(serializers.ModelSerializer):
-    name = serializers.CharField(max_length=100, allow_blank=True, allow_null=True)
-    join_time = serializers.DateTimeField(default=timezone.now)
-
-    class Meta:
-        model = SessionCustomer
-        fields = ['name', 'join_time']
-
-    def validate(self, data):
-        session_id = self.context.get('session_id')
-        if not session_id:
-            raise serializers.ValidationError({"session_id": "Session ID is required"})
-
-        try:
-            session = Session.objects.get(session_id=session_id)
-        except Session.DoesNotExist:
-            raise serializers.ValidationError({"session_id": "Session not found"})
-
-        if session.end_time is not None:
-            raise serializers.ValidationError({"session_id": "Session has already ended"})
-
-        join_time = data['join_time']
-        if join_time < session.start_time:
-            raise serializers.ValidationError({"join_time": "Join time cannot be before session start time"})
-
-        user = self.context['request'].user
-        cafe = user.cafe
-        if not cafe:
-            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
-
-        if session.table.cafe != cafe:
-            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
-
-        self._validated_session = session
-        if not data.get('name'):
-            customer_count = SessionCustomer.objects.filter(session=session).count()
-            data['name'] = f"کاربر {customer_count + 1} ام"
-        return data
-
-    def create(self, validated_data):
-        session = self._validated_session
-        customer = SessionCustomer.objects.create(
-            session=session,
-            name=validated_data['name'],
-            join_time=validated_data['join_time']
-        )
-        return customer
-
-
-class AssignGameToSessionSerializer(serializers.Serializer):
-    cafe_game_id = serializers.IntegerField()
-
-    def validate(self, data):
-        session_id = self.context.get('session_id')
-        if not session_id:
-            raise serializers.ValidationError({"session_id": "Session ID is required"})
-
-        try:
-            session = Session.objects.get(session_id=session_id)
-        except Session.DoesNotExist:
-            raise serializers.ValidationError({"session_id": "Session not found"})
-
-        if session.end_time is not None:
-            raise serializers.ValidationError({"session_id": "Session has already ended"})
-
-        try:
-            cafe_game = CafeGame.objects.get(cafe_game_id=data['cafe_game_id'])
-        except CafeGame.DoesNotExist:
-            raise serializers.ValidationError({"cafe_game_id": "Cafe game not found"})
-
-        user = self.context['request'].user
-        cafe = user.cafe
-        if not cafe:
-            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
-
-        if session.table.cafe != cafe:
-            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
-
-        if cafe_game.cafe != cafe:
-            raise serializers.ValidationError({"cafe_game_id": "Game does not belong to your cafe"})
-
-        if cafe_game.in_use >= cafe_game.count:
-            raise serializers.ValidationError({"cafe_game_id": "All copies of this game are currently in use"})
-
-        self._validated_session = session
-        self._validated_cafe_game = cafe_game
-        return data
-
-    def save(self):
-        session = self._validated_session
-        cafe_game = self._validated_cafe_game
-        session_game = SessionGame.objects.create(
-            session=session,
-            cafe_game=cafe_game
-        )
-        cafe_game.in_use += 1
-        cafe_game.save()
-        # Create GameUsage record using GameUsageSerializer
-        game_usage_data = {
-            'cafe_id': cafe_game.cafe.cafe_id,
-            'game_id': cafe_game.cafe_game_id,
-            'usage_date': session.start_time
-        }
-        game_usage_serializer = GameUsageSerializer(data=game_usage_data)
-        if game_usage_serializer.is_valid():
-            game_usage_serializer.save()
-        else:
-            raise serializers.ValidationError({"game_usage": game_usage_serializer.errors})
-        return session_game
-
-
-class UnassignGameFromSessionSerializer(serializers.Serializer):
-    def validate(self, data):
-        session_id = self.context.get('session_id')
-        session_game_id = self.context.get('session_game_id')
-        if not session_id or not session_game_id:
-            raise serializers.ValidationError({"session_id": "Both session_id and session_game_id are required from URL"})
-
-        try:
-            session_game = SessionGame.objects.get(
-                session_game_id=session_game_id,
-                session_id=session_id
-            )
-        except SessionGame.DoesNotExist:
-            raise serializers.ValidationError({"session_game_id": "Game not found in this session"})
-
-        user = self.context['request'].user
-        cafe = user.cafe
-        if not cafe:
-            raise serializers.ValidationError({"session_id": "User is not associated with any cafe"})
-
-        if session_game.session.table.cafe != cafe:
-            raise serializers.ValidationError({"session_id": "Session does not belong to your cafe"})
-
-        self._validated_session_game = session_game
-        return data
-
-    def save(self):
-        session_game = self._validated_session_game
-        cafe_game = session_game.cafe_game
-        session_game.delete()
-        cafe_game.in_use -= 1
-        cafe_game.save()
-        return session_game
