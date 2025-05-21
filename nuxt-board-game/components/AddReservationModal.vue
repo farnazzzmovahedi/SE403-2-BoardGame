@@ -115,7 +115,7 @@ import { useReservation } from "~/composables/useReservation";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
-import type { TableInfo } from "~/types/api";
+import type { TableInfo, GameItemResponse } from "~/types/api";
 
 const {
   addReservationForm,
@@ -127,10 +127,28 @@ const {
 } = useReservation();
 
 const tables = ref<TableInfo[]>([]);
+const gameList = ref<GameItemResponse[]>([]);
 
 const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
+const fetchGames = async () => {
+  const token = accessToken.value || localStorage.getItem("accessToken");
+
+  const { data, error } = await useFetch<GameItemResponse[]>(`${apiBase}games/`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (error.value) {
+    ElMessage.error("خطا در دریافت لیست بازی‌ها");
+    return;
+  }
+
+  gameList.value = data.value ?? [];
+  setGames(gameList.value);
+};
 
 const fetchTables = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
@@ -150,8 +168,11 @@ const fetchTables = async () => {
 };
 
 onMounted(async () => {
-  await fetchTables();
+  await Promise.all([fetchTables(), fetchGames()]);
   setTables(tables.value); 
 });
+
+
+
 
 </script>
