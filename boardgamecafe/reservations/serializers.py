@@ -112,7 +112,7 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.id,
                 'game_id': cafe_game.cafe_game_id,
-                'usage_date': timezone.now()
+                'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
             if game_usage_serializer.is_valid():
@@ -394,7 +394,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.id,
                 'game_id': cafe_game.cafe_game_id,
-                'usage_date': timezone.now()
+                'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
             if game_usage_serializer.is_valid():
@@ -634,7 +634,7 @@ class AssignGameToSessionSerializer(serializers.Serializer):
         game_usage_data = {
             'cafe_id': cafe_game.cafe.id,
             'game_id': cafe_game.cafe_game_id,
-            'usage_date': timezone.now()
+            'usage_date': session.start_time
         }
         game_usage_serializer = GameUsageSerializer(data=game_usage_data)
         if game_usage_serializer.is_valid():
