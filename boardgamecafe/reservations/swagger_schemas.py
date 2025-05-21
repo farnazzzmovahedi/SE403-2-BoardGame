@@ -9,6 +9,11 @@ reservation_create_schema = openapi.Schema(
         "start_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", example="2025-05-16T18:00:00Z"),
         "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", example="2025-05-16T20:00:00Z"),
         "number_of_people": openapi.Schema(type=openapi.TYPE_INTEGER, description="Number of people in the reservation"),
+        "cafe_game_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the cafe game assigned to this reservation (optional)",
+            nullable=True
+        ),
         "status": openapi.Schema(
             type=openapi.TYPE_STRING,
             description="Reservation status (optional). Valid values: رزرو شده, تکمیل شده"
@@ -32,6 +37,11 @@ reservation_update_schema = openapi.Schema(
         "start_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
         "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
         "number_of_people": openapi.Schema(type=openapi.TYPE_INTEGER),
+        "cafe_game_id": openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="ID of the cafe game assigned to this reservation (optional)",
+            nullable=True
+        ),
         "status": openapi.Schema(type=openapi.TYPE_STRING, description="New status (e.g. رزرو شده, تکمیل شده)")
     },
     required=[]  # All optional for PATCH-like behavior
