@@ -9,6 +9,7 @@ export interface Cafe {
   name: string;
   address: string;
   created_at: string;
+  hourly_rate: number;
 }
 
 export interface UserResponse {
@@ -115,7 +116,7 @@ export type CreateSessionRequest = {
   start_date: string;
   start_time: string;
   customer_count: number;
-  games: number[];
+  games: number[] | null;
 };
 
 export type ReservationListItem = {

@@ -221,7 +221,7 @@ const fetchGames = async () => {
 };
 
 const handleSubmit = async () => {
-  if (!addSessionForm.value.table_id || !addSessionForm.value.start_date || !addSessionForm.value.start_time || !selectedGames.value.length) {
+  if (!addSessionForm.value.table_id || !addSessionForm.value.start_date || !addSessionForm.value.start_time ) {
     ElMessage.warning("لطفاً تمام فیلدهای ضروری را پر کنید");
     return;
   }

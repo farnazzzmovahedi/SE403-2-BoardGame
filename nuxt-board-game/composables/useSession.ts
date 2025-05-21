@@ -54,7 +54,7 @@ export function useSession() {
   const { accessToken } = useAuth();
 
   const submitSession = async (sessionData: CreateSessionRequest) => {
-    if (!sessionData.start_date || !sessionData.table_id || !sessionData.start_time || !sessionData.games.length) {
+    if (!sessionData.start_date || !sessionData.table_id || !sessionData.start_time ) {
       ElMessage.warning("لطفاً تاریخ، ساعت شروع، میز و بازی‌ها را مشخص کنید");
       return;
     }
@@ -113,8 +113,26 @@ export function useSession() {
   const completeSession = async (row: SessionListItem) => {
     const token = accessToken.value || localStorage.getItem("accessToken");
 
+    // Get current date and time in the required format
+    const now = new Date();
+    
+    // Format date in local timezone (YYYY-MM-DD)
+    const end_date = now.toLocaleDateString('en-CA'); // Returns YYYY-MM-DD in local timezone
+    
+    // Format time in local timezone (HH:MM:SS)
+    const end_time = now.toLocaleTimeString('en-US', {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+
+    console.log('Local Date:', end_date);
+    console.log('Local Time:', end_time);
+
     const payload = {
-      end_time: new Date().toISOString()
+      end_date,
+      end_time
     };
 
     const url = `${apiBase}sessions/${row.session_id}/`;
