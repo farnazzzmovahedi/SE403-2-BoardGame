@@ -31,7 +31,8 @@ class GameUsageSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"cafe_id": "Cafe not found"})
 
         try:
-            gameId = CafeGame.objects.get(cafe_game_id=data['game_id']).game_id
+            cafe_game = CafeGame.objects.get(cafe_game_id=data['game_id'])
+            gameId = cafe_game.game.game_id
             game = Game.objects.get(game_id=gameId)
         except Game.DoesNotExist:
             raise serializers.ValidationError({"game_id": "Game not found"})
