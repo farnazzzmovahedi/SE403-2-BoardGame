@@ -46,8 +46,6 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         if 'reservation_id' in data and data['reservation_id'] is not None:
             try:
                 reservation = Reservation.objects.get(reservation_id=data['reservation_id'])
-                if reservation.table != table:
-                    raise serializers.ValidationError({"reservation_id": "Reservation does not match the table"})
                 if not (reservation.start_time <= start_datetime):
                     raise serializers.ValidationError({"start_time": "Session start time must be after reservation start time"})
                 if reservation.end_time is not None and start_datetime > reservation.end_time:
@@ -336,6 +334,9 @@ class SessionUpdateSerializer(serializers.Serializer):
         if 'end_time' in self.validated_data and self.validated_data['end_time'] is not None:
             session.end_time = self.validated_data['end_time']
             session.save()
+            table = session.table
+            table.status = TableStatus.objects.get(name="در دسترس")
+            table.save()
 
             if session.reservation:
                 reservation = session.reservation
