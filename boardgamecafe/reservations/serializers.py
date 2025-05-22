@@ -299,15 +299,30 @@ class SessionUpdateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
 
             join_time = customer_data.get('join_time')
-            if join_time and join_time < session.start_time:
-                raise serializers.ValidationError({"customers": f"Customer {i}'s join time cannot be before session start time"})
+            if join_time:
+                try:
+                    # Convert join_time string to timezone-aware datetime
+                    join_time = datetime.strptime(join_time, '%Y-%m-%d %H:%M:%S')
+                    join_time = timezone.make_aware(join_time)
+                    if join_time < session.start_time:
+                        raise serializers.ValidationError({"customers": f"Customer {i}'s join time cannot be before session start time"})
+                    customer_data['join_time'] = join_time  # Update with datetime object
+                except ValueError:
+                    raise serializers.ValidationError({"customers": f"Invalid join_time format for customer {i}. Use 'YYYY-MM-DD HH:MM:SS'"})
 
             leave_time = customer_data.get('leave_time')
             if leave_time:
-                if leave_time < (join_time or session.start_time):
-                    raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
-                if customer.leave_time is not None:
-                    raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
+                try:
+                    # Convert leave_time string to timezone-aware datetime
+                    leave_time = datetime.strptime(leave_time, '%Y-%m-%d %H:%M:%S')
+                    leave_time = timezone.make_aware(leave_time)
+                    if leave_time < (join_time or session.start_time):
+                        raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
+                    if customer.leave_time is not None:
+                        raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
+                    customer_data['leave_time'] = leave_time  # Update with datetime object
+                except ValueError:
+                    raise serializers.ValidationError({"customers": f"Invalid leave_time format for customer {i}. Use 'YYYY-MM-DD HH:MM:SS'"})
 
         games = data.get('games', [])
         for game_id in games:
@@ -394,7 +409,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
-                'game_id': cafe_game.cafe_game_id,
+                'game_id': cafe_game.game.game_id,  # Fixed as per previous response
                 'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
