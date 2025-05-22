@@ -45,7 +45,7 @@ export const useAuth = () => {
       }
 
       await fetchUser();
-      router.push('/dashboard');
+      router.push('/tables');
     } catch (err) {
       throw err;
     }

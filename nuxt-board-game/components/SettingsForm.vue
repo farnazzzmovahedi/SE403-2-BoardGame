@@ -1,0 +1,186 @@
+<template>
+  <div class="form-container">
+    <!-- Profile picture -->
+    <div class="flex justify-center mb-6">
+      <el-avatar
+        :size="200"
+        src="/images/default-avatar.png"
+        class="!bg-primary"
+      />
+    </div>
+
+    <!-- Form -->
+    <el-form :model="form" label-position="top">
+      <el-form-item label="نام مسئول">
+        <el-input
+          v-model="form.name"
+          :disabled="!isEditing.name"
+          placeholder="نام شما"
+          autocomplete="off"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('name')"
+              class="cursor-pointer flex items-center justify-center ml-6"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-rounded"
+              ></Icon>
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- Last Name field -->
+      <el-form-item label="نام خانوادگی مسئول">
+        <el-input
+          v-model="form.lastName"
+          :disabled="!isEditing.lastName"
+          placeholder="نام خانوادگی شما"
+          autocomplete="off"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('lastName')"
+              class="cursor-pointer flex items-center justify-center ml-6"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-sharp"
+              ></Icon>
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- Email field -->
+      <el-form-item label="ایمیل">
+        <el-input
+          v-model="form.email"
+          :disabled="!isEditing.email"
+          placeholder="ایمیل شما"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('email')"
+              class="cursor-pointer flex items-center justify-center"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-sharp"
+              />
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- Password field -->
+      <el-form-item label="رمز عبور">
+        <el-input
+          v-model="form.password"
+          type="password"
+          :disabled="!isEditing.password"
+          placeholder="رمز عبور"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('password')"
+              class="cursor-pointer flex items-center justify-center"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-sharp"
+              />
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
+      <!-- Save button -->
+      <el-form-item>
+        <el-button
+          type="primary"
+          @click="save"
+          class="w-full !h-10 !bg-primary hover:!bg-primary-shade-1 hover:!border-primary-shade-1 transition duration-500 ease-in-out"
+        >
+          ذخیره
+        </el-button>
+      </el-form-item>
+
+      <!-- Logout button -->
+      <el-form-item>
+        <el-button
+          @click="logout"
+          class="w-full !h-10 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
+        >
+          خروج از حساب
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </div>
+</template>
+
+<script setup>
+import { ref, watchEffect } from "vue";
+import { useAuth } from "~/composables/useAuth";
+import { useRouter } from "vue-router";
+
+// State and composables
+const { user, logout: authLogout } = useAuth();
+const router = useRouter();
+
+const form = ref({
+  name: "",
+  email: "",
+  password: "",
+});
+
+// Editing state for each field
+const isEditing = ref({
+  name: false,
+  lastName: false,
+  email: false,
+  password: false,
+});
+
+// Toggle edit mode for a specific field
+const toggleEdit = (field) => {
+  isEditing.value[field] = !isEditing.value[field];
+};
+
+// Fill form with user data
+watchEffect(() => {
+  if (user.value) {
+    form.value.name = user.value.first_name || "";
+    form.value.lastName = user.value.last_name || "";
+    form.value.email = user.value.email || "";
+    form.value.password = ""; // Password is not pre-filled
+  }
+});
+
+// Save form data
+const save = () => {
+  console.log("form saved:", form.value);
+};
+
+// Logout and redirect to login page
+const logout = async () => {
+  await authLogout();
+  router.push("/login");
+};
+</script>
+
+<style scoped>
+.form-container {
+  @apply space-y-4;
+}
+
+.el-form-item__label {
+  @apply text-right !important;
+}
+</style>
