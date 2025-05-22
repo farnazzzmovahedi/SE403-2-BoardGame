@@ -2,7 +2,7 @@
 from rest_framework import serializers
 from django.utils import timezone
 from .models import GameUsage
-from cafe.models import Cafe
+from cafe.models import Cafe, CafeGame
 from games.models import Game
 
 
@@ -31,7 +31,8 @@ class GameUsageSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"cafe_id": "Cafe not found"})
 
         try:
-            game = Game.objects.get(cafe_game_id=data['game_id'])
+            gameId = CafeGame.objects.get(cafe_game_id=data['game_id']).game_id
+            game = Game.objects.get(cafe_game_id=gameId)
         except Game.DoesNotExist:
             raise serializers.ValidationError({"game_id": "Game not found"})
 
