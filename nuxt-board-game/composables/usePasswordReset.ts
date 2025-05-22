@@ -1,80 +1,41 @@
-interface ForgotPasswordResponse {
-  token: string;
-  message: string;
-}
-
-interface VerifyCodeResponse {
-  message: string;
-}
-
-interface ResetPasswordResponse {
-  message: string;
-}
-
-interface ApiError {
-  error: string;
-}
+import { ref } from "vue";
+import { useFetch } from "#app";
+import { ElMessage } from "element-plus";
+import { useRuntimeConfig } from "#imports";
 
 export const usePasswordReset = () => {
-  const config = useRuntimeConfig();
-  const apiBaseUrl = config.public.apiBaseUrl;
   const isLoading = ref(false);
+  const config = useRuntimeConfig();
+  const apiBase = config.public.apiBase; // Matches your setup
+  const isResetModalOpen = useState("is-reset-modal-open", () => false); // optional UI control
 
-  // Send reset code to email
-  const sendResetCode = async (email: string): Promise<string | null> => {
+  const sendResetCode = async (email: string): Promise<boolean> => {
     isLoading.value = true;
-    try {
-      const response = await $fetch<ForgotPasswordResponse>('/api/auth/forgot-password', {
-        method: 'POST',
-        baseURL: apiBaseUrl,
-        body: { email },
-      });
-      ElMessage.success('کد بازیابی ارسال شد');
-      return response.token;
-    } catch (error: any) {
-        
-      const errorMessage = (error.data as ApiError).error ? 'خطایی رخ داد' :(error.data as ApiError).error ;
-      ElMessage.error(errorMessage);
-      return null;
-    } finally {
-      isLoading.value = false;
-    }
-  };
 
-  // Verify the reset code
-  const verifyCode = async (token: string, code: string): Promise<boolean> => {
-    isLoading.value = true;
     try {
-      await $fetch<VerifyCodeResponse>('/api/auth/verify-code', {
-        method: 'POST',
-        baseURL: apiBaseUrl,
-        body: { token, code },
+      const trimmedEmail = email.trim();
+
+      const { data, error } = await useFetch(`${apiBase}password-reset/`, {
+        method: "POST",
+        body: {
+          email: trimmedEmail,
+        },
       });
-      ElMessage.success('تایید شد');
+
+      if (error.value) {
+        if (error.value.statusCode === 404) {
+          ElMessage.error("کاربری با این ایمیل یافت نشد");
+        } else if (error.value.statusCode === 400) {
+          ElMessage.error("ایمیل نامعتبر است");
+        } else {
+          ElMessage.error("خطایی در ارسال ایمیل رخ داد");
+        }
+        return false;
+      }
       return true;
-    } catch (error: any) {
-      const errorMessage = (error.data as ApiError)?.error || 'کد نامعتبر است';
-      ElMessage.error(errorMessage);
-      return false;
-    } finally {
-      isLoading.value = false;
-    }
-  };
-
-  // Reset the password
-  const resetPassword = async (token: string, password: string): Promise<boolean> => {
-    isLoading.value = true;
-    try {
-      await $fetch<ResetPasswordResponse>('/api/auth/reset-password', {
-        method: 'POST',
-        baseURL: apiBaseUrl,
-        body: { token, password },
-      });
-      ElMessage.success('رمز با موفقیت تغییر کرد');
-      return true;
-    } catch (error: any) {
-      const errorMessage = (error.data as ApiError)?.error || 'خطایی رخ داد';
-      ElMessage.error(errorMessage);
+    } catch (err) {
+      console.error("خطا در ارسال کد بازیابی:", err);
+      ElMessage.error("مشکلی در ارتباط با سرور رخ داد");
       return false;
     } finally {
       isLoading.value = false;
@@ -84,7 +45,6 @@ export const usePasswordReset = () => {
   return {
     isLoading,
     sendResetCode,
-    verifyCode,
-    resetPassword,
+    isResetModalOpen,
   };
 };

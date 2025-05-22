@@ -84,13 +84,17 @@ const handleSubmit = async () => {
   formRef.value.validate(async (valid: boolean) => {
     if (!valid) return;
 
-    const token = await sendResetCode(form.value.email);
-    if (token && parent?.updateResetData) {
-      parent.updateResetData(token, form.value.email);
-      emit('navigate', 'VerifyCode');
+    const normalizedEmail = form.value.email.toLowerCase().trim();
+    const token = await sendResetCode(normalizedEmail);
+    if (token) {
+      ElMessage.success('ایمیل بازیابی با موفقیت ارسال شد');
+      setTimeout(() => {
+        emit('navigate', 'LoginForm');
+      }, 1000);
     }
   });
 };
+
 </script>
 
 <style>
