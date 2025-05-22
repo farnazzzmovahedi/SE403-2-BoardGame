@@ -2,25 +2,35 @@
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.viewsets import GenericViewSet
-
-from .models import Reservation, Session
-from .serializers import ReservationSerializer, SessionUpdateSerializer, SessionListSerializer
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .serializers import SessionCreateSerializer
-from .swagger_schemas import (
-    reservation_create_schema,
-    reservation_update_schema,
-    session_create_schema,
-)
+
+from cafe.models import Table
+from .models import Reservation, Session, SessionCustomer
+from .serializers import ReservationSerializer, SessionUpdateSerializer, SessionListSerializer, SessionCreateSerializer, \
+    SessionDetailSerializer, TableSessionSerializer
+from .swagger_schemas import reservation_create_schema, reservation_update_schema
 
 
 class SessionViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
-        request_body=session_create_schema,
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            properties={
+                "table_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="ID of the table"),
+                "reservation_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="ID of the reservation", nullable=True),
+                "start_date": openapi.Schema(type=openapi.TYPE_STRING, format="date", description="Start date (YYYY-MM-DD)"),
+                "start_time": openapi.Schema(type=openapi.TYPE_STRING, format="time", description="Start time (HH:MM:SS)"),
+                "customer_count": openapi.Schema(type=openapi.TYPE_INTEGER, description="Number of customers to create"),
+                "games": openapi.Schema(
+                    type=openapi.TYPE_ARRAY,
+                    items=openapi.Schema(type=openapi.TYPE_INTEGER, description="List of cafe_game IDs")
+                )
+            }
+        ),
         responses={
             201: openapi.Response(
                 description="Session created successfully",
@@ -29,7 +39,29 @@ class SessionViewSet(viewsets.ViewSet):
                     properties={
                         "status": openapi.Schema(type=openapi.TYPE_STRING),
                         "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
-                        "table_id": openapi.Schema(type=openapi.TYPE_INTEGER)
+                        "table_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                        "customers": openapi.Schema(
+                            type=openapi.TYPE_ARRAY,
+                            items=openapi.Schema(
+                                type=openapi.TYPE_OBJECT,
+                                properties={
+                                    "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                                    "name": openapi.Schema(type=openapi.TYPE_STRING),
+                                    "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
+                                    "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", nullable=True)
+                                }
+                            )
+                        ),
+                        "games": openapi.Schema(
+                            type=openapi.TYPE_ARRAY,
+                            items=openapi.Schema(
+                                type=openapi.TYPE_OBJECT,
+                                properties={
+                                    "session_game_id": openapi.Schema(type=openapi.TYPE_INTEGER),
+                                    "game_name": openapi.Schema(type=openapi.TYPE_STRING)
+                                }
+                            )
+                        )
                     }
                 )
             ),
@@ -39,7 +71,7 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     def create(self, request):
-        """creating a new session"""
+        """Creating a new session with separate date and time, and customer count"""
         serializer = SessionCreateSerializer(data=request.data, context={'request': request})
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -74,8 +106,8 @@ class SessionViewSet(viewsets.ViewSet):
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
-                'end_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time',
-                                           description='End time of the session'),
+                'end_date': openapi.Schema(type=openapi.TYPE_STRING, format='date', description='End date (YYYY-MM-DD)', nullable=True),
+                'end_time': openapi.Schema(type=openapi.TYPE_STRING, format='time', description='End time (HH:MM:SS)', nullable=True),
                 'customers': openapi.Schema(
                     type=openapi.TYPE_ARRAY,
                     items=openapi.Schema(
@@ -88,13 +120,9 @@ class SessionViewSet(viewsets.ViewSet):
                         }
                     )
                 ),
-                'games_to_assign': openapi.Schema(
+                'games': openapi.Schema(
                     type=openapi.TYPE_ARRAY,
-                    items=openapi.Schema(type=openapi.TYPE_INTEGER)
-                ),
-                'games_to_unassign': openapi.Schema(
-                    type=openapi.TYPE_ARRAY,
-                    items=openapi.Schema(type=openapi.TYPE_INTEGER)
+                    items=openapi.Schema(type=openapi.TYPE_INTEGER, description="List of cafe_game IDs to assign/unassign")
                 )
             }
         ),
@@ -115,8 +143,7 @@ class SessionViewSet(viewsets.ViewSet):
                                     "customer_id": openapi.Schema(type=openapi.TYPE_INTEGER),
                                     "name": openapi.Schema(type=openapi.TYPE_STRING),
                                     "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
-                                    "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time",
-                                                                 nullable=True)
+                                    "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", nullable=True)
                                 }
                             )
                         ),
@@ -149,7 +176,7 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     def update(self, request, pk=None):
-        """Update session, customers, and games"""
+        """Update session, customers, and games with separate end_date and end_time"""
         serializer = SessionUpdateSerializer(
             data=request.data,
             context={'request': request, 'session_id': pk}
@@ -158,7 +185,6 @@ class SessionViewSet(viewsets.ViewSet):
             response_data = serializer.save()
             return Response(response_data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
     @swagger_auto_schema(
         responses={
@@ -172,9 +198,11 @@ class SessionViewSet(viewsets.ViewSet):
                             'session_id': openapi.Schema(type=openapi.TYPE_INTEGER),
                             'table_number': openapi.Schema(type=openapi.TYPE_INTEGER),
                             'cafe_name': openapi.Schema(type=openapi.TYPE_STRING),
-                            'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
-                            'end_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
-                            'active_customers': openapi.Schema(type=openapi.TYPE_INTEGER),
+                            'start_date': openapi.Schema(type=openapi.TYPE_STRING, format="date"),
+                            'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="time"),
+                            'end_date': openapi.Schema(type=openapi.TYPE_STRING, format="date", nullable=True),
+                            'end_time': openapi.Schema(type=openapi.TYPE_STRING, format="time", nullable=True),
+                            'customers_num': openapi.Schema(type=openapi.TYPE_INTEGER),
                             'games': openapi.Schema(
                                 type=openapi.TYPE_ARRAY,
                                 items=openapi.Schema(
@@ -193,7 +221,7 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     def list(self, request):
-        """List all sessions for the user's cafe"""
+        """List all sessions for the user's cafe with active customer count"""
         user = request.user
         cafe = user.cafe
         if not cafe:
@@ -206,18 +234,133 @@ class SessionViewSet(viewsets.ViewSet):
         serializer = SessionListSerializer(sessions, many=True)
         return Response(serializer.data)
 
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="Session details with customers",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        'session_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                        'table_number': openapi.Schema(type=openapi.TYPE_INTEGER),
+                        'cafe_name': openapi.Schema(type=openapi.TYPE_STRING),
+                        'start_date': openapi.Schema(type=openapi.TYPE_STRING, format="date"),
+                        'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="time"),
+                        'end_date': openapi.Schema(type=openapi.TYPE_STRING, format="date", nullable=True),
+                        'end_time': openapi.Schema(type=openapi.TYPE_STRING, format="time", nullable=True),
+                        'customers': openapi.Schema(
+                            type=openapi.TYPE_ARRAY,
+                            items=openapi.Schema(
+                                type=openapi.TYPE_OBJECT,
+                                properties={
+                                    'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                                    'name': openapi.Schema(type=openapi.TYPE_STRING),
+                                    'join_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
+                                    'leave_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time", nullable=True)
+                                }
+                            )
+                        ),
+                        'games': openapi.Schema(
+                            type=openapi.TYPE_ARRAY,
+                            items=openapi.Schema(
+                                type=openapi.TYPE_OBJECT,
+                                properties={
+                                    'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                                    'name': openapi.Schema(type=openapi.TYPE_STRING)
+                                }
+                            )
+                        )
+                    }
+                )
+            ),
+            401: "احراز هویت نامعتبر است.",
+            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    def retrieve(self, request, pk=None):
+        """Retrieve details of a specific session with its customers"""
+        user = request.user
+        cafe = user.cafe
+        if not cafe:
+            return Response(
+                {"error": "User is not associated with any cafe"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            session = Session.objects.get(session_id=pk, table__cafe=cafe)
+        except Session.DoesNotExist:
+            return Response(
+                {"error": "Session not found or doesn't belong to your cafe"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = SessionDetailSerializer(session)
+        return Response(serializer.data)
+
+    @swagger_auto_schema(
+        responses={
+            200: openapi.Response(
+                description="List of sessions for the specified table",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_ARRAY,
+                    items=openapi.Schema(
+                        type=openapi.TYPE_OBJECT,
+                        properties={
+                            'customers_num': openapi.Schema(type=openapi.TYPE_INTEGER, description="Number of active customers"),
+                            'games': openapi.Schema(
+                                type=openapi.TYPE_ARRAY,
+                                items=openapi.Schema(
+                                    type=openapi.TYPE_OBJECT,
+                                    properties={
+                                        'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                                        'name': openapi.Schema(type=openapi.TYPE_STRING)
+                                    }
+                                ),
+                                description="List of games in the session"
+                            ),
+                            'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="time", description="Start time (HH:MM)")
+                        }
+                    )
+                )
+            ),
+            400: "کاربر به کافه‌ای مرتبط نیست.",
+            401: "احراز هویت نامعتبر است.",
+            404: "میز یافت نشد یا به کافه کاربر مربوط نیست."
+        }
+    )
+    def list_sessions_by_table(self, request, id=None):
+        """List all sessions for a specific table in the user's cafe with active customers, games, and start time"""
+        user = request.user
+        cafe = user.cafe
+        if not cafe:
+            return Response(
+                {"error": "User is not associated with any cafe"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            table = Table.objects.get(table_id=id, cafe=cafe)
+        except Table.DoesNotExist:
+            return Response(
+                {"error": f"Table with ID {id} not found in your cafe"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        sessions = Session.objects.filter(table=table, end_time=None)
+        serializer = TableSessionSerializer(sessions, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 class ReservationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def list(self, request):
         user = request.user
-
         if not user.cafe:
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
         reservations = Reservation.objects.filter(table__cafe=user.cafe).order_by('-created_at')
-
         if not reservations.exists():
             return Response({"error": "No reservations found for your cafe."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -236,14 +379,10 @@ class ReservationViewSet(viewsets.ViewSet):
         if not user.cafe:
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Pass the request context to the serializer for user and other contextual data
         serializer = ReservationSerializer(data=request.data, context={'request': request})
-
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
-
-        # Return serializer errors if not valid
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @swagger_auto_schema(
@@ -268,9 +407,7 @@ class ReservationViewSet(viewsets.ViewSet):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data)
-
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
     def destroy(self, request, pk=None):
         user = request.user
@@ -278,18 +415,14 @@ class ReservationViewSet(viewsets.ViewSet):
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            # Get the reservation object, ensuring it belongs to the user's cafe
             reservation = Reservation.objects.get(pk=pk, table__cafe=user.cafe)
         except Reservation.DoesNotExist:
             return Response({"error": "Reservation not found or doesn't belong to your cafe"},
                             status=status.HTTP_404_NOT_FOUND)
 
-        # Check if the reservation is already completed (تکمیل شده)
         if reservation.status.name == "تکمیل شده":
             return Response({"error": "Reservation cannot be deleted because it is already completed."},
                             status=status.HTTP_400_BAD_REQUEST)
 
-        # If the reservation is still reserved (رزرو شده), delete it
         reservation.delete()
-
         return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)

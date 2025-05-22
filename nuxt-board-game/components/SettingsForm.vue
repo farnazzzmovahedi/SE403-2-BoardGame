@@ -26,7 +26,7 @@
               <Icon
                 class="text-[#A8ABB2]"
                 size="25"
-                name="material-symbols:ink-pen-rounded"
+                name="material-symbols:ink-pen-sharp"
               ></Icon>
             </el-element>
           </template>
@@ -129,6 +129,8 @@
 import { ref, watchEffect } from "vue";
 import { useAuth } from "~/composables/useAuth";
 import { useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
+import { useRuntimeConfig } from "#imports";
 
 // State and composables
 const { user, logout: authLogout } = useAuth();
@@ -164,8 +166,50 @@ watchEffect(() => {
 });
 
 // Save form data
-const save = () => {
-  console.log("form saved:", form.value);
+const save = async () => {
+  try {
+    const token = localStorage.getItem("accessToken");
+    if (!token) {
+      console.error("توکن یافت نشد");
+      return;
+    }
+    
+    const config = useRuntimeConfig();
+    const apiBase = config.public.apiBase;
+    
+    const userData = {
+      first_name: form.value.name,
+      last_name: form.value.lastName,
+      email: form.value.email,
+    };
+    
+    // Only include password if it's been changed
+    if (form.value.password) {
+      userData.password = form.value.password;
+    }
+    
+    const { data, error } = await useFetch(`${apiBase}me/`, {
+      method: "PUT",
+      headers: { 
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(userData),
+    });
+
+    if (error.value) {
+      ElMessage.error("خطا در بروزرسانی اطلاعات: " + (error.value.message || ""));
+    } else {
+      ElMessage.success("اطلاعات با موفقیت بروزرسانی شد");
+      // Reset editing state
+      Object.keys(isEditing.value).forEach(key => {
+        isEditing.value[key] = false;
+      });
+    }
+  } catch (err) {
+    console.error("خطای ناگهانی:", err);
+    ElMessage.error("خطای ناگهانی در بروزرسانی اطلاعات");
+  }
 };
 
 // Logout and redirect to login page
