@@ -201,6 +201,29 @@ const save = async () => {
       ElMessage.error("خطا در بروزرسانی اطلاعات: " + (error.value.message || ""));
     } else {
       ElMessage.success("اطلاعات با موفقیت بروزرسانی شد");
+      
+      // Update local user state with the new data
+      if (data.value) {
+        // Update the user in the auth store
+        user.value = {
+          ...user.value,
+          first_name: userData.first_name,
+          last_name: userData.last_name,
+          email: userData.email
+        };
+        
+        // Also update in localStorage to persist changes
+        if (localStorage.getItem("user")) {
+          const storedUser = JSON.parse(localStorage.getItem("user"));
+          localStorage.setItem("user", JSON.stringify({
+            ...storedUser,
+            first_name: userData.first_name,
+            last_name: userData.last_name,
+            email: userData.email
+          }));
+        }
+      }
+      
       // Reset editing state
       Object.keys(isEditing.value).forEach(key => {
         isEditing.value[key] = false;
