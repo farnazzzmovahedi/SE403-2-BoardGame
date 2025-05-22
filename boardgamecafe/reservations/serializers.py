@@ -1,4 +1,5 @@
 # reservations/serializers.py
+from dateutil.parser import parse
 from rest_framework import serializers
 from django.utils import timezone
 from datetime import datetime
@@ -238,9 +239,7 @@ class SessionUpdateSerializer(serializers.Serializer):
     end_date = serializers.DateField(required=False, allow_null=True)
     end_time = serializers.TimeField(required=False, allow_null=True)
     customers = serializers.ListField(
-        child=serializers.DictField(  # Remove required_fields
-            allow_empty=True
-        ),
+        child=serializers.DictField(allow_empty=True),
         required=False,
         default=list
     )
@@ -294,7 +293,6 @@ class SessionUpdateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'customer_id' field"})
 
             try:
-                # Ensure customer_id is an integer
                 customer_id = int(customer_id)
             except (ValueError, TypeError):
                 raise serializers.ValidationError({"customers": f"Customer ID at index {i} must be an integer"})
@@ -304,16 +302,35 @@ class SessionUpdateSerializer(serializers.Serializer):
             except SessionCustomer.DoesNotExist:
                 raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
 
+            # Parse join_time
             join_time = customer_data.get('join_time')
-            if join_time and join_time < session.start_time:
-                raise serializers.ValidationError({"customers": f"Customer {i}'s join time cannot be before session start time"})
+            if join_time:
+                try:
+                    if isinstance(join_time, str):
+                        join_time = parse(join_time)  # Parse ISO 8601 string
+                        if not timezone.is_aware(join_time):
+                            join_time = timezone.make_aware(join_time)
+                    customer_data['join_time'] = join_time
+                    if join_time < session.start_time:
+                        raise serializers.ValidationError({"customers": f"Customer {i}'s join time cannot be before session start time"})
+                except ValueError:
+                    raise serializers.ValidationError({"customers": f"Invalid join_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
 
+            # Parse leave_time
             leave_time = customer_data.get('leave_time')
             if leave_time:
-                if leave_time < (join_time or session.start_time):
-                    raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
-                if customer.leave_time is not None:
-                    raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
+                try:
+                    if isinstance(leave_time, str):
+                        leave_time = parse(leave_time)  # Parse ISO 8601 string
+                        if not timezone.is_aware(leave_time):
+                            leave_time = timezone.make_aware(leave_time)
+                    customer_data['leave_time'] = leave_time
+                    if leave_time < (join_time or session.start_time):
+                        raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
+                    if customer.leave_time is not None:
+                        raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
+                except ValueError:
+                    raise serializers.ValidationError({"customers": f"Invalid leave_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
 
         games = data.get('games', [])
         for game_id in games:
@@ -400,7 +417,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
-                'game_id': cafe_game.game.game_id,  # Fixed as per previous response
+                'game_id': cafe_game.game.game_id,
                 'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
@@ -425,7 +442,6 @@ class SessionUpdateSerializer(serializers.Serializer):
             cafe_game.save()
 
         return response_data
-
 
 class TableSessionSerializer(serializers.ModelSerializer):
     customers_num = serializers.SerializerMethodField()
