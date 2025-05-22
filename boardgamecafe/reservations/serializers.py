@@ -334,6 +334,9 @@ class SessionUpdateSerializer(serializers.Serializer):
         if 'end_time' in self.validated_data and self.validated_data['end_time'] is not None:
             session.end_time = self.validated_data['end_time']
             session.save()
+            table = session.table
+            table.status = TableStatus.objects.get(name="در دسترس")
+            table.save()
 
             if session.reservation:
                 reservation = session.reservation
