@@ -238,9 +238,7 @@ class SessionUpdateSerializer(serializers.Serializer):
     end_date = serializers.DateField(required=False, allow_null=True)
     end_time = serializers.TimeField(required=False, allow_null=True)
     customers = serializers.ListField(
-        child=serializers.DictField(
-            child=serializers.DateTimeField(allow_null=True),  # Use DateTimeField
-            required_fields=['customer_id'],  # Ensure customer_id is required
+        child=serializers.DictField(  # Remove required_fields
             allow_empty=True
         ),
         required=False,
@@ -294,6 +292,12 @@ class SessionUpdateSerializer(serializers.Serializer):
             customer_id = customer_data.get('customer_id')
             if not customer_id:
                 raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'customer_id' field"})
+
+            try:
+                # Ensure customer_id is an integer
+                customer_id = int(customer_id)
+            except (ValueError, TypeError):
+                raise serializers.ValidationError({"customers": f"Customer ID at index {i} must be an integer"})
 
             try:
                 customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
