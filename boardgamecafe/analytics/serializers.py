@@ -26,7 +26,7 @@ class GameUsageSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         try:
-            cafe = Cafe.objects.get(id=data['cafe_id'])
+            cafe = Cafe.objects.get(cafe_id=data['cafe_id'])
         except Cafe.DoesNotExist:
             raise serializers.ValidationError({"cafe_id": "Cafe not found"})
 
