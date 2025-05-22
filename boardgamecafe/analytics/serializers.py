@@ -22,7 +22,7 @@ class GameUsageSerializer(serializers.ModelSerializer):
             'game_name',
             'usage_date',
         ]
-        read_only_fields = ['game_usage_id', 'created_at']
+        read_only_fields = ['game_usage_id']
 
     def validate(self, data):
         try:
