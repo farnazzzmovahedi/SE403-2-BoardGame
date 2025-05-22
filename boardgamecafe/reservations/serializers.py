@@ -323,7 +323,104 @@ class SessionUpdateSerializer(serializers.Serializer):
         self._validated_session = session
         return data
 
-    # The save method remains unchanged
+    def save(self):
+        session = self._validated_session
+        response_data = {
+            "status": "Session updated successfully",
+            "session_id": session.session_id,
+            "updated_customers": [],
+            "assigned_games": [],
+            "unassigned_games": []
+        }
+
+        if 'end_time' in self.validated_data and self.validated_data['end_time'] is not None:
+            session.end_time = self.validated_data['end_time']
+            session.save()
+            table = session.table
+            table.status = TableStatus.objects.get(name="در دسترس")
+            table.save()
+
+            if session.reservation:
+                reservation = session.reservation
+                reservation.status = ReservationStatus.objects.get(name="تکمیل شده")
+                reservation.save()
+
+            SessionCustomer.objects.filter(
+                session=session,
+                leave_time__isnull=True
+            ).update(leave_time=self.validated_data['end_time'])
+
+            table = session.table
+            current_time = timezone.now()
+            active_reservations = Reservation.objects.filter(
+                table=table,
+                start_time__lte=current_time,
+                status__name="رزرو شده"
+            ).exclude(reservation_id=session.reservation_id if session.reservation else None)
+            table.status = TableStatus.objects.get(
+                name="رزرو شده" if active_reservations.exists() else "در دسترس"
+            )
+            table.save()
+
+            response_data["end_time"] = session.end_time
+
+        customers = self.validated_data.get('customers', [])
+        for customer_data in customers:
+            customer = SessionCustomer.objects.get(customer_id=customer_data['customer_id'], session=session)
+            customer.name = customer_data.get('name',
+                                              customer.name) or f"کاربر {SessionCustomer.objects.filter(session=session).count()} ام"
+            customer.join_time = customer_data.get('join_time', customer.join_time)
+            customer.leave_time = customer_data.get('leave_time', customer.leave_time)
+            customer.save()
+            response_data["updated_customers"].append({
+                "customer_id": customer.customer_id,
+                "name": customer.name,
+                "join_time": customer.join_time,
+                "leave_time": customer.leave_time
+            })
+
+        requested_games = set(self.validated_data.get('games', []))
+        current_games = set(sg.cafe_game.cafe_game_id for sg in SessionGame.objects.filter(session=session))
+
+        games_to_assign = requested_games - current_games
+        games_to_unassign = current_games - requested_games
+
+        for game_id in games_to_assign:
+            cafe_game = CafeGame.objects.get(cafe_game_id=game_id)
+            session_game = SessionGame.objects.create(
+                session=session,
+                cafe_game=cafe_game
+            )
+            cafe_game.in_use += 1
+            cafe_game.save()
+            # Create GameUsage record using GameUsageSerializer
+            game_usage_data = {
+                'cafe_id': cafe_game.cafe.cafe_id,
+                'game_id': cafe_game.game.game_id,  # Fixed as per previous response
+                'usage_date': session.start_time
+            }
+            game_usage_serializer = GameUsageSerializer(data=game_usage_data)
+            if game_usage_serializer.is_valid():
+                game_usage_serializer.save()
+            else:
+                raise serializers.ValidationError({"game_usage": game_usage_serializer.errors})
+            response_data["assigned_games"].append({
+                "session_game_id": session_game.session_game_id,
+                "game_name": session_game.cafe_game.game.name
+            })
+
+        for game_id in games_to_unassign:
+            session_game = SessionGame.objects.get(session=session, cafe_game__cafe_game_id=game_id)
+            cafe_game = session_game.cafe_game
+            response_data["unassigned_games"].append({
+                "session_game_id": session_game.session_game_id,
+                "game_name": cafe_game.game.name
+            })
+            session_game.delete()
+            cafe_game.in_use -= 1
+            cafe_game.save()
+
+        return response_data
 
 
 class TableSessionSerializer(serializers.ModelSerializer):
