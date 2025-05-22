@@ -1,18 +1,13 @@
 <template>
   <div>
-    <div class="flex justify-end mb-4">
-      <el-button type="primary" @click="openAddSessionModal">
-        <Icon name="material-symbols:add" class="ml-1" />
-        افزودن سشن جدید
-      </el-button>
-    </div>
-
     <AddSessionModal
       v-model="showAddSessionModal"
       :loading="loading"
       :form="addSessionForm"
       @submit="submitSession"
     />
+
+    <EditSessionModal />
 
     <el-table
       border
@@ -50,20 +45,33 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="بازی‌ها">
+      <el-table-column prop="games" label="بازی‌ها" width="200">
         <template #default="{ row }">
-          <div class="flex flex-col gap-1">
-            <span v-for="game in row.games" :key="game.cafe_game_id">
-              {{ game.name }}
-            </span>
-          </div>
+          <el-popover
+            placement="top"
+            :width="300"
+            trigger="hover"
+          >
+            <template #reference>
+              <el-tag type="info" class="cursor-pointer">
+                {{ row.games?.length || 0 }} بازی
+              </el-tag>
+            </template>
+            <div class="games-popover">
+              <el-card v-for="game in row.games" :key="game.cafe_game_id" class="mb-2">
+                <div class="flex justify-between items-center">
+                  <span>{{ game.name }}</span>
+                </div>
+              </el-card>
+            </div>
+          </el-popover>
         </template>
       </el-table-column>
 
       <el-table-column label="وضعیت">
         <template #default="{ row }">
           <el-tag :type="row.end_time ? 'success' : 'primary'">
-            {{ row.end_time ? 'تکمیل شده' : 'فعال' }}
+            {{ row.end_time ? "تکمیل شده" : "فعال" }}
           </el-tag>
         </template>
       </el-table-column>
@@ -105,6 +113,9 @@
 import { onMounted, computed } from "vue";
 import type { SessionListItem } from "~/types/api";
 import { useSession } from "~/composables/useSession";
+import { useAuth } from "~/composables/useAuth";
+import { ElMessageBox } from "element-plus";
+import EditSessionModal from "~/components/EditSessionModal.vue";
 
 const {
   addSessionForm,
@@ -113,12 +124,17 @@ const {
   submitSession,
   loading,
   completeSession,
+  deleteSession,
   sessions,
   fetchSessions,
+  openEditSessionModal
 } = useSession();
+
+const { authInit } = useAuth();
 
 // Sort sessions: active ones first, then completed ones
 const sortedSessions = computed(() => {
+  if (!sessions.value) return [];
   return [...sessions.value].sort((a, b) => {
     // If both are active or both are completed, maintain original order
     if ((a.end_time && b.end_time) || (!a.end_time && !b.end_time)) {
@@ -130,11 +146,16 @@ const sortedSessions = computed(() => {
 });
 
 const getRowClassName = ({ row }: { row: SessionListItem }) => {
-  return row.end_time ? 'success-row' : '';
+  return row.end_time ? "success-row" : "";
 };
 
-onMounted(() => {
-  fetchSessions();
+onMounted(async () => {
+  try {
+    await authInit();
+    await fetchSessions();
+  } catch (error) {
+    console.error('Error initializing session table:', error);
+  }
 });
 
 const handleComplete = async (row: SessionListItem) => {
@@ -142,11 +163,26 @@ const handleComplete = async (row: SessionListItem) => {
 };
 
 const handleEdit = (row: SessionListItem) => {
-  console.log("Edit session:", row);
+  openEditSessionModal(row.session_id);
 };
 
-const handleDelete = (id: number) => {
-  console.log("Delete session:", id);
+const handleDelete = async (id: number) => {
+  try {
+    await ElMessageBox.confirm(
+      'آیا از حذف این سشن اطمینان دارید؟',
+      'هشدار',
+      {
+        confirmButtonText: 'بله',
+        cancelButtonText: 'خیر',
+        type: 'warning',
+      }
+    );
+    await deleteSession(id);
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('Error deleting session:', error);
+    }
+  }
 };
 </script>
 
@@ -156,5 +192,26 @@ const handleDelete = (id: number) => {
 }
 .el-table .success-row {
   --el-table-tr-bg-color: var(--el-color-success-light-9);
+}
+</style>
+
+<style scoped>
+.games-popover {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.games-popover :deep(.el-card) {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.games-popover :deep(.el-card:hover) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.games-popover :deep(.el-card__body) {
+  padding: 8px 12px;
 }
 </style>

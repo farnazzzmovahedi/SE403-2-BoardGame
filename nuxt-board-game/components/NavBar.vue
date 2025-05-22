@@ -65,7 +65,11 @@
       <button
         v-if="isManagementPage"
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-md"
-        @click="openAddReservationModal"
+        @click="
+          activeTab === 'sessions'
+            ? openAddSessionModal()
+            : openAddReservationModal()
+        "
       >
         <Icon name="material-symbols:add-circle-rounded" size="30" />
       </button>
@@ -155,10 +159,12 @@ import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { useRouter } from "vue-router";
 
-
 import { useSearchQuery } from "~/composables/useSearchQuery";
 import { useAuth } from "~/composables/useAuth";
+import { useManagement } from "~/composables/useManagement";
+import { useSession } from "~/composables/useSession";
 
+const { activeTab } = useManagement();
 // State and composables
 const { searchQuery } = useSearchQuery();
 const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
@@ -234,5 +240,5 @@ const navigateToSettings = () => {
 import { useReservation } from "~/composables/useReservation";
 
 const { openAddReservationModal } = useReservation();
-
+const { openAddSessionModal } = useSession();
 </script>

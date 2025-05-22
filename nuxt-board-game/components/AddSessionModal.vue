@@ -14,12 +14,14 @@
               placeholder="انتخاب رزرو"
               clearable
               @change="handleReservationSelect"
+              class="w-full"
             >
               <el-option
                 v-for="reservation in reservations"
                 :key="reservation.reservation_id"
-                :label="`${reservation.customer_name} - ${reservation.start_date} ${reservation.start_time}`"
+                :label="`${reservation.customer_name} - میز ${reservation.table_number} (${reservation.number_of_people} نفر)`"
                 :value="reservation"
+                class="text-gray-900"
               />
             </el-select>
           </el-form-item>
@@ -39,18 +41,39 @@
           </el-form-item>
 
           <el-form-item label="بازی‌ها">
-            <el-select
-              v-model="selectedGames"
-              multiple
-              placeholder="انتخاب بازی‌ها"
+            <el-autocomplete
+              v-model="searchQuery"
+              :fetch-suggestions="querySearch"
+              placeholder="جستجوی بازی..."
+              class="w-full"
+              @select="handleGameSelect"
+              clearable
             >
-              <el-option
-                v-for="game in gameList"
-                :key="game.cafe_game_id"
-                :label="game.game_detail.name"
-                :value="game.cafe_game_id"
-              />
-            </el-select>
+              <template #default="{ item }">
+                <div class="flex justify-between items-center w-full">
+                  <span>{{ item.game_detail.name }}</span>
+                  <span class="text-sm" :class="{
+                    'text-green-700': item.count - item.in_use > 0,
+                    'text-red-700': item.count - item.in_use === 0
+                  }">
+                    موجودی: {{ item.count - item.in_use }} از {{ item.count }}
+                  </span>
+                </div>
+              </template>
+            </el-autocomplete>
+            
+            <!-- نمایش بازی‌های انتخاب شده -->
+            <div class="mt-2 flex flex-wrap gap-2">
+              <el-tag
+                v-for="gameId in selectedGames"
+                :key="gameId"
+                closable
+                @close="removeGame(gameId)"
+                class="mb-1"
+              >
+                {{ getGameName(gameId) }}
+              </el-tag>
+            </div>
           </el-form-item>
 
           <el-form-item label="تاریخ و ساعت شروع">
@@ -90,23 +113,57 @@
       </div>
 
       <div
-        class="bg-gray-100 p-3 rounded-md flex-1 h-[425px] overflow-y-scroll"
+        class="bg-gray-100 p-3 rounded-md flex-1 h-[600px] overflow-y-scroll"
       >
-        <h4 class="font-bold mb-2">لیست میزها</h4>
-        <div class="grid grid-cols-2 gap-2">
-          <div
-            v-for="table in tables"
-            :key="table.table_id"
-            class="p-2 rounded-md border"
-            :class="{
-              'bg-green-100 border-green-500': table.status === 'در دسترس',
-              'bg-red-100 border-red-500': table.status === 'در حال استفاده',
-              'bg-yellow-100 border-yellow-500': table.status === 'رزرو شده',
-            }"
-          >
-            <p>میز: {{ table.table_number }}</p>
-            <p>ظرفیت: {{ table.capacity }}</p>
-            <p>وضعیت: {{ table.status }}</p>
+        <!-- لیست میزها -->
+        <div class="mb-6">
+          <h4 class="font-bold mb-2">لیست میزها</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div
+              v-for="table in tables"
+              :key="table.table_id"
+              class="p-2 rounded-md border"
+              :class="{
+                'bg-green-100 border-green-500': table.status === 'در دسترس',
+                'bg-red-100 border-red-500': table.status === 'در حال استفاده',
+                'bg-yellow-100 border-yellow-500': table.status === 'رزرو شده',
+              }"
+            >
+              <p>میز: {{ table.table_number }}</p>
+              <p>ظرفیت: {{ table.capacity }}</p>
+              <p>
+                وضعیت: 
+                <span :class="{
+                  'text-green-700': table.status === 'در دسترس',
+                  'text-red-700': table.status === 'در حال استفاده',
+                  'text-yellow-700': table.status === 'رزرو شده'
+                }">{{ table.status }}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- لیست بازی‌ها -->
+        <div>
+          <h4 class="font-bold mb-2">لیست بازی‌ها</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div
+              v-for="game in gameList"
+              :key="game.cafe_game_id"
+              class="p-2 rounded-md border"
+              :class="{
+                'bg-green-100 border-green-500': game.count - game.in_use > 0,
+                'bg-red-100 border-red-500': game.count - game.in_use === 0
+              }"
+            >
+              <p class="font-medium">{{ game.game_detail.name }}</p>
+              <p class="text-sm" :class="{
+                'text-green-700': game.count - game.in_use > 0,
+                'text-red-700': game.count - game.in_use === 0
+              }">
+                موجودی: {{ game.count - game.in_use }} از {{ game.count }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -122,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from "vue";
+import { onMounted, ref, computed, watch } from "vue";
 import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
@@ -143,11 +200,13 @@ const tables = ref<TableInfo[]>([]);
 const gameList = ref<GameItemResponse[]>([]);
 const selectedGames = ref<number[]>([]);
 const reservations = ref<ReservationListItem[]>([]);
-const selectedReservation = ref<ReservationListItem | null>(null);
+const selectedReservation = ref<ReservationListItem | undefined>(undefined);
 
 const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
+
+const searchQuery = ref('');
 
 const fetchReservations = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
@@ -220,6 +279,35 @@ const fetchGames = async () => {
   setGames(gameList.value);
 };
 
+// جستجو در لیست بازی‌ها
+const querySearch = (queryString: string, cb: (data: GameItemResponse[]) => void) => {
+  const results = queryString
+    ? gameList.value.filter(game => 
+        game.game_detail.name.toLowerCase().includes(queryString.toLowerCase())
+      )
+    : gameList.value;
+  cb(results);
+};
+
+// انتخاب بازی
+const handleGameSelect = (game: GameItemResponse) => {
+  if (!selectedGames.value.includes(game.cafe_game_id)) {
+    selectedGames.value.push(game.cafe_game_id);
+  }
+  searchQuery.value = '';
+};
+
+// حذف بازی از لیست انتخاب شده
+const removeGame = (gameId: number) => {
+  selectedGames.value = selectedGames.value.filter(id => id !== gameId);
+};
+
+// دریافت نام بازی از روی ID
+const getGameName = (gameId: number) => {
+  const game = gameList.value.find(g => g.cafe_game_id === gameId);
+  return game ? game.game_detail.name : '';
+};
+
 const handleSubmit = async () => {
   if (!addSessionForm.value.table_id || !addSessionForm.value.start_date || !addSessionForm.value.start_time ) {
     ElMessage.warning("لطفاً تمام فیلدهای ضروری را پر کنید");
@@ -237,6 +325,30 @@ const handleSubmit = async () => {
 
   await submitSession(sessionData);
 };
+
+// تنظیم تاریخ و ساعت فعلی
+const setCurrentDateTime = () => {
+  const now = new Date();
+  
+  // تنظیم تاریخ به فرمت YYYY-MM-DD
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  addSessionForm.value.start_date = `${year}-${month}-${day}`;
+  
+  // تنظیم ساعت به فرمت HH:mm:ss
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  addSessionForm.value.start_time = `${hours}:${minutes}:${seconds}`;
+};
+
+// تنظیم تاریخ و ساعت فعلی هنگام باز شدن مودال
+watch(showAddSessionModal, (newValue) => {
+  if (newValue) {
+    setCurrentDateTime();
+  }
+});
 
 onMounted(async () => {
   await Promise.all([fetchTables(), fetchGames(), fetchReservations()]);

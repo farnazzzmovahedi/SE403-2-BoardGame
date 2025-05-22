@@ -128,3 +128,30 @@ export type ReservationListItem = {
   number_of_people: number;
   status: string;
 };
+
+export interface SessionCustomer {
+  customer_id: number;
+  name: string | null;
+  join_time: string;
+  leave_time: string | null;
+}
+
+export interface SessionDetailResponse {
+  session_id: number;
+  table_id: number;
+  table_number: number;
+  start_date: string;
+  start_time: string;
+  end_date: string | null;
+  end_time: string | null;
+  customers: SessionCustomer[];
+  games: number[];
+}
+
+export interface UpdateSessionRequest {
+  end_date?: string;
+  end_time?: string;
+  customers: SessionCustomer[];
+  games: number[];
+}
+
