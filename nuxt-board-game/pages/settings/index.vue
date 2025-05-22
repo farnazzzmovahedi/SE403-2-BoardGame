@@ -1,6 +1,6 @@
 <!-- pages/settings.vue -->
 <template>
-  <div class="p-6 w-1/3 mx-auto">
+  <div class="w-1/3 mx-auto">
     <SettingsForm />
   </div>
 </template>

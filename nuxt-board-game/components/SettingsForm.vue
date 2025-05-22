@@ -56,6 +56,29 @@
         </el-input>
       </el-form-item>
 
+      <!-- Username field -->
+      <el-form-item label="نام کاربری">
+        <el-input
+          v-model="form.username"
+          :disabled="!isEditing.username"
+          placeholder="نام کاربری شما"
+          autocomplete="off"
+        >
+          <template #suffix>
+            <el-element
+              @click="toggleEdit('username')"
+              class="cursor-pointer flex items-center justify-center ml-6"
+            >
+              <Icon
+                class="text-[#A8ABB2]"
+                size="25"
+                name="material-symbols:ink-pen-sharp"
+              ></Icon>
+            </el-element>
+          </template>
+        </el-input>
+      </el-form-item>
+
       <!-- Email field -->
       <el-form-item label="ایمیل">
         <el-input
@@ -138,6 +161,8 @@ const router = useRouter();
 
 const form = ref({
   name: "",
+  lastName: "",
+  username: "", // اضافه کردن username به فرم
   email: "",
   password: "",
 });
@@ -146,6 +171,7 @@ const form = ref({
 const isEditing = ref({
   name: false,
   lastName: false,
+  username: false, // اضافه کردن username به حالت ویرایش
   email: false,
   password: false,
 });
@@ -160,6 +186,7 @@ watchEffect(() => {
   if (user.value) {
     form.value.name = user.value.first_name || "";
     form.value.lastName = user.value.last_name || "";
+    form.value.username = user.value.username || ""; // پر کردن فیلد username
     form.value.email = user.value.email || "";
     form.value.password = ""; // Password is not pre-filled
   }
@@ -173,26 +200,27 @@ const save = async () => {
       console.error("توکن یافت نشد");
       return;
     }
-    
+
     const config = useRuntimeConfig();
     const apiBase = config.public.apiBase;
-    
+
     const userData = {
       first_name: form.value.name,
       last_name: form.value.lastName,
+      username: form.value.username, // اضافه کردن username به داده‌های ارسالی
       email: form.value.email,
     };
-    
+
     // Only include password if it's been changed
     if (form.value.password) {
       userData.password = form.value.password;
     }
-    
+
     const { data, error } = await useFetch(`${apiBase}me/`, {
       method: "PUT",
-      headers: { 
+      headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(userData),
     });
@@ -201,7 +229,7 @@ const save = async () => {
       ElMessage.error("خطا در بروزرسانی اطلاعات: " + (error.value.message || ""));
     } else {
       ElMessage.success("اطلاعات با موفقیت بروزرسانی شد");
-      
+
       // Update local user state with the new data
       if (data.value) {
         // Update the user in the auth store
@@ -209,23 +237,28 @@ const save = async () => {
           ...user.value,
           first_name: userData.first_name,
           last_name: userData.last_name,
-          email: userData.email
+          username: userData.username, // به‌روزرسانی username
+          email: userData.email,
         };
-        
+
         // Also update in localStorage to persist changes
         if (localStorage.getItem("user")) {
           const storedUser = JSON.parse(localStorage.getItem("user"));
-          localStorage.setItem("user", JSON.stringify({
-            ...storedUser,
-            first_name: userData.first_name,
-            last_name: userData.last_name,
-            email: userData.email
-          }));
+          localStorage.setItem(
+            "user",
+            JSON.stringify({
+              ...storedUser,
+              first_name: userData.first_name,
+              last_name: userData.last_name,
+              username: userData.username, // به‌روزرسانی username در localStorage
+              email: userData.email,
+            })
+          );
         }
       }
-      
+
       // Reset editing state
-      Object.keys(isEditing.value).forEach(key => {
+      Object.keys(isEditing.value).forEach((key) => {
         isEditing.value[key] = false;
       });
     }
