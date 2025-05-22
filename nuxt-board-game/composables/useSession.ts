@@ -313,12 +313,17 @@ export function useSession() {
 
   const setCustomerLeaveTime = (customerId: number) => {
     const now = new Date();
-    const leaveTime = now.toLocaleTimeString("en-US", {
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
+    
+    // Format with local time values but in ISO-like format
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    
+    // Create ISO-like format with local time
+    const leaveTime = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}Z`;
     
     editSessionForm.value.customers = editSessionForm.value.customers.map(customer => {
       if (customer.customer_id === customerId) {

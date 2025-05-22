@@ -110,7 +110,7 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
-                'game_id': cafe_game.cafe_game_id,
+                'game_id': cafe_game.game.game_id,
                 'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
@@ -407,7 +407,7 @@ class SessionUpdateSerializer(serializers.Serializer):
         games_to_unassign = current_games - requested_games
 
         for game_id in games_to_assign:
-            cafe_game = CafeGame.objects.get(cafe_game_id=game_id)
+            cafe_game = CafeGame.objects.get(cafe_game_id=game_id, cafe=session.table.cafe)
             session_game = SessionGame.objects.create(
                 session=session,
                 cafe_game=cafe_game

@@ -205,7 +205,7 @@ const searchGames = (query: string, callback: (results: any[]) => void) => {
   callback(results);
 };
 
-const handleGameSelect = (item: GameItemResponse) => {
+const handleGameSelect = (item: any) => {
   if (!editSessionForm.value.games.includes(item.cafe_game_id)) {
     editSessionForm.value.games.push(item.cafe_game_id);
   }
@@ -230,12 +230,23 @@ const formatDateTime = (dateTimeStr: string) => {
   if (!dateTimeStr) return "";
 
   try {
-    // If it's already in the format we want, just return it
+    // Handle ISO 8601 format (e.g., "2025-05-22T23:29:34Z")
+    if (dateTimeStr.includes("T") && dateTimeStr.includes("Z")) {
+      const date = new Date(dateTimeStr);
+      return date.toLocaleTimeString("en-US", {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+    }
+    
+    // For old format that already includes colons
     if (dateTimeStr.includes(":")) {
       return dateTimeStr;
     }
 
-    // If it's in ISO format, convert it
+    // Fallback for any other format
     const date = new Date(dateTimeStr);
     return date.toLocaleTimeString("en-US", {
       hour12: false,
