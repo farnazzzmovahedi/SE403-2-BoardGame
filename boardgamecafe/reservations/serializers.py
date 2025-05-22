@@ -443,6 +443,7 @@ class SessionUpdateSerializer(serializers.Serializer):
 
         return response_data
 
+
 class TableSessionSerializer(serializers.ModelSerializer):
     customers_num = serializers.SerializerMethodField()
     games = serializers.SerializerMethodField()
