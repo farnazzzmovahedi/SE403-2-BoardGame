@@ -396,7 +396,7 @@ class SessionUpdateSerializer(serializers.Serializer):
                 # افزودن مشتری جدید
                 customer = SessionCustomer.objects.create(
                     session=session,
-                    name=customer_data.get('name'),
+                    name=customer_data.get('name') or f"کاربر {SessionCustomer.objects.filter(session=session).count()} ام",
                     join_time=customer_data.get('join_time'),
                     leave_time=customer_data.get('leave_time')
                 )
