@@ -5,6 +5,9 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ViewSet
+
+from reservations.models import Reservation
+from reservations.serializers import ReservationSerializer
 from .models import Cafe, CafeGame, Table
 from .permissions import IsCafeOwner
 from .serializers import CafeGameSerializer, AddNewGameToCafeSerializer, CafeGameEditSerializer, TableSerializer, \
@@ -14,6 +17,7 @@ from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from games.serializers import GameSerializer
 from .swagger_schemas import add_new_game_request_schema, update_game_schema, table_create_schema
+from django.utils.timezone import now
 
 
 class CafeGameViewSet(viewsets.ViewSet):
@@ -101,6 +105,30 @@ class TableViewSet(viewsets.ViewSet):
 
         tables = Table.objects.filter(cafe=cafe)
         serializer = TableSerializer(tables, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['get'], url_path='reservations/upcoming')
+    def upcoming_reservations(self, request, pk=None):
+        user = request.user
+        if not user.cafe:
+            return Response({"error": "کافه‌ای برای این کاربر ثبت نشده است."}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            table = Table.objects.get(pk=pk, cafe=user.cafe)
+        except Table.DoesNotExist:
+            return Response({"error": "میزی با این مشخصات یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+        today = now().date()
+        reservation = Reservation.objects.filter(
+            table=table,
+            start_time__date__gte=today,
+            status__name__in=['رزرو شده', 'تکمیل شده']
+        ).order_by('start_time').first()
+
+        if not reservation:
+            return Response({"detail": "رزروی آینده‌ای یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
+
+        serializer = ReservationSerializer(reservation)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @swagger_auto_schema(
