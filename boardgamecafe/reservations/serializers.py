@@ -329,8 +329,6 @@ class SessionUpdateSerializer(serializers.Serializer):
                     customer_data['leave_time'] = leave_time
                     if leave_time < (join_time or session.start_time):
                         raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
-                    if customer_id and customer.leave_time is not None:
-                        raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
                 except ValueError:
                     raise serializers.ValidationError({"customers": f"Invalid leave_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
 
