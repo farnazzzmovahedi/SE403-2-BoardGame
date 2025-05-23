@@ -115,10 +115,10 @@ class SessionViewSet(viewsets.ViewSet):
                     items=openapi.Schema(
                         type=openapi.TYPE_OBJECT,
                         properties={
-                            'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER),
-                            'name': openapi.Schema(type=openapi.TYPE_STRING, nullable=True),
-                            'join_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time'),
-                            'leave_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time', nullable=True)
+                            'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER, description='Customer ID (omit for new customers)', nullable=True),
+                            'name': openapi.Schema(type=openapi.TYPE_STRING, description='Customer name (required for new customers)', nullable=True),
+                            'join_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time', description='Join time in ISO 8601 format (required for new customers)'),
+                            'leave_time': openapi.Schema(type=openapi.TYPE_STRING, format='date-time', description='Leave time in ISO 8601 format', nullable=True)
                         }
                     )
                 ),
@@ -137,7 +137,7 @@ class SessionViewSet(viewsets.ViewSet):
                         "status": openapi.Schema(type=openapi.TYPE_STRING),
                         "session_id": openapi.Schema(type=openapi.TYPE_INTEGER),
                         "end_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", nullable=True),
-                        "updated_customers": openapi.Schema(
+                        "customers": openapi.Schema(
                             type=openapi.TYPE_ARRAY,
                             items=openapi.Schema(
                                 type=openapi.TYPE_OBJECT,
@@ -178,7 +178,7 @@ class SessionViewSet(viewsets.ViewSet):
         }
     )
     def update(self, request, pk=None):
-        """Update session, customers, and games with separate end_date and end_time"""
+        """Update session, customers, and games with separate end_date and end_time, and add or update customers"""
         serializer = SessionUpdateSerializer(
             data=request.data,
             context={'request': request, 'session_id': pk}
