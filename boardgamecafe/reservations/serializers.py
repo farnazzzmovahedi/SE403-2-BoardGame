@@ -107,7 +107,6 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             )
             cafe_game.in_use += 1
             cafe_game.save()
-            # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
                 'game_id': cafe_game.cafe_game_id,
@@ -289,18 +288,21 @@ class SessionUpdateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"customers": f"Customer at index {i} must be a dictionary"})
 
             customer_id = customer_data.get('customer_id')
-            if not customer_id:
-                raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'customer_id' field"})
-
-            try:
-                customer_id = int(customer_id)
-            except (ValueError, TypeError):
-                raise serializers.ValidationError({"customers": f"Customer ID at index {i} must be an integer"})
-
-            try:
-                customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
-            except SessionCustomer.DoesNotExist:
-                raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
+            if customer_id:
+                # ویرایش مشتری موجود
+                try:
+                    customer_id = int(customer_id)
+                    customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
+                except (ValueError, TypeError):
+                    raise serializers.ValidationError({"customers": f"Customer ID at index {i} must be an integer"})
+                except SessionCustomer.DoesNotExist:
+                    raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
+            else:
+                # افزودن مشتری جدید
+                if not customer_data.get('name'):
+                    raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'name' field for new customers"})
+                if not customer_data.get('join_time'):
+                    raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'join_time' field for new customers"})
 
             # Parse join_time
             join_time = customer_data.get('join_time')
@@ -327,7 +329,7 @@ class SessionUpdateSerializer(serializers.Serializer):
                     customer_data['leave_time'] = leave_time
                     if leave_time < (join_time or session.start_time):
                         raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
-                    if customer.leave_time is not None:
+                    if customer_id and customer.leave_time is not None:
                         raise serializers.ValidationError({"customers": f"Customer {customer_id} has already left the session"})
                 except ValueError:
                     raise serializers.ValidationError({"customers": f"Invalid leave_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
@@ -349,7 +351,7 @@ class SessionUpdateSerializer(serializers.Serializer):
         response_data = {
             "status": "Session updated successfully",
             "session_id": session.session_id,
-            "updated_customers": [],
+            "customers": [],
             "assigned_games": [],
             "unassigned_games": []
         }
@@ -387,13 +389,23 @@ class SessionUpdateSerializer(serializers.Serializer):
 
         customers = self.validated_data.get('customers', [])
         for customer_data in customers:
-            customer = SessionCustomer.objects.get(customer_id=customer_data['customer_id'], session=session)
-            customer.name = customer_data.get('name',
-                                              customer.name) or f"کاربر {SessionCustomer.objects.filter(session=session).count()} ام"
-            customer.join_time = customer_data.get('join_time', customer.join_time)
-            customer.leave_time = customer_data.get('leave_time', customer.leave_time)
+            customer_id = customer_data.get('customer_id')
+            if customer_id:
+                # ویرایش مشتری موجود
+                customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
+                customer.name = customer_data.get('name', customer.name) or f"کاربر {SessionCustomer.objects.filter(session=session).count()} ام"
+                customer.join_time = customer_data.get('join_time', customer.join_time)
+                customer.leave_time = customer_data.get('leave_time', customer.leave_time)
+            else:
+                # افزودن مشتری جدید
+                customer = SessionCustomer.objects.create(
+                    session=session,
+                    name=customer_data.get('name'),
+                    join_time=customer_data.get('join_time'),
+                    leave_time=customer_data.get('leave_time')
+                )
             customer.save()
-            response_data["updated_customers"].append({
+            response_data["customers"].append({
                 "customer_id": customer.customer_id,
                 "name": customer.name,
                 "join_time": customer.join_time,
@@ -414,10 +426,9 @@ class SessionUpdateSerializer(serializers.Serializer):
             )
             cafe_game.in_use += 1
             cafe_game.save()
-            # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
-                'game_id': cafe_game.cafe_game_id,  # Fixed to use cafe_game_id
+                'game_id': cafe_game.cafe_game_id,
                 'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
