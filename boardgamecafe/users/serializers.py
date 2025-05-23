@@ -1,4 +1,3 @@
-# users/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -6,6 +5,7 @@ from django.core.exceptions import ValidationError
 
 from cafe.serializers import CafeSerializer
 from users.models import User
+from django.contrib.auth import password_validation
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -44,6 +44,26 @@ class UserSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True)
+    new_password = serializers.CharField(required=True)
+    confirm_new_password = serializers.CharField(required=True)
+
+    def validate_old_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("Old password is not correct")
+        return value
+
+    def validate(self, attrs):
+        new_password = attrs.get('new_password')
+        confirm_new_password = attrs.get('confirm_new_password')
+        if new_password != confirm_new_password:
+            raise serializers.ValidationError({"confirm_new_password": "Password confirmation does not match"})
+        password_validation.validate_password(new_password, self.context['request'].user)
+        return attrs
 
 
 class EmployeeWriteSerializer(serializers.ModelSerializer):
