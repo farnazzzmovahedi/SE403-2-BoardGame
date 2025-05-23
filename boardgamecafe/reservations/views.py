@@ -1,4 +1,5 @@
 # reservations/view.py
+from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework.viewsets import GenericViewSet
@@ -6,8 +7,8 @@ from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from cafe.models import Table
-from .models import Reservation, Session, SessionCustomer
+from cafe.models import Table, TableStatus
+from .models import Reservation, Session, SessionCustomer, SessionGame, ReservationStatus
 from .serializers import ReservationSerializer, SessionUpdateSerializer, SessionListSerializer, SessionCreateSerializer, \
     SessionDetailSerializer, TableSessionSerializer
 from .swagger_schemas import reservation_create_schema, reservation_update_schema
@@ -350,6 +351,105 @@ class SessionViewSet(viewsets.ViewSet):
         sessions = Session.objects.filter(table=table, end_time=None)
         serializer = TableSessionSerializer(sessions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @swagger_auto_schema(
+        responses={
+            204: openapi.Response(
+                description="Session successfully deleted",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "message": openapi.Schema(type=openapi.TYPE_STRING, description="Confirmation message")
+                    }
+                )
+            ),
+            400: openapi.Response(
+                description="User is not associated with any cafe",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "error": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            ),
+            401: openapi.Response(
+                description="Unauthorized",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "detail": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            ),
+            404: openapi.Response(
+                description="Session not found or doesn't belong to your cafe",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "error": openapi.Schema(type=openapi.TYPE_STRING)
+                    }
+                )
+            )
+        }
+    )
+    def destroy(self, request, pk=None):
+        """Delete a specific session, its customers, and associated games"""
+        user = request.user
+        cafe = user.cafe
+        if not cafe:
+            return Response(
+                {"error": "User is not associated with any cafe"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            session = Session.objects.get(session_id=pk, table__cafe=cafe)
+        except Session.DoesNotExist:
+            return Response(
+                {"error": "Session not found or doesn't belong to your cafe"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Delete associated SessionCustomer records
+        SessionCustomer.objects.filter(session=session).delete()
+
+        # Delete associated SessionGame records and update CafeGame in_use
+        session_games = SessionGame.objects.filter(session=session)
+        for session_game in session_games:
+            cafe_game = session_game.cafe_game
+            cafe_game.in_use -= 1
+            cafe_game.save()
+        session_games.delete()
+
+        # Update table status
+        table = session.table
+        current_time = timezone.now()
+        active_reservations = Reservation.objects.filter(
+            table=table,
+            start_time__lte=current_time,
+            status__name="رزرو شده"
+        ).exclude(reservation_id=session.reservation_id if session.reservation else None)
+        table.status = TableStatus.objects.get(
+            name="رزرو شده" if active_reservations.exists() else "در دسترس"
+        )
+        table.save()
+
+        # Update reservation status if exists
+        if session.reservation:
+            reservation = session.reservation
+            if session.end_time is None:
+                reservation.status = ReservationStatus.objects.get(name="رزرو شده")
+            else:
+                reservation.status = ReservationStatus.objects.get(name="تکمیل شده")
+            reservation.save()
+
+        # Delete the session
+        session.delete()
+
+        return Response(
+            {"message": "Session successfully deleted."},
+            status=status.HTTP_204_NO_CONTENT
+        )
 
 
 class ReservationViewSet(viewsets.ViewSet):
