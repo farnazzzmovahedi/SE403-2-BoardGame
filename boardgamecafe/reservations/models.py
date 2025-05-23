@@ -21,6 +21,7 @@ class Reservation(models.Model):
     cafe_game = models.ForeignKey('cafe.CafeGame', on_delete=models.CASCADE, null=True, blank=True)
     status = models.ForeignKey(ReservationStatus, on_delete=models.CASCADE, default='رزرو شده')
     created_at = models.DateTimeField(default=timezone.now)
+    alert_sent = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Reservation by {self.customer_name}"

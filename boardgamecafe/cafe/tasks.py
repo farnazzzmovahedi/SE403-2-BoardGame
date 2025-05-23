@@ -14,14 +14,16 @@ def send_upcoming_reservation_alerts():
 
     upcoming_reservations = Reservation.objects.filter(
         start_time__range=(now, alert_time),
-        status__name='رزرو شده'
+        status__name='رزرو شده',
+        alert_sent=False
     )
 
     channel_layer = get_channel_layer()
 
     for reservation in upcoming_reservations:
         logger.info(
-            f"ALARM: Reservation {reservation.reservation_id} for table {reservation.table_id} starts at {reservation.start_time}")
+            f"ALARM: Reservation {reservation.reservation_id} for table {reservation.table_id} starts at {reservation.start_time}"
+        )
         message = {
             "type": "reservation.alert",
             "table_id": reservation.table_id,
@@ -37,3 +39,7 @@ def send_upcoming_reservation_alerts():
                 "message": message
             }
         )
+
+        # Mark as alerted
+        reservation.alert_sent = True
+        reservation.save()
