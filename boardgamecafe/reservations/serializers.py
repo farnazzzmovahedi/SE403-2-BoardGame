@@ -299,8 +299,6 @@ class SessionUpdateSerializer(serializers.Serializer):
                     raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
             else:
                 # افزودن مشتری جدید
-                if not customer_data.get('name'):
-                    raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'name' field for new customers"})
                 if not customer_data.get('join_time'):
                     raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'join_time' field for new customers"})
 
@@ -398,7 +396,7 @@ class SessionUpdateSerializer(serializers.Serializer):
                 # افزودن مشتری جدید
                 customer = SessionCustomer.objects.create(
                     session=session,
-                    name=customer_data.get('name'),
+                    name=customer_data.get('name') or f"کاربر {SessionCustomer.objects.filter(session=session).count()} ام",
                     join_time=customer_data.get('join_time'),
                     leave_time=customer_data.get('leave_time')
                 )
