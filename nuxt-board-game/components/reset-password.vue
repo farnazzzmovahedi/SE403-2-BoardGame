@@ -3,16 +3,15 @@
     <div class="absolute top-12 right-12">
       <button
         class="text-[#2bafa0] w-10 h-10 rounded-full bg-white flex items-center justify-center pl-1"
-        @click="GoToVerifyCode"
+        @click="goToLogin"
       >
         <Icon name="material-symbols:arrow-back-ios-new-rounded" size="30" />
       </button>
     </div>
+
     <div class="flex flex-col items-center">
-      <div>
-        <img src="@/assets/images/logo.png" class="w-32 fill-primary" />
-      </div>
-      <div class="flex flex-col items-center justify-center gap-4 mb-10">
+      <img src="@/assets/images/logo.png" class="w-32" />
+      <div class="flex flex-col items-center gap-4 mb-10">
         <div class="font-semibold text-2xl text-[#000000C2]">تغییر رمز عبور</div>
         <div class="font-light text-grayText">رمز عبور جدید خود را وارد کنید</div>
       </div>
@@ -36,11 +35,11 @@
         >
           <el-input
             class="w-full h-10 !bg-ghostWhite"
-            :style="{ '--el-input-border-radius': '0.7rem' }"
             v-model="form.password"
             type="password"
             show-password
             dir="ltr"
+            :style="{ '--el-input-border-radius': '0.7rem' }"
           />
         </el-form-item>
 
@@ -49,16 +48,16 @@
           prop="confirmPassword"
           :rules="[
             { required: true, message: 'تکرار رمز عبور را وارد کنید', trigger: 'blur' },
-            { validator: validateConfirmPassword, trigger: 'blur' },
+            { validator: validateConfirmPassword, trigger: 'blur' }
           ]"
         >
           <el-input
             class="w-full h-10 !bg-ghostWhite"
-            :style="{ '--el-input-border-radius': '0.7rem' }"
             v-model="form.confirmPassword"
-            dir="ltr"
             type="password"
             show-password
+            dir="ltr"
+            :style="{ '--el-input-border-radius': '0.7rem' }"
           />
         </el-form-item>
 
@@ -78,62 +77,57 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
-import type { FormInstance } from 'element-plus';
+import { ref, reactive } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import type { FormInstance } from "element-plus";
+import { usePasswordResetConfirm } from "~/composables/usePasswordResetConfirm";
 
-// Props
-defineProps<{
-  resetToken: string;
-}>();
+const route = useRoute();
+const router = useRouter();
 
-// Navigation
-const emit = defineEmits<{
-  (e: 'navigate', component: string): void;
-}>();
+const uidb64 = route.params.uidb64 as string;
+const token = route.params.token as string;
 
-// Form state
-const form = reactive<{
-  password: string;
-  confirmPassword: string;
-}>({
-  password: '',
-  confirmPassword: '',
+const form = reactive({
+  password: "",
+  confirmPassword: "",
 });
-
 const formRef = ref<FormInstance | null>(null);
 
-// Use composable
-const { isLoading, resetPassword } = usePasswordReset();
+const { isLoading, confirmPasswordReset } = usePasswordResetConfirm();
 
-// Validation
 const validateConfirmPassword = (
   rule: any,
   value: string,
   callback: (error?: Error) => void
 ) => {
   if (value !== form.password) {
-    callback(new Error('رمز عبور و تکرار آن یکسان نیستند'));
+    callback(new Error("رمز عبور و تکرار آن یکسان نیستند"));
   } else {
     callback();
   }
 };
 
-// Navigation
-const GoToVerifyCode = () => {
-  emit('navigate', 'VerifyCode');
-};
-
-// Submit handler
 const submitForm = async () => {
   if (!formRef.value) return;
 
   formRef.value.validate(async (valid: boolean) => {
     if (!valid) return;
 
-    const success = await resetPassword(resetToken, form.password);
+    const success = await confirmPasswordReset(
+      uidb64,
+      token,
+      form.password,
+      form.confirmPassword
+    );
+
     if (success) {
-      emit('navigate', 'LoginForm');
+      router.push("/login");
     }
   });
+};
+
+const goToLogin = () => {
+  router.push("/login");
 };
 </script>
