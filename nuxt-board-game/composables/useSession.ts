@@ -296,7 +296,6 @@ export function useSession() {
     });
     
     const newCustomer: SessionCustomer = {
-      customer_id: Date.now(),
       name: "",
       join_time: joinTime,
       leave_time: null

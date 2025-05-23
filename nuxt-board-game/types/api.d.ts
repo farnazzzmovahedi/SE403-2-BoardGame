@@ -130,7 +130,7 @@ export type ReservationListItem = {
 };
 
 export interface SessionCustomer {
-  customer_id: number;
+  customer_id?: number| null;
   name: string | null;
   join_time: string;
   leave_time: string | null;
