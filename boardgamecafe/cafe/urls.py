@@ -9,6 +9,5 @@ router.register(r'tables', TableViewSet, basename='cafe-tables')
 router.register(r'', CafeViewSet, basename='cafe')
 
 urlpatterns = [
-    path('me/', UserProfileView.as_view(), name='user-profile'),
     path('', include(router.urls)),
 ]
