@@ -110,7 +110,7 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             # Create GameUsage record using GameUsageSerializer
             game_usage_data = {
                 'cafe_id': cafe_game.cafe.cafe_id,
-                'game_id': cafe_game.game.game_id,
+                'game_id': cafe_game.cafe_game_id,
                 'usage_date': session.start_time
             }
             game_usage_serializer = GameUsageSerializer(data=game_usage_data)
@@ -407,7 +407,7 @@ class SessionUpdateSerializer(serializers.Serializer):
         games_to_unassign = current_games - requested_games
 
         for game_id in games_to_assign:
-            cafe_game = CafeGame.objects.get(cafe_game_id=game_id, cafe=session.table.cafe)
+            cafe_game = CafeGame.objects.get(cafe_game_id=game_id)
             session_game = SessionGame.objects.create(
                 session=session,
                 cafe_game=cafe_game
@@ -442,34 +442,6 @@ class SessionUpdateSerializer(serializers.Serializer):
             cafe_game.save()
 
         return response_data
-
-
-class TableSessionSerializer(serializers.ModelSerializer):
-    customers_num = serializers.SerializerMethodField()
-    games = serializers.SerializerMethodField()
-    start_time = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Session
-        fields = ['customers_num', 'games', 'start_time']
-
-    def get_customers_num(self, obj):
-        return SessionCustomer.objects.filter(
-            session=obj,
-            leave_time__isnull=True
-        ).count()
-
-    def get_games(self, obj):
-        return [
-            {
-                'cafe_game_id': sg.cafe_game.cafe_game_id,
-                'name': sg.cafe_game.game.name
-            }
-            for sg in SessionGame.objects.filter(session=obj)
-        ]
-
-    def get_start_time(self, obj):
-        return obj.start_time.strftime('%H:%M') if obj.start_time else None
 
 
 class ReservationSerializer(serializers.ModelSerializer):
