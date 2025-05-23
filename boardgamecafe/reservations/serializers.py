@@ -389,14 +389,14 @@ class SessionUpdateSerializer(serializers.Serializer):
             if customer_id:
                 # ویرایش مشتری موجود
                 customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
-                customer.name = customer_data.get('name', customer.name) or f"مشتری {SessionCustomer.objects.filter(session=session).count()} ام"
+                customer.name = customer_data.get('name', customer.name) or f"مشتری {SessionCustomer.objects.filter(session=session).count()}"
                 customer.join_time = customer_data.get('join_time', customer.join_time)
                 customer.leave_time = customer_data.get('leave_time', customer.leave_time)
             else:
                 # افزودن مشتری جدید
                 customer = SessionCustomer.objects.create(
                     session=session,
-                    name=customer_data.get('name') or f"مشتری {SessionCustomer.objects.filter(session=session).count()} ام",
+                    name=customer_data.get('name') or f"مشتری {SessionCustomer.objects.filter(session=session).count()}",
                     join_time=customer_data.get('join_time'),
                     leave_time=customer_data.get('leave_time')
                 )
