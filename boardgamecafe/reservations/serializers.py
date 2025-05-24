@@ -532,7 +532,8 @@ class ReservationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'table_id': 'Table is required'})
 
         reserved_status = TableStatus.objects.get(name="رزرو شده")
-        table.status = reserved_status
+        if table.status == TableStatus.objects.get(name="در دسترس"):
+            table.status = reserved_status
         table.save()
 
         validated_data['table'] = table
