@@ -3,10 +3,10 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.decorators import action
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiResponse
 from .models import Invoice, Session
 from .serializers import InvoiceCreateSerializer
 from cafe.permissions import IsCafeOwnerOrEmployee
-
 
 class InvoiceViewSet(viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated, IsCafeOwnerOrEmployee]
@@ -15,8 +15,59 @@ class InvoiceViewSet(viewsets.GenericViewSet):
     def get_serializer_class(self):
         if self.action == 'create_session_invoice':
             return InvoiceCreateSerializer
-        return None  # برای GET نیازی به سریالایزر نداریم
+        return None
 
+    @extend_schema(
+        summary="ایجاد فاکتور جدید برای یک سشن",
+        description="فاکتور قبلی برای سشن مشخص‌شده (در صورت وجود) حذف می‌شود و یک فاکتور جدید ایجاد می‌شود.",
+        parameters=[
+            OpenApiParameter(
+                name='session_id',
+                type=int,
+                location=OpenApiParameter.PATH,
+                description="شناسه سشن برای ایجاد فاکتور"
+            )
+        ],
+        request=InvoiceCreateSerializer,
+        responses={
+            201: OpenApiResponse(
+                description="فاکتور با موفقیت ایجاد شد",
+                response={
+                    'type': 'object',
+                    'properties': {
+                        'invoice_id': {'type': 'integer'},
+                        'session_id': {'type': 'integer'},
+                        'total_amount': {'type': 'number'},
+                        'discount_percent': {'type': 'number'},
+                        'hourly_rate': {'type': 'number'},
+                        'details': {
+                            'type': 'object',
+                            'properties': {
+                                'items': {
+                                    'type': 'array',
+                                    'items': {
+                                        'type': 'object',
+                                        'properties': {
+                                            'customer_name': {'type': 'string'},
+                                            'join_time': {'type': 'string', 'format': 'date-time'},
+                                            'leave_time': {'type': 'string', 'format': 'date-time'},
+                                            'duration_hours': {'type': 'number'},
+                                            'amount': {'type': 'number'}
+                                        }
+                                    }
+                                },
+                                'total_amount': {'type': 'number'},
+                                'discount_percent': {'type': 'number'},
+                                'hourly_rate': {'type': 'number'}
+                            }
+                        }
+                    }
+                }
+            ),
+            400: OpenApiResponse(description="داده‌های ورودی نامعتبر"),
+            404: OpenApiResponse(description="سشن یافت نشد")
+        }
+    )
     @action(detail=False, methods=['post'], url_path='session/(?P<session_id>\d+)')
     def create_session_invoice(self, request, session_id=None):
         # بررسی وجود سشن
@@ -47,6 +98,55 @@ class InvoiceViewSet(viewsets.GenericViewSet):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    @extend_schema(
+        summary="بازیابی فاکتور یک سشن",
+        description="فاکتور مربوط به سشن مشخص‌شده را بازیابی می‌کند.",
+        parameters=[
+            OpenApiParameter(
+                name='session_id',
+                type=int,
+                location=OpenApiParameter.PATH,
+                description="شناسه سشن برای بازیابی فاکتور"
+            )
+        ],
+        responses={
+            200: OpenApiResponse(
+                description="فاکتور با موفقیت بازیابی شد",
+                response={
+                    'type': 'object',
+                    'properties': {
+                        'invoice_id': {'type': 'integer'},
+                        'session_id': {'type': 'integer'},
+                        'total_amount': {'type': 'number'},
+                        'discount_percent': {'type': 'number'},
+                        'hourly_rate': {'type': 'number'},
+                        'details': {
+                            'type': 'object',
+                            'properties': {
+                                'items': {
+                                    'type': 'array',
+                                    'items': {
+                                        'type': 'object',
+                                        'properties': {
+                                            'customer_name': {'type': 'string'},
+                                            'join_time': {'type': 'string', 'format': 'date-time'},
+                                            'leave_time': {'type': 'string', 'format': 'date-time'},
+                                            'duration_hours': {'type': 'number'},
+                                            'amount': {'type': 'number'}
+                                        }
+                                    }
+                                },
+                                'total_amount': {'type': 'number'},
+                                'discount_percent': {'type': 'number'},
+                                'hourly_rate': {'type': 'number'}
+                            }
+                        }
+                    }
+                }
+            ),
+            404: OpenApiResponse(description="سشن یا فاکتور یافت نشد")
+        }
+    )
     @action(detail=False, methods=['get'], url_path='session/(?P<session_id>\d+)')
     def get_session_invoice(self, request, session_id=None):
         # بررسی وجود سشن
