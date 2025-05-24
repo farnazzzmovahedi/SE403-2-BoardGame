@@ -55,9 +55,10 @@ class InvoiceViewSet(viewsets.ViewSet):
             404: "سشن یافت نشد."
         }
     )
-    def create(self, request, id=None):
+    def create(self, request):
         """ایجاد یک فاکتور جدید برای سشن مشخص‌شده"""
-        session = get_object_or_404(Session, session_id=id)
+        session_id = request.data['session_id']
+        session = Session.objects.get(session_id=session_id)
         serializer = InvoiceCreateSerializer(data=request.data)
         if serializer.is_valid():
             Invoice.objects.filter(session=session).delete()
