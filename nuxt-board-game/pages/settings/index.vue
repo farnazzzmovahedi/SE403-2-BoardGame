@@ -1,7 +1,6 @@
 <!-- pages/settings.vue -->
 <template>
-  <div class="settings-page">
-    <!-- <h1 class="text-right text-2xl mb-6">تنظیمات</h1> -->
+  <div class="p-6 w-1/3 mx-auto">
     <SettingsForm />
     <HourlyRate/>
   </div>
@@ -12,7 +11,5 @@ import SettingsForm from '~/components/SettingsForm.vue';
 </script>
 
 <style scoped>
-.settings-page {
-  @apply p-6  max-w-md mx-auto;
-}
+/* No additional styles needed as they are handled by the child components */
 </style>

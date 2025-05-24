@@ -9,6 +9,7 @@ export interface Cafe {
   name: string;
   address: string;
   created_at: string;
+  hourly_rate: number;
 }
 
 export interface UserResponse {
@@ -64,25 +65,93 @@ export type ReservationInfo = {
   table_number: string;
   customer_name: string | null;
   customer_phone: string | null;
-  start_date: string ;
-  start_clock: string ;
+  start_date: string;
+  start_clock: string;
   end_date: string | null;
   end_clock: string | null;
   number_of_people: number | null;
   status: string | null;
   created_date: string | null;
   created_clock: string | null;
+  cafe_game_id: steing | null;
 };
 
-export type ReservationForm = {
-  reservation_id: number | null;
-  table_id: number;
-  customer_name: string | null;
-  customer_phone: string | null;
-  start_time: string | null;
+export type SessionListItem = {
+  session_id: number;
+  table_number: number;
+  cafe_name: string;
+  customers_num: number;
+  start_date: string;
+  start_time: string;
+  end_date: string | null;
   end_time: string | null;
-  number_of_people: number | null;
-  status: string | null;
-  created_at: string | null;
+  games: GameSessionInfo[] | null;
 };
+
+export type GameSessionInfo = {
+  cafe_game_id: integer;
+  name: string;
+};
+
+export type Customer = {
+  name: string;
+  session: SessionInfo;
+  arrive_date: string;
+  arrive_clock: string;
+  exit_date: string;
+  exit_clock: string;
+};
+export type NewEmployeeRequest = {
+  username: string;
+  email: string;
+  password: string;
+  password_confirm: string;
+  first_name: string;
+  last_name: string;
+};
+
+export type CreateSessionRequest = {
+  table_id: number;
+  reservation_id?: number;
+  start_date: string;
+  start_time: string;
+  customer_count: number;
+  games: number[] | null;
+};
+
+export type ReservationListItem = {
+  reservation_id: number;
+  table_number: number;
+  customer_name: string;
+  start_date: string;
+  start_time: string;
+  number_of_people: number;
+  status: string;
+};
+
+export interface SessionCustomer {
+  customer_id?: number| null;
+  name: string | null;
+  join_time: string;
+  leave_time: string | null;
+}
+
+export interface SessionDetailResponse {
+  session_id: number;
+  table_id: number;
+  table_number: number;
+  start_date: string;
+  start_time: string;
+  end_date: string | null;
+  end_time: string | null;
+  customers: SessionCustomer[];
+  games: number[];
+}
+
+export interface UpdateSessionRequest {
+  end_date?: string;
+  end_time?: string;
+  customers: SessionCustomer[];
+  games: number[];
+}
 
