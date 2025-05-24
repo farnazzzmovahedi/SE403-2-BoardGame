@@ -12,6 +12,7 @@ const tableList = ref<TableInfo[]>([]);
 const tableNumber = ref("");
 const capacity = ref<number | null>(null);
 const errorMessage = ref("");
+const tableSessionData = ref(null);
 
 export function useTable() {
   const config = useRuntimeConfig();
@@ -76,6 +77,29 @@ export function useTable() {
     }
 
     tableList.value = data.value ?? [];
+  };
+
+  const fetchTableSession = async (tableId: number) => {
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    if (!token) {
+      return null;
+    }
+
+    const { data, error } = await useFetch(
+      `${config.public.apiBase}tables/${tableId}/session/`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (error.value) {
+      console.error("Error fetching table session:", error.value);
+      return null;
+    }
+
+    return data.value;
   };
 
   const saveTable = async () => {
@@ -180,12 +204,14 @@ export function useTable() {
     tableNumber,
     capacity,
     errorMessage,
+    tableSessionData,
 
     openTableModal,
     openDeleteTableModal,
     closeDeleteTableModal,
     closeTableModal,
     fetchTables,
+    fetchTableSession,
     saveTable,
     deleteTable
   };
