@@ -145,45 +145,6 @@
         </el-button>
       </el-form-item>
     </el-form>
-
-    <!-- Password Change Modal -->
-    <el-dialog
-      v-model="passwordModalVisible"
-      title="تغییر رمز عبور"
-      width="30%"
-      class="rtl"
-      :close-on-click-modal="false"
-    >
-      <el-form :model="passwordForm" label-position="top">
-        <el-form-item label="رمز فعلی">
-          <el-input
-            v-model="passwordForm.currentPassword"
-            type="password"
-            placeholder="رمز فعلی خود را وارد کنید"
-          />
-        </el-form-item>
-        <el-form-item label="رمز جدید">
-          <el-input
-            v-model="passwordForm.newPassword"
-            type="password"
-            placeholder="رمز جدید را وارد کنید"
-          />
-        </el-form-item>
-        <el-form-item label="تایید رمز جدید">
-          <el-input
-            v-model="passwordForm.confirmPassword"
-            type="password"
-            placeholder="رمز جدید را مجدداً وارد کنید"
-          />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="flex justify-between w-full">
-          <el-button @click="passwordModalVisible = false">بستن</el-button>
-          <el-button type="primary" @click="changePassword">ذخیره</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -206,14 +167,6 @@ const form = ref({
   password: "",
 });
 
-// Password modal state
-const passwordModalVisible = ref(false);
-const passwordForm = ref({
-  currentPassword: "",
-  newPassword: "",
-  confirmPassword: "",
-});
-
 // Editing state for each field
 const isEditing = ref({
   name: false,
@@ -227,68 +180,11 @@ const toggleEdit = (field) => {
   isEditing.value[field] = !isEditing.value[field];
 };
 
+const emit = defineEmits(['openPasswordModal']);
+
 // Open password change modal
 const openPasswordModal = () => {
-  passwordForm.value = {
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
-  };
-  passwordModalVisible.value = true;
-};
-
-// Handle password change
-const changePassword = async () => {
-  try {
-    // Validation
-    if (!passwordForm.value.currentPassword) {
-      ElMessage.error("لطفاً رمز فعلی را وارد کنید");
-      return;
-    }
-    
-    if (!passwordForm.value.newPassword) {
-      ElMessage.error("لطفاً رمز جدید را وارد کنید");
-      return;
-    }
-    
-    if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
-      ElMessage.error("رمز جدید و تایید رمز جدید مطابقت ندارند");
-      return;
-    }
-
-    const token = localStorage.getItem("accessToken");
-    if (!token) {
-      console.error("توکن یافت نشد");
-      return;
-    }
-
-    const config = useRuntimeConfig();
-    const apiBase = config.public.apiBase;
-
-    const passwordData = {
-      current_password: passwordForm.value.currentPassword,
-      new_password: passwordForm.value.newPassword,
-    };
-
-    const { data, error } = await useFetch(`${apiBase}me/change-password/`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(passwordData),
-    });
-
-    if (error.value) {
-      ElMessage.error("خطا در تغییر رمز عبور: " + (error.value.message || ""));
-    } else {
-      ElMessage.success("رمز عبور با موفقیت تغییر یافت");
-      passwordModalVisible.value = false;
-    }
-  } catch (err) {
-    console.error("خطای ناگهانی:", err);
-    ElMessage.error("خطای ناگهانی در تغییر رمز عبور");
-  }
+  emit('openPasswordModal');
 };
 
 // Fill form with user data
