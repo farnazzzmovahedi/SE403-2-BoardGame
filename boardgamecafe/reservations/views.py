@@ -401,7 +401,12 @@ class ReservationViewSet(viewsets.ViewSet):
         if not user.cafe:
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
-        reservations = Reservation.objects.filter(table__cafe=user.cafe).order_by('-created_at')
+        now = timezone.now()
+        reservations = Reservation.objects.filter(
+            table__cafe=user.cafe,
+            start_time__gte=now.date()  # include today and future
+        ).order_by('start_time')
+
         if not reservations.exists():
             return Response({"error": "No reservations found for your cafe."}, status=status.HTTP_404_NOT_FOUND)
 
@@ -465,5 +470,12 @@ class ReservationViewSet(viewsets.ViewSet):
             return Response({"error": "Reservation cannot be deleted because it is already completed."},
                             status=status.HTTP_400_BAD_REQUEST)
 
+        table = reservation.table
         reservation.delete()
+
+        # update table status
+        serializer = ReservationSerializer()
+        serializer.update_table_status_if_needed(table)
+
+
         return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)
