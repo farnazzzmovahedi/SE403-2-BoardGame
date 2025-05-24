@@ -1,92 +1,71 @@
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.decorators import action
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema, OpenApiParameter, OpenApiResponse
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from .models import Invoice, Session
 from .serializers import InvoiceCreateSerializer
 from cafe.permissions import IsCafeOwnerOrEmployee
+from .swagger_schemas import invoice_create_schema
 
-class InvoiceViewSet(viewsets.GenericViewSet):
+
+class InvoiceViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated, IsCafeOwnerOrEmployee]
-    queryset = Invoice.objects.all()
 
-    def get_serializer_class(self):
-        if self.action == 'create_session_invoice':
-            return InvoiceCreateSerializer
-        return None
-
-    @extend_schema(
-        summary="ایجاد فاکتور جدید برای یک سشن",
-        description="فاکتور قبلی برای سشن مشخص‌شده (در صورت وجود) حذف می‌شود و یک فاکتور جدید ایجاد می‌شود.",
-        parameters=[
-            OpenApiParameter(
-                name='session_id',
-                type=int,
-                location=OpenApiParameter.PATH,
-                description="شناسه سشن برای ایجاد فاکتور"
-            )
-        ],
-        request=InvoiceCreateSerializer,
+    @swagger_auto_schema(
+        request_body=invoice_create_schema,
         responses={
-            201: OpenApiResponse(
+            201: openapi.Response(
                 description="فاکتور با موفقیت ایجاد شد",
-                response={
-                    'type': 'object',
-                    'properties': {
-                        'invoice_id': {'type': 'integer'},
-                        'session_id': {'type': 'integer'},
-                        'total_amount': {'type': 'number'},
-                        'discount_percent': {'type': 'number'},
-                        'hourly_rate': {'type': 'number'},
-                        'details': {
-                            'type': 'object',
-                            'properties': {
-                                'items': {
-                                    'type': 'array',
-                                    'items': {
-                                        'type': 'object',
-                                        'properties': {
-                                            'customer_name': {'type': 'string'},
-                                            'join_time': {'type': 'string', 'format': 'date-time'},
-                                            'leave_time': {'type': 'string', 'format': 'date-time'},
-                                            'duration_hours': {'type': 'number'},
-                                            'amount': {'type': 'number'}
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "invoice_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه فاکتور"),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه سشن"),
+                        "total_amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ کل"),
+                        "discount_percent": openapi.Schema(type=openapi.TYPE_NUMBER, description="درصد تخفیف"),
+                        "hourly_rate": openapi.Schema(type=openapi.TYPE_NUMBER, description="نرخ ساعتی"),
+                        "details": openapi.Schema(
+                            type=openapi.TYPE_OBJECT,
+                            properties={
+                                "items": openapi.Schema(
+                                    type=openapi.TYPE_ARRAY,
+                                    items=openapi.Schema(
+                                        type=openapi.TYPE_OBJECT,
+                                        properties={
+                                            "customer_name": openapi.Schema(type=openapi.TYPE_STRING, description="نام مشتری"),
+                                            "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", description="زمان ورود"),
+                                            "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", description="زمان خروج", nullable=True),
+                                            "duration_hours": openapi.Schema(type=openapi.TYPE_NUMBER, description="مدت زمان (ساعت)"),
+                                            "amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ")
                                         }
-                                    }
-                                },
-                                'total_amount': {'type': 'number'},
-                                'discount_percent': {'type': 'number'},
-                                'hourly_rate': {'type': 'number'}
+                                    )
+                                ),
+                                "total_amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ کل"),
+                                "discount_percent": openapi.Schema(type=openapi.TYPE_NUMBER, description="درصد تخفیف"),
+                                "hourly_rate": openapi.Schema(type=openapi.TYPE_NUMBER, description="نرخ ساعتی")
                             }
-                        }
+                        )
                     }
-                }
+                )
             ),
-            400: OpenApiResponse(description="داده‌های ورودی نامعتبر"),
-            404: OpenApiResponse(description="سشن یافت نشد")
+            400: "داده‌های ارسال‌شده نامعتبر هستند.",
+            401: "احراز هویت نامعتبر است.",
+            404: "سشن یافت نشد."
         }
     )
-    @action(detail=False, methods=['post'], url_path='session/(?P<session_id>\d+)')
-    def create_session_invoice(self, request, session_id=None):
-        # بررسی وجود سشن
-        session = get_object_or_404(Session, session_id=session_id)
-
-        # اعتبارسنجی داده‌های ورودی با سریالایزر
-        serializer = self.get_serializer(data=request.data)
+    def create(self, request, id=None):
+        """ایجاد یک فاکتور جدید برای سشن مشخص‌شده"""
+        session = get_object_or_404(Session, session_id=id)
+        serializer = InvoiceCreateSerializer(data=request.data)
         if serializer.is_valid():
-            # حذف فاکتور موجود برای این سشن (اگر وجود داشته باشد)
             Invoice.objects.filter(session=session).delete()
-
-            # ایجاد فاکتور جدید
             invoice = Invoice(
                 session=session,
                 discount_percent=serializer.validated_data.get('discount_percent', 0)
             )
             invoice.save()
-
-            # دریافت جزئیات فاکتور
             details = invoice.get_invoice_details()
             return Response({
                 'invoice_id': invoice.invoice_id,
@@ -98,64 +77,50 @@ class InvoiceViewSet(viewsets.GenericViewSet):
             }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    @extend_schema(
-        summary="بازیابی فاکتور یک سشن",
-        description="فاکتور مربوط به سشن مشخص‌شده را بازیابی می‌کند.",
-        parameters=[
-            OpenApiParameter(
-                name='session_id',
-                type=int,
-                location=OpenApiParameter.PATH,
-                description="شناسه سشن برای بازیابی فاکتور"
-            )
-        ],
+    @swagger_auto_schema(
         responses={
-            200: OpenApiResponse(
+            200: openapi.Response(
                 description="فاکتور با موفقیت بازیابی شد",
-                response={
-                    'type': 'object',
-                    'properties': {
-                        'invoice_id': {'type': 'integer'},
-                        'session_id': {'type': 'integer'},
-                        'total_amount': {'type': 'number'},
-                        'discount_percent': {'type': 'number'},
-                        'hourly_rate': {'type': 'number'},
-                        'details': {
-                            'type': 'object',
-                            'properties': {
-                                'items': {
-                                    'type': 'array',
-                                    'items': {
-                                        'type': 'object',
-                                        'properties': {
-                                            'customer_name': {'type': 'string'},
-                                            'join_time': {'type': 'string', 'format': 'date-time'},
-                                            'leave_time': {'type': 'string', 'format': 'date-time'},
-                                            'duration_hours': {'type': 'number'},
-                                            'amount': {'type': 'number'}
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        "invoice_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه فاکتور"),
+                        "session_id": openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه سشن"),
+                        "total_amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ کل"),
+                        "discount_percent": openapi.Schema(type=openapi.TYPE_NUMBER, description="درصد تخفیف"),
+                        "hourly_rate": openapi.Schema(type=openapi.TYPE_NUMBER, description="نرخ ساعتی"),
+                        "details": openapi.Schema(
+                            type=openapi.TYPE_OBJECT,
+                            properties={
+                                "items": openapi.Schema(
+                                    type=openapi.TYPE_ARRAY,
+                                    items=openapi.Schema(
+                                        type=openapi.TYPE_OBJECT,
+                                        properties={
+                                            "customer_name": openapi.Schema(type=openapi.TYPE_STRING, description="نام مشتری"),
+                                            "join_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", description="زمان ورود"),
+                                            "leave_time": openapi.Schema(type=openapi.TYPE_STRING, format="date-time", description="زمان خروج", nullable=True),
+                                            "duration_hours": openapi.Schema(type=openapi.TYPE_NUMBER, description="مدت زمان (ساعت)"),
+                                            "amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ")
                                         }
-                                    }
-                                },
-                                'total_amount': {'type': 'number'},
-                                'discount_percent': {'type': 'number'},
-                                'hourly_rate': {'type': 'number'}
+                                    )
+                                ),
+                                "total_amount": openapi.Schema(type=openapi.TYPE_NUMBER, description="مبلغ کل"),
+                                "discount_percent": openapi.Schema(type=openapi.TYPE_NUMBER, description="درصد تخفیف"),
+                                "hourly_rate": openapi.Schema(type=openapi.TYPE_NUMBER, description="نرخ ساعتی")
                             }
-                        }
+                        )
                     }
-                }
+                )
             ),
-            404: OpenApiResponse(description="سشن یا فاکتور یافت نشد")
+            401: "احراز هویت نامعتبر است.",
+            404: "سشن یا فاکتور یافت نشد."
         }
     )
-    @action(detail=False, methods=['get'], url_path='session/(?P<session_id>\d+)')
-    def get_session_invoice(self, request, session_id=None):
-        # بررسی وجود سشن
-        session = get_object_or_404(Session, session_id=session_id)
-
-        # بازیابی فاکتور برای سشن
-        invoice = get_object_or_404(self.queryset, session=session)
-
-        # دریافت جزئیات فاکتور
+    def retrieve(self, request, id=None):
+        """بازیابی فاکتور برای سشن مشخص‌شده"""
+        session = get_object_or_404(Session, session_id=id)
+        invoice = get_object_or_404(Invoice, session=session)
         details = invoice.get_invoice_details()
         return Response({
             'invoice_id': invoice.invoice_id,
