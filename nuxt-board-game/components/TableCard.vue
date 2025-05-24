@@ -1,21 +1,59 @@
 <template>
   <div
-    class="relative rounded-xl border-2 shadow-md transition-all text-white font-bold"
+    class="relative rounded-xl border-2 shadow-md transition-all text-white font-bold group"
     :class="tableColor"
     :style="{
       width: `${width}px`,
       height: '150px',
     }"
   >
-    <span class="absolute text-gray-400 inset-0 flex items-center justify-center text-lg"
-    :class="textColor">
-      میز شماره {{ table.table_number }}
-    </span>
+    <!-- Table number -->
+    <div class="absolute inset-0 flex items-center justify-center transition-all duration-300">
+      <span 
+        class="text-lg transition-all duration-300 group-hover:opacity-0"
+        :class="textColor">
+        میز شماره {{ table.table_number }}
+      </span>
+      <span 
+        class="absolute text-2xl opacity-0 left-3 top-2 transition-all duration-300 group-hover:opacity-100"
+        :class="textColor">
+        {{ table.table_number }}
+      </span>
+    </div>
+
+    <!-- Table Information -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 z-10">
+      <div v-if="sessionData && sessionData.length > 0" class="transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 w-full px-5">
+        <p class="text-sm mb-2 text-center bg-black/20 py-2 px-3 rounded-md">{{ elapsedTimeString }}</p>
+        
+        <div class="relative">
+          <p class="text-sm mb-2 text-center bg-black/20 py-2 px-3 rounded-md whitespace-nowrap overflow-hidden text-ellipsis max-w-full cursor-pointer" @mouseenter="showGamesPopover = true" @mouseleave="showGamesPopover = false">
+            بازی ها: {{ sessionGamesText }}
+          </p>
+          
+          <!-- Games popover -->
+          <div v-if="showGamesPopover && sessionData[0]?.games?.length > 1" 
+               class="absolute z-20 left-0 right-0 bg-gray-800 rounded-md py-3 px-4 text-sm shadow-lg"
+               @mouseenter="showGamesPopover = true"
+               @mouseleave="showGamesPopover = false">
+            <div class="font-bold border-b border-gray-600 pb-2 mb-2 text-center">لیست بازی ها:</div>
+            <div v-for="(game, index) in sessionData[0].games" :key="index" class="mb-2 px-2 py-1 bg-black/20 rounded-md">
+              {{ game.name }}
+            </div>
+          </div>
+        </div>
+        
+        <p class="text-sm text-center bg-black/20 py-2 px-3 rounded-md">مشتریان: {{ sessionData[0].customers_num }} از {{ table.capacity }} نفر</p>
+      </div>
+      <div v-else class="transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 w-full px-5">
+        <p class="text-sm text-center bg-black/20 py-2 px-3 rounded-md">ظرفیت میز: {{ table.capacity }} نفره</p>
+      </div>
+    </div>
 
     <!-- صندلی‌ها -->
     <template v-for="(seat, index) in seatPositions" :key="index">
       <div
-        class="absolute w-10 h-8  bg-gray-300 rounded-sm"
+        class="absolute w-10 h-8 bg-gray-300 rounded-sm"
         :style="seat"
       />
     </template>
@@ -23,12 +61,21 @@
 </template>
 
 <script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { useTable } from '~/composables/useTable';
+
 const props = defineProps({
   table: {
     type: Object,
     required: true,
   },
 })
+
+const { fetchTableSession } = useTable();
+const sessionData = ref(null);
+const elapsedSeconds = ref(0);
+const intervalId = ref(null);
+const showGamesPopover = ref(false);
 
 const width = computed(() => 200 + props.table.capacity * 20)
 const textColor = computed(() => {
@@ -74,4 +121,72 @@ const seatPositions = computed(() => {
 
   return positions
 })
+
+const elapsedTimeString = computed(() => {
+  if (!sessionData.value || sessionData.value.length === 0) return '';
+  
+  const hours = Math.floor(elapsedSeconds.value / 3600);
+  const minutes = Math.floor((elapsedSeconds.value % 3600) / 60);
+  const seconds = elapsedSeconds.value % 60;
+  
+  return `مدت زمان نشست: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+});
+
+const sessionGamesText = computed(() => {
+  if (!sessionData.value || !sessionData.value[0]?.games || sessionData.value[0].games.length === 0) {
+    return 'بدون بازی';
+  }
+  
+  return sessionData.value[0].games.map(game => game.name).join(', ');
+});
+
+const loadSessionData = async () => {
+  if (props.table.status === 'در حال استفاده' && props.table.table_id) {
+    try {
+      const data = await fetchTableSession(props.table.table_id);
+      sessionData.value = data;
+      
+      if (data && data.length > 0) {
+        // Start the timer
+        startTimer();
+      }
+    } catch (error) {
+      console.error('Error loading session data:', error);
+    }
+  }
+};
+
+const startTimer = () => {
+  if (sessionData.value && sessionData.value.length > 0) {
+    // Parse start time from API (format: "HH:MM")
+    const startTimeStr = sessionData.value[0].start_time;
+    const [startHours, startMinutes] = startTimeStr.split(':').map(Number);
+    
+    // Get current time
+    const now = new Date();
+    const todayStart = new Date(now);
+    todayStart.setHours(startHours, startMinutes, 0, 0);
+    
+    // Calculate elapsed seconds
+    elapsedSeconds.value = Math.floor((now - todayStart) / 1000);
+    if (elapsedSeconds.value < 0) {
+      elapsedSeconds.value = 0;
+    }
+    
+    // Update timer every second
+    intervalId.value = setInterval(() => {
+      elapsedSeconds.value++;
+    }, 1000);
+  }
+};
+
+onMounted(async () => {
+  await loadSessionData();
+});
+
+onBeforeUnmount(() => {
+  if (intervalId.value) {
+    clearInterval(intervalId.value);
+  }
+});
 </script>

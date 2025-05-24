@@ -38,6 +38,7 @@
 import { ref } from 'vue';
 import SessionTable from '~/components/SessionTable.vue';
 import ReservationTable from '~/components/ReservationTable.vue';
+import {useManagement} from '~/composables/useManagement';
+const {activeTab} = useManagement();
 
-const activeTab = ref('sessions');
 </script>

@@ -177,6 +177,7 @@
             </div>
           </template>
           <el-input-number v-model="count" :min="1" class="!w-96" />
+          
         </el-form-item>
       </div>
 

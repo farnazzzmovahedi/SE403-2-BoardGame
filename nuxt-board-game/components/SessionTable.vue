@@ -1,12 +1,5 @@
 <template>
   <div>
-    <div class="flex justify-end mb-4">
-      <el-button type="primary" @click="openAddSessionModal">
-        <Icon name="material-symbols:add" class="ml-1" />
-        افزودن سشن جدید
-      </el-button>
-    </div>
-
     <AddSessionModal
       v-model="showAddSessionModal"
       :loading="loading"
@@ -14,46 +7,71 @@
       @submit="submitSession"
     />
 
+    <EditSessionModal />
+
     <el-table
       border
-      stripe
       class="rounded-3xl !w-full"
-      :data="sessions"
+      :data="sortedSessions"
       style="width: 100%"
       v-loading="loading"
+      :row-class-name="getRowClassName"
     >
       <el-table-column prop="table_number" label="شماره میز" />
-      <el-table-column label="بازی‌ها">
-        <template #default="{ row }">
-          <div class="flex flex-col gap-1">
-            <span v-for="game in row.games" :key="game.cafe_game_id">
-              {{ game.game_detail.name }}
-            </span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="مشتریان">
-        <template #default="{ row }">
-          <div class="flex flex-col gap-1">
-            <span v-for="customer in row.customers" :key="customer.name">
-              {{ customer.name }}
-            </span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="زمان">
+      <el-table-column label="تاریخ شروع">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span>شروع: {{ row.start_clock }}</span>
-            <span v-if="row.end_clock">پایان: {{ row.end_clock }}</span>
+            <span>{{ row.start_date }} </span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="number_of_people" label="تعداد نفرات" />
-      <el-table-column prop="status" label="وضعیت">
+      <el-table-column label="زمان شروع">
         <template #default="{ row }">
-          <el-tag :type="row.status === 'فعال' ? 'success' : 'info'">
-            {{ row.status }}
+          <div class="flex flex-col">
+            <span> {{ row.start_time }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="زمان پایان">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ row.end_time }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="تعداد مشتریان">
+        <template #default="{ row }">
+          {{ row.customers_num }}
+        </template>
+      </el-table-column>
+
+      <el-table-column prop="games" label="بازی‌ها" width="200">
+        <template #default="{ row }">
+          <el-popover
+            placement="top"
+            :width="300"
+            trigger="hover"
+          >
+            <template #reference>
+              <el-tag type="info" class="cursor-pointer">
+                {{ row.games?.length || 0 }} بازی
+              </el-tag>
+            </template>
+            <div class="games-popover">
+              <el-card v-for="game in row.games" :key="game.cafe_game_id" class="mb-2">
+                <div class="flex justify-between items-center">
+                  <span>{{ game.name }}</span>
+                </div>
+              </el-card>
+            </div>
+          </el-popover>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="وضعیت">
+        <template #default="{ row }">
+          <el-tag :type="row.end_time ? 'success' : 'primary'">
+            {{ row.end_time ? "تکمیل شده" : "فعال" }}
           </el-tag>
         </template>
       </el-table-column>
@@ -63,7 +81,7 @@
         <template #default="{ row }">
           <div class="flex gap-2 justify-center">
             <el-button
-              v-if="row.status === 'فعال'"
+              v-if="!row.end_time"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="success"
               @click="handleComplete(row)"
@@ -80,7 +98,7 @@
             <el-button
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
-              @click="handleDelete(row.reservation_id)"
+              @click="handleDelete(row.session_id)"
             >
               <Icon size="18" name="material-symbols:delete" />
             </el-button>
@@ -92,9 +110,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import type { SessionInfo } from '~/types/api';
-import { useSession } from '~/composables/useSession';
+import { onMounted, computed } from "vue";
+import type { SessionListItem } from "~/types/api";
+import { useSession } from "~/composables/useSession";
+import { useAuth } from "~/composables/useAuth";
+import { ElMessageBox } from "element-plus";
+import EditSessionModal from "~/components/EditSessionModal.vue";
 
 const {
   addSessionForm,
@@ -102,124 +123,95 @@ const {
   openAddSessionModal,
   submitSession,
   loading,
-  completeSession
+  completeSession,
+  deleteSession,
+  sessions,
+  fetchSessions,
+  openEditSessionModal
 } = useSession();
 
-const sessions = ref<SessionInfo[]>([
-  {
-    table_number: "1",
-    customer_name: "علی محمدی",
-    start_date: "2024-03-20",
-    start_clock: "14:00",
-    end_date: null,
-    end_clock: null,
-    number_of_people: 4,
-    status: "فعال",
-    games: [
-      {
-        cafe_game_id: 1,
-        cafe: 1,
-        game: "1",
-        game_detail: {
-          game_id: 1,
-          name: "کاتان",
-          year_published: "1995",
-          min_players: 3,
-          max_players: 4,
-          play_time_minutes: 120,
-          min_age: 10,
-          description: "بازی استراتژیک کاتان",
-          users_rated: 1000,
-          rating_average: 4.5,
-          bgg_rank: 1,
-          complexity_average: "2.5",
-          owned_users: 500,
-          mechanics: ["استراتژی", "مذاکره"],
-          domains: ["بازی‌های رومیزی"]
-        },
-        count: 2,
-        in_use: 1
-      }
-    ],
-    customers: [
-      {
-        name: "علی محمدی",
-        session: {} as SessionInfo,
-        arrive_date: "2024-03-20",
-        arrive_clock: "14:00",
-        exit_date: "",
-        exit_clock: ""
-      },
-      {
-        name: "رضا احمدی",
-        session: {} as SessionInfo,
-        arrive_date: "2024-03-20",
-        arrive_clock: "14:05",
-        exit_date: "",
-        exit_clock: ""
-      }
-    ]
-  },
-  {
-    table_number: "2",
-    customer_name: "سارا کریمی",
-    start_date: "2024-03-20",
-    start_clock: "13:00",
-    end_date: "2024-03-20",
-    end_clock: "15:00",
-    number_of_people: 3,
-    status: "پایان یافته",
-    games: [
-      {
-        cafe_game_id: 2,
-        cafe: 1,
-        game: "2",
-        game_detail: {
-          game_id: 2,
-          name: "مونوپولی",
-          year_published: "1935",
-          min_players: 2,
-          max_players: 8,
-          play_time_minutes: 180,
-          min_age: 8,
-          description: "بازی مونوپولی",
-          users_rated: 2000,
-          rating_average: 4.0,
-          bgg_rank: 2,
-          complexity_average: "2.0",
-          owned_users: 1000,
-          mechanics: ["استراتژی", "اقتصاد"],
-          domains: ["بازی‌های رومیزی"]
-        },
-        count: 3,
-        in_use: 1
-      }
-    ],
-    customers: [
-      {
-        name: "سارا کریمی",
-        session: {} as SessionInfo,
-        arrive_date: "2024-03-20",
-        arrive_clock: "13:00",
-        exit_date: "2024-03-20",
-        exit_clock: "15:00"
-      }
-    ]
-  }
-]);
+const { authInit } = useAuth();
 
-const handleComplete = async (row: SessionInfo) => {
+// Sort sessions: active ones first, then completed ones
+const sortedSessions = computed(() => {
+  if (!sessions.value) return [];
+  return [...sessions.value].sort((a, b) => {
+    // If both are active or both are completed, maintain original order
+    if ((a.end_time && b.end_time) || (!a.end_time && !b.end_time)) {
+      return 0;
+    }
+    // Put active sessions first
+    return a.end_time ? 1 : -1;
+  });
+});
+
+const getRowClassName = ({ row }: { row: SessionListItem }) => {
+  return row.end_time ? "success-row" : "";
+};
+
+onMounted(async () => {
+  try {
+    await authInit();
+    await fetchSessions();
+  } catch (error) {
+    console.error('Error initializing session table:', error);
+  }
+});
+
+const handleComplete = async (row: SessionListItem) => {
   await completeSession(row);
 };
 
-const handleEdit = (row: SessionInfo) => {
-  console.log('Edit session:', row);
+const handleEdit = (row: SessionListItem) => {
+  openEditSessionModal(row.session_id);
 };
 
-const handleDelete = (id: number) => {
-  console.log('Delete session:', id);
+const handleDelete = async (id: number) => {
+  try {
+    await ElMessageBox.confirm(
+      'آیا از حذف این سشن اطمینان دارید؟',
+      'هشدار',
+      {
+        confirmButtonText: 'بله',
+        cancelButtonText: 'خیر',
+        type: 'warning',
+      }
+    );
+    await deleteSession(id);
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('Error deleting session:', error);
+    }
+  }
 };
 </script>
 
+<style>
+.el-table .warning-row {
+  --el-table-tr-bg-color: var(--el-color-warning-light-9);
+}
+.el-table .success-row {
+  --el-table-tr-bg-color: var(--el-color-success-light-9);
+}
+</style>
 
+<style scoped>
+.games-popover {
+  max-height: 300px;
+  overflow-y: auto;
+}
 
+.games-popover :deep(.el-card) {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.games-popover :deep(.el-card:hover) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.games-popover :deep(.el-card__body) {
+  padding: 8px 12px;
+}
+</style>
