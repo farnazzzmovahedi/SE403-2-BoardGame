@@ -517,6 +517,29 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         return data
 
+    def update_table_status_if_needed(self, table):
+        from django.utils import timezone
+        from cafe.models import TableStatus  # Adjust if TableStatus is in another app
+
+        in_use_status = TableStatus.objects.get(name="در حال استفاده")
+        reserved_status = TableStatus.objects.get(name="رزرو شده")
+        available_status = TableStatus.objects.get(name="در دسترس")
+
+        if table.status == in_use_status:
+            return
+
+        upcoming_reservations = Reservation.objects.filter(
+            table=table,
+            start_time__gte=timezone.now(),
+            status__name="رزرو شده"
+        ).exists()
+
+        if table.status == reserved_status and upcoming_reservations:
+            return
+
+        table.status = available_status
+        table.save()
+
     def create(self, validated_data):
         table = getattr(self, '_validated_table', None)
         if not table:
@@ -553,5 +576,10 @@ class ReservationSerializer(serializers.ModelSerializer):
         if 'cafe_game_id' in self.initial_data:
             instance.cafe_game = validated_data.get('cafe_game', instance.cafe_game)
         instance.save()
+
+        #   Check and update table status if status changed to "تکمیل شده"
+        if 'status' in validated_data and validated_data['status'].name == "تکمیل شده":
+            self._update_table_status_if_needed(instance.table)
+
         return instance
 

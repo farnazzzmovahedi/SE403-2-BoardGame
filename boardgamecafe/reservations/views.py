@@ -465,5 +465,12 @@ class ReservationViewSet(viewsets.ViewSet):
             return Response({"error": "Reservation cannot be deleted because it is already completed."},
                             status=status.HTTP_400_BAD_REQUEST)
 
+        table = reservation.table
         reservation.delete()
+
+        # update table status
+        serializer = ReservationSerializer()
+        serializer.update_table_status_if_needed(table)
+
+
         return Response({"message": "Reservation successfully deleted."}, status=status.HTTP_204_NO_CONTENT)
