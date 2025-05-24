@@ -1,10 +1,11 @@
 <template>
   <el-dialog
-    v-model="visible"
+    v-model="props.visible"
     title="تغییر رمز عبور"
     width="30%"
     class="rtl"
     :close-on-click-modal="false"
+    @close="closeModal"
   >
     <el-form
       :model="passwordForm"
@@ -12,6 +13,7 @@
       :rules="rules"
       ref="formRef"
       autocomplete="off"
+      class="bg-white p-4 rounded-lg"
     >
       <el-form-item label="رمز فعلی" prop="old_password">
         <el-input
@@ -63,7 +65,7 @@ const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
 const formRef = ref(null);
-const visible = defineProps<{ visible: boolean }>();
+const props = defineProps<{ visible: boolean }>();
 const loading = ref(false);
 
 const passwordForm = ref({
@@ -107,7 +109,9 @@ const closeModal = () => {
     new_password: "",
     confirm_new_password: "",
   };
-  formRef.value.resetFields();
+  if (formRef.value) {
+    formRef.value.resetFields();
+  }
 };
 
 const changePassword = async () => {
@@ -162,6 +166,27 @@ const changePassword = async () => {
 </script>
 
 <style scoped>
+.rtl {
+  direction: rtl;
+}
+
+:deep(.el-dialog) {
+  background-color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+:deep(.el-dialog__body) {
+  background-color: #ffffff !important;
+}
+
+:deep(.el-dialog__header) {
+  background-color: #ffffff !important;
+}
+
+:deep(.el-dialog__footer) {
+  background-color: #ffffff !important;
+}
+
 .el-form-item__label {
   @apply text-right !important;
 }

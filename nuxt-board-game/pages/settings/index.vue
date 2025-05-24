@@ -1,8 +1,8 @@
 <!-- pages/settings.vue -->
 <template>
   <div class="w-1/3 mx-auto">
-    <SettingsForm @open-password-modal="handlePasswordModal" />
-    <PasswordChangeModal v-model:visible="showPasswordModal" />
+    <SettingsForm @open-password-modal="handleOpenPasswordModal" />
+    <PasswordChangeModal :visible="showPasswordModal" @update:visible="handleModalVisibility" />
   </div>
 </template>
 
@@ -13,8 +13,12 @@ import { ref } from 'vue';
 
 const showPasswordModal = ref(false);
 
-const handlePasswordModal = () => {
-  showPasswordModal.value = false;
+const handleOpenPasswordModal = () => {
+  showPasswordModal.value = true;
+};
+
+const handleModalVisibility = (value) => {
+  showPasswordModal.value = value;
 };
 </script>
 
