@@ -6,6 +6,8 @@ from datetime import datetime
 from analytics.serializers import GameUsageSerializer
 from cafe.models import Table, TableStatus
 from .models import Session, Reservation, ReservationStatus, SessionCustomer, CafeGame, SessionGame
+from django.utils import timezone
+from cafe.models import TableStatus
 
 
 class SessionCreateSerializer(serializers.ModelSerializer):
@@ -518,8 +520,6 @@ class ReservationSerializer(serializers.ModelSerializer):
         return data
 
     def update_table_status_if_needed(self, table):
-        from django.utils import timezone
-        from cafe.models import TableStatus  # Adjust if TableStatus is in another app
 
         in_use_status = TableStatus.objects.get(name="در حال استفاده")
         reserved_status = TableStatus.objects.get(name="رزرو شده")
@@ -579,7 +579,7 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         #   Check and update table status if status changed to "تکمیل شده"
         if 'status' in validated_data and validated_data['status'].name == "تکمیل شده":
-            self._update_table_status_if_needed(instance.table)
+            self.update_table_status_if_needed(instance.table)
 
         return instance
 
