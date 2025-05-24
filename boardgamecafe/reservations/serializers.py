@@ -372,18 +372,6 @@ class SessionUpdateSerializer(serializers.Serializer):
                 leave_time__isnull=True
             ).update(leave_time=self.validated_data['end_time'])
 
-            table = session.table
-            current_time = timezone.now()
-            active_reservations = Reservation.objects.filter(
-                table=table,
-                start_time__lte=current_time,
-                status__name="رزرو شده"
-            ).exclude(reservation_id=session.reservation_id if session.reservation else None)
-            table.status = TableStatus.objects.get(
-                name="رزرو شده" if active_reservations.exists() else "در دسترس"
-            )
-            table.save()
-
             response_data["end_time"] = session.end_time
 
         customers = self.validated_data.get('customers', [])
