@@ -1,9 +1,11 @@
 <template>
-  <el-card style="border-radius: 30px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
-    <div class="flex flex-col gap-6">
+  <el-card class="pl-4" style="border-radius: 30px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
+    <div class="flex flex-col gap-2">
       <!-- Title -->
-      <span class="text-md text-gray-600">تعرفه ساعتی</span>
-
+      <div class="flex items-center gap-2 text-gray-600">
+          <Icon name="material-symbols-light:credit-card-clock-rounded" class="w-10 h-10" />
+          <h1 class="text-xl font-semibold">تعرفه ساعتی</h1>
+      </div>
       <!-- Rate and Button Row -->
       <div class="flex items-center justify-between gap-2">
         <div v-if="!isEditing" class="text-xl text-gray-600">
