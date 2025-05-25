@@ -11,7 +11,7 @@
 
     <el-table
       border
-      class="rounded-3xl !w-full"
+      class="rounded-3xl !w-full !text-sm font-medium"
       :data="sortedSessions"
       style="width: 100%"
       v-loading="loading"
@@ -47,18 +47,18 @@
 
       <el-table-column prop="games" label="بازی‌ها" width="200">
         <template #default="{ row }">
-          <el-popover
-            placement="top"
-            :width="300"
-            trigger="hover"
-          >
+          <el-popover placement="top" :width="300" trigger="hover">
             <template #reference>
               <el-tag type="info" class="cursor-pointer">
                 {{ row.games?.length || 0 }} بازی
               </el-tag>
             </template>
             <div class="games-popover">
-              <el-card v-for="game in row.games" :key="game.cafe_game_id" class="mb-2">
+              <el-card
+                v-for="game in row.games"
+                :key="game.cafe_game_id"
+                class="mb-2"
+              >
                 <div class="flex justify-between items-center">
                   <span>{{ game.name }}</span>
                 </div>
@@ -89,6 +89,7 @@
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
             <el-button
+              v-if="!row.end_time"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="primary"
               @click="handleEdit(row)"
@@ -127,7 +128,7 @@ const {
   deleteSession,
   sessions,
   fetchSessions,
-  openEditSessionModal
+  openEditSessionModal,
 } = useSession();
 
 const { authInit } = useAuth();
@@ -154,7 +155,7 @@ onMounted(async () => {
     await authInit();
     await fetchSessions();
   } catch (error) {
-    console.error('Error initializing session table:', error);
+    console.error("Error initializing session table:", error);
   }
 });
 
@@ -168,32 +169,19 @@ const handleEdit = (row: SessionListItem) => {
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm(
-      'آیا از حذف این سشن اطمینان دارید؟',
-      'هشدار',
-      {
-        confirmButtonText: 'بله',
-        cancelButtonText: 'خیر',
-        type: 'warning',
-      }
-    );
+    await ElMessageBox.confirm("آیا از حذف این سشن اطمینان دارید؟", "هشدار", {
+      confirmButtonText: "بله",
+      cancelButtonText: "خیر",
+      type: "warning",
+    });
     await deleteSession(id);
   } catch (error) {
-    if (error !== 'cancel') {
-      console.error('Error deleting session:', error);
+    if (error !== "cancel") {
+      console.error("Error deleting session:", error);
     }
   }
 };
 </script>
-
-<style>
-.el-table .warning-row {
-  --el-table-tr-bg-color: var(--el-color-warning-light-9);
-}
-.el-table .success-row {
-  --el-table-tr-bg-color: var(--el-color-success-light-9);
-}
-</style>
 
 <style scoped>
 .games-popover {
