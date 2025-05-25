@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full w-full gap-10">
+  <div class="flex h-full w-full gap-5">
     <!-- Revenue Panel -->
     <div class="w-3/4">
       <el-card class="flex flex-col p-4 rounded-[40px] bg-black h-[80%] box-shadow-sm gap-40"
@@ -10,6 +10,9 @@
         </div>
         <RevenueChart />
       </el-card>
+      <div class="w-1/3 pt-4">
+        <hourly-rate />
+      </div>
     </div>
 
     <!-- Popular Panel -->

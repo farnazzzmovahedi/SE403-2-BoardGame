@@ -1,8 +1,8 @@
 <template>
-  <el-card class="w-90" body-style="padding: 10px;" dir="rtl" style="border-radius: 20px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);">
-    <div class="flex flex-col gap-2">
+  <el-card style="border-radius: 30px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
+    <div class="flex flex-col gap-6">
       <!-- Title -->
-      <span class="text-sm text-gray-600">تعرفه ساعتی</span>
+      <span class="text-md text-gray-600">تعرفه ساعتی</span>
 
       <!-- Rate and Button Row -->
       <div class="flex items-center justify-between gap-2">
