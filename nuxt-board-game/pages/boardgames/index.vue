@@ -21,7 +21,7 @@
       <div class="flex-1">
         <div
           :class="[
-            'grid gap-y-28 gap-x-36 mb-8',
+            'grid gap-y-28 gap-x-36 mb-8 mt-10',
             isFilterBarOpen ? 'grid-cols-3 ' : 'grid-cols-4 ',
           ]"
         >
