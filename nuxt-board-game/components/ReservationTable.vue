@@ -14,6 +14,7 @@
       style="width: 100%"
       v-loading="loading"
       :row-class-name="getRowClassName"
+      :row-style="{ height: '60px' }"
     >
       <el-table-column prop="table_number" label="شماره میز" />
       <el-table-column prop="customer_name" label="نام مشتری" />
@@ -89,6 +90,7 @@
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
             <el-button
+              v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
               @click="handleDelete(row.reservation_id)"
@@ -261,4 +263,6 @@ const getRowClassName = ({ row }: { row: ReservationInfo }) => {
 .games-popover :deep(.el-card__body) {
   padding: 8px 12px;
 }
+
+
 </style>

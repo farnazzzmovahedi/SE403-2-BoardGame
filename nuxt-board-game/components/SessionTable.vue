@@ -16,6 +16,7 @@
       style="width: 100%"
       v-loading="loading"
       :row-class-name="getRowClassName"
+      :row-style="{ height: '60px' }"
     >
       <el-table-column prop="table_number" label="شماره میز" />
       <el-table-column label="تاریخ شروع">
