@@ -52,16 +52,19 @@
               <template #default="{ item }">
                 <div class="flex justify-between items-center w-full">
                   <span>{{ item.game_detail.name }}</span>
-                  <span class="text-sm" :class="{
-                    'text-green-700': item.count - item.in_use > 0,
-                    'text-red-700': item.count - item.in_use === 0
-                  }">
+                  <span
+                    class="text-sm"
+                    :class="{
+                      'text-green-700': item.count - item.in_use > 0,
+                      'text-red-700': item.count - item.in_use === 0,
+                    }"
+                  >
                     موجودی: {{ item.count - item.in_use }} از {{ item.count }}
                   </span>
                 </div>
               </template>
             </el-autocomplete>
-            
+
             <!-- نمایش بازی‌های انتخاب شده -->
             <div class="mt-2 flex flex-wrap gap-2">
               <el-tag
@@ -78,14 +81,16 @@
 
           <el-form-item label="تاریخ و ساعت شروع">
             <div class="grid grid-cols-2 gap-2 w-full">
-              <el-date-picker
+              <DatePicker
                 v-model="addSessionForm.start_date"
-                type="date"
-                placeholder="تاریخ"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
-                class="!w-full"
-              />
+                mode="single"
+                :column="1"
+                placeholder="تاریخ را انتخاب کنید"
+                class="rounded-md border border-gray-300 text-red-800"
+              >
+                <template #calendar-icon> </template>
+              </DatePicker>
+
               <el-time-picker
                 v-model="addSessionForm.start_time"
                 format="HH:mm:ss"
@@ -132,12 +137,15 @@
               <p>میز: {{ table.table_number }}</p>
               <p>ظرفیت: {{ table.capacity }}</p>
               <p>
-                وضعیت: 
-                <span :class="{
-                  'text-green-700': table.status === 'در دسترس',
-                  'text-red-700': table.status === 'در حال استفاده',
-                  'text-yellow-700': table.status === 'رزرو شده'
-                }">{{ table.status }}</span>
+                وضعیت:
+                <span
+                  :class="{
+                    'text-green-700': table.status === 'در دسترس',
+                    'text-red-700': table.status === 'در حال استفاده',
+                    'text-yellow-700': table.status === 'رزرو شده',
+                  }"
+                  >{{ table.status }}</span
+                >
               </p>
             </div>
           </div>
@@ -153,14 +161,17 @@
               class="p-2 rounded-md border"
               :class="{
                 'bg-green-100 border-green-500': game.count - game.in_use > 0,
-                'bg-red-100 border-red-500': game.count - game.in_use === 0
+                'bg-red-100 border-red-500': game.count - game.in_use === 0,
               }"
             >
               <p class="font-medium">{{ game.game_detail.name }}</p>
-              <p class="text-sm" :class="{
-                'text-green-700': game.count - game.in_use > 0,
-                'text-red-700': game.count - game.in_use === 0
-              }">
+              <p
+                class="text-sm"
+                :class="{
+                  'text-green-700': game.count - game.in_use > 0,
+                  'text-red-700': game.count - game.in_use === 0,
+                }"
+              >
                 موجودی: {{ game.count - game.in_use }} از {{ game.count }}
               </p>
             </div>
@@ -184,7 +195,12 @@ import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
-import type { TableInfo, GameItemResponse, CreateSessionRequest, ReservationListItem } from "~/types/api";
+import type {
+  TableInfo,
+  GameItemResponse,
+  CreateSessionRequest,
+  ReservationListItem,
+} from "~/types/api";
 
 const {
   addSessionForm,
@@ -196,6 +212,8 @@ const {
   loading,
 } = useSession();
 
+const test = ref("");
+
 const tables = ref<TableInfo[]>([]);
 const gameList = ref<GameItemResponse[]>([]);
 const selectedGames = ref<number[]>([]);
@@ -206,16 +224,19 @@ const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
 
-const searchQuery = ref('');
+const searchQuery = ref("");
 
 const fetchReservations = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
 
-  const { data, error } = await useFetch<ReservationListItem[]>(`${apiBase}reservations/`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const { data, error } = await useFetch<ReservationListItem[]>(
+    `${apiBase}reservations/`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (error.value) {
     ElMessage.error("خطا در دریافت لیست رزروها");
@@ -227,7 +248,9 @@ const fetchReservations = async () => {
 
 const handleReservationSelect = (reservation: ReservationListItem | null) => {
   if (reservation) {
-    const selectedTable = tables.value.find(t => t.table_number === reservation.table_number);
+    const selectedTable = tables.value.find(
+      (t) => t.table_number === reservation.table_number
+    );
     if (selectedTable) {
       addSessionForm.value.table_id = selectedTable.table_id;
       addSessionForm.value.start_date = reservation.start_date;
@@ -264,11 +287,14 @@ const fetchTables = async () => {
 const fetchGames = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
 
-  const { data, error } = await useFetch<GameItemResponse[]>(`${apiBase}games/`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const { data, error } = await useFetch<GameItemResponse[]>(
+    `${apiBase}games/`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   if (error.value) {
     ElMessage.error("خطا در دریافت لیست بازی‌ها");
@@ -280,9 +306,12 @@ const fetchGames = async () => {
 };
 
 // جستجو در لیست بازی‌ها
-const querySearch = (queryString: string, cb: (data: GameItemResponse[]) => void) => {
+const querySearch = (
+  queryString: string,
+  cb: (data: GameItemResponse[]) => void
+) => {
   const results = queryString
-    ? gameList.value.filter(game => 
+    ? gameList.value.filter((game) =>
         game.game_detail.name.toLowerCase().includes(queryString.toLowerCase())
       )
     : gameList.value;
@@ -294,22 +323,26 @@ const handleGameSelect = (game: GameItemResponse) => {
   if (!selectedGames.value.includes(game.cafe_game_id)) {
     selectedGames.value.push(game.cafe_game_id);
   }
-  searchQuery.value = '';
+  searchQuery.value = "";
 };
 
 // حذف بازی از لیست انتخاب شده
 const removeGame = (gameId: number) => {
-  selectedGames.value = selectedGames.value.filter(id => id !== gameId);
+  selectedGames.value = selectedGames.value.filter((id) => id !== gameId);
 };
 
 // دریافت نام بازی از روی ID
 const getGameName = (gameId: number) => {
-  const game = gameList.value.find(g => g.cafe_game_id === gameId);
-  return game ? game.game_detail.name : '';
+  const game = gameList.value.find((g) => g.cafe_game_id === gameId);
+  return game ? game.game_detail.name : "";
 };
 
 const handleSubmit = async () => {
-  if (!addSessionForm.value.table_id || !addSessionForm.value.start_date || !addSessionForm.value.start_time ) {
+  if (
+    !addSessionForm.value.table_id ||
+    !addSessionForm.value.start_date ||
+    !addSessionForm.value.start_time
+  ) {
     ElMessage.warning("لطفاً تمام فیلدهای ضروری را پر کنید");
     return;
   }
@@ -320,7 +353,7 @@ const handleSubmit = async () => {
     start_time: addSessionForm.value.start_time,
     customer_count: addSessionForm.value.customer_count,
     games: selectedGames.value,
-    reservation_id: selectedReservation.value?.reservation_id
+    reservation_id: selectedReservation.value?.reservation_id,
   };
 
   await submitSession(sessionData);
@@ -329,17 +362,17 @@ const handleSubmit = async () => {
 // تنظیم تاریخ و ساعت فعلی
 const setCurrentDateTime = () => {
   const now = new Date();
-  
+
   // تنظیم تاریخ به فرمت YYYY-MM-DD
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
   addSessionForm.value.start_date = `${year}-${month}-${day}`;
-  
+
   // تنظیم ساعت به فرمت HH:mm:ss
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const seconds = String(now.getSeconds()).padStart(2, "0");
   addSessionForm.value.start_time = `${hours}:${minutes}:${seconds}`;
 };
 
@@ -353,4 +386,14 @@ watch(showAddSessionModal, (newValue) => {
 onMounted(async () => {
   await Promise.all([fetchTables(), fetchGames(), fetchReservations()]);
 });
-</script> 
+</script>
+
+<style>
+.pdp .pdp-group .pdp-icon {
+  height: 0;
+  width: 0;
+  padding: 0;
+  line-height: 0;
+
+}
+</style>
