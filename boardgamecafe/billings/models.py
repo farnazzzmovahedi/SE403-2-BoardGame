@@ -45,7 +45,7 @@ class Invoice(models.Model):
         details = []
         for customer in customers:
             duration_hours = self.get_customer_duration(customer)
-            customer_cost = duration_hours * self.hourly_rate
+            customer_cost = duration_hours * float(self.hourly_rate)
             leave_time = customer.leave_time if customer.leave_time else timezone.now()
             details.append({
                 'customer_name': customer.name,
@@ -55,7 +55,7 @@ class Invoice(models.Model):
                 'amount': round(customer_cost, 2)
             })
         total_cost = sum(detail['amount'] for detail in details)
-        discount = total_cost * (self.discount_percent / 100)
+        discount = float(total_cost) * (float(self.discount_percent) / 100)
         return {
             'items': details,
             'total_amount': round(total_cost - discount, 2),

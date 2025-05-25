@@ -11,7 +11,7 @@ from .swagger_schemas import invoice_create_schema
 
 
 class InvoiceViewSet(viewsets.ViewSet):
-    permission_classes = [IsAuthenticated, IsCafeOwnerOrEmployee]
+    permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
         request_body=invoice_create_schema,
@@ -118,9 +118,9 @@ class InvoiceViewSet(viewsets.ViewSet):
             404: "سشن یا فاکتور یافت نشد."
         }
     )
-    def retrieve(self, request, id=None):
+    def retrieve(self, request, pk=None):
         """بازیابی فاکتور برای سشن مشخص‌شده"""
-        session = get_object_or_404(Session, session_id=id)
+        session = get_object_or_404(Session, session_id=pk)
         invoice = get_object_or_404(Invoice, session=session)
         details = invoice.get_invoice_details()
         return Response({
