@@ -1,4 +1,5 @@
 from rest_framework import viewsets, status
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from .models import Game
@@ -18,15 +19,10 @@ class GameViewSet(viewsets.ViewSet):
             )
         ]
     )
-
     def list(self, request):
         """Return all games or a filtered list based on search query."""
         query = request.query_params.get('search', '')
 
-        if query:
-            games = Game.objects.filter(name__icontains=query)
-        else:
-            games = Game.objects.none()
-
+        games = Game.objects.filter(name__icontains=query) if query else Game.objects.all()
         serializer = GameSerializer(games, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

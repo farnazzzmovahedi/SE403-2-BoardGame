@@ -1,7 +1,6 @@
 <template>
   <AddGameForm v-if="isAddGameModalOpen" />
   <div v-else class="py-14 px-10">
-    <!-- نمایش در حال بارگذاری -->
     <div v-if="isLoading" class="flex justify-center items-center">
       <Icon
         size="50"
@@ -11,7 +10,6 @@
       <span class="text-grayText">در حال بارگذاری...</span>
     </div>
 
-    <!-- نمایش داده‌های بازی‌ها -->
     <div class="flex flex-row-reverse gap-x-8" v-else>
       <div v-if="isFilterBarOpen" class="w-96">
         <FilterBar
@@ -29,11 +27,13 @@
         >
           <ItemCard
             v-for="game in paginatedBoardGames"
-            :key="game.game_id"
+            :key="game.cafe_game_id"
+            :id="game.cafe_game_id"
             :image="'/images/boardgame-placeholder.png'"
             :title="game.game_detail.name"
             :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
             :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
+            :domains="game.game_detail.domains"
           />
         </div>
 
@@ -44,7 +44,7 @@
           :page-size="pageSize"
           :total="filteredBoardGames.length"
           v-model:current-page="currentPage"
-          class="flex justify-center bottom-0 relative items-center"
+          class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-50"
           style="direction: ltr"
         />
 
@@ -70,6 +70,8 @@ import { useAuth } from "~/composables/useAuth";
 import type { GameItemResponse } from "~/types/api";
 import { useRuntimeConfig } from "#app";
 import { useSearchQuery } from "~/composables/useSearchQuery";
+import { useFilterBar } from "~/composables/useFilterBar";
+import { useAddGame } from "~/composables/useAddGame";
 const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
   useFilterBar();
 const { isAddGameModalOpen, closeAddGameModal } = useAddGame();
@@ -81,7 +83,7 @@ const activeFilters = ref({
   maxTime: 6000,
   minRating: 0,
   maxRating: 10,
-  minPlayers: 2,
+  minPlayers: 1,
   maxPlayers: 999,
 });
 function resetFilters() {
@@ -112,7 +114,7 @@ const filteredBoardGames = computed(() =>
       (!activeFilters.value.complexity.length ||
         activeFilters.value.complexity.includes(detail.complexity_average)) &&
       (!activeFilters.value.genre.length ||
-        activeFilters.value.genre.some((g) => detail.domins?.includes(g))) &&
+        activeFilters.value.genre.some((g) => detail.domains?.includes(g))) &&
       detail.play_time_minutes >= activeFilters.value.minTime &&
       detail.play_time_minutes <= activeFilters.value.maxTime &&
       detail.rating_average >= activeFilters.value.minRating &&
@@ -137,32 +139,31 @@ const boardGames = ref<GameItemResponse[]>([]);
 const currentPage = ref(1);
 const pageSize = computed(() => (isFilterBarOpen.value ? 6 : 8));
 
-// اضافه کردن متغیر isLoading برای نشان دادن وضعیت بارگذاری
 const isLoading = ref(true);
 
 onUnmounted(() => {
   closeAddGameModal();
 });
 
-// تغییرات برای اطمینان از بارگذاری اطلاعات کاربر
 onBeforeMount(async () => {
   try {
-    // ابتدا اطلاعات کاربر را بارگذاری می‌کنیم
-    authInit();
+    await authInit();
 
-    // اطمینان از اینکه توکن و اطلاعات کاربر موجود باشد
     const token = accessToken.value || localStorage.getItem("accessToken");
-    if (!token || !user.value?.cafe?.cafe_id) {
-      console.error("توکن یا کافه یافت نشد");
+    if (!token) {
+      console.error("توکن دسترسی یافت نشد. لطفاً دوباره وارد شوید.");
       return;
     }
 
-    const cafeId = user.value?.cafe?.cafe_id;
-    console.log(cafeId);
+    if (!user.value?.cafe?.cafe_id) {
+      console.error("مشخصات کافه یافت نشد. لطفاً صفحه را رفرش کنید.");
+      return;
+    }
 
-    // ارسال ریکوئست و تغییر وضعیت isLoading به false بعد از دریافت داده‌ها
+    const cafeId = user.value.cafe.cafe_id;
+
     const { data, error } = await useFetch<GameItemResponse[]>(
-      `${apiBase}cafes/${cafeId}/games/`,
+      `${apiBase}games/`,
       {
         method: "GET",
         headers: {
@@ -172,15 +173,16 @@ onBeforeMount(async () => {
     );
 
     if (error.value) {
+      console.error("مشکلی در دریافت لیست بازی‌ها پیش آمده است");
       console.error("خطا در گرفتن لیست بازی‌ها:", error.value);
       return;
     }
 
     boardGames.value = data.value ?? [];
   } catch (err) {
+    console.error("خطای ناگهانی در بارگذاری بازی‌ها");
     console.error("خطای ناگهانی:", err);
   } finally {
-    // بعد از دریافت داده‌ها، وضعیت isLoading به false تغییر می‌کند
     isLoading.value = false;
   }
 });

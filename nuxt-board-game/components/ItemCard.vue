@@ -9,7 +9,7 @@
     >
       <!-- Image in front of the card -->
       <img
-        :src="image"
+        src="@\assets\images\wingspan.png"
         alt="box image"
         class="absolute -top-12 w-32 h-32 object-contain z-20"
       />
@@ -39,11 +39,11 @@
         >
           توضیحات
         </button>
-        <button
+        <!--<button
           class="px-4 py-1 border border-teal-500 text-teal-500 rounded-xl hover:bg-teal-100 w-24"
         >
           ویرایش
-        </button>
+        </button> -->
       </div>
     </div>
   </div>
@@ -61,6 +61,7 @@ const props = defineProps({
   title: String,
   players: String,
   duration: Number,
+  domains: Array,
 })
 
 // Navigation method

@@ -1,6 +1,7 @@
 from pathlib import Path
 # تنظیمات Simple JWT (اختیاری، برای تغییر طول عمر توکن)
 from datetime import timedelta
+from celery.schedules import crontab
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -32,6 +33,8 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',  # اضافه کردن Simple JWT
     'django_extensions',
     'drf_yasg',
+    'channels',
+    'django_celery_beat',
     # 'cafe.apps.CafeConfig',
     'users',
     'cafe',
@@ -40,6 +43,27 @@ INSTALLED_APPS = [
     'analytics',
     'billings',
     ]
+
+
+ASGI_APPLICATION = 'boardgamecafe.asgi.application'
+
+# Optional: In-memory channel layer for development
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer'
+    }
+}
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+
+CELERY_BEAT_SCHEDULE = {
+    'send-reservation-alerts-every-minute': {
+        'task': 'cafe.tasks.send_upcoming_reservation_alerts',
+        'schedule': crontab(minute='*'),
+    },
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -158,3 +182,15 @@ SWAGGER_SETTINGS = {
     },
     'USE_SESSION_AUTH': False,  # This disables login/password popup (Basic Auth)
 }
+
+# Email settings
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'farnazmovahedi97@gmail.com'
+EMAIL_HOST_PASSWORD = 'rogv xjkb kcmz cxzu'  # Replace with the App Password you just generated
+DEFAULT_FROM_EMAIL = 'farnazmovahedi97@gmail.com'
+
+# Frontend URL for password reset
+FRONTEND_URL = 'http://localhost:3000/login'  # Change this to your frontend URL in production

@@ -4,14 +4,16 @@ import json
 
 from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
-from .models import CafeGame, Cafe, Table
+
+from reservations.models import Session, SessionCustomer, SessionGame
+from .models import CafeGame, Cafe, Table, TableStatus
 from games.models import Game
 
 
 class CafeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Cafe
-        fields = ['cafe_id', 'name', 'address']
+        fields = ['cafe_id', 'name', 'address', 'hourly_rate']
 
 
 class CafeGameSerializer(serializers.ModelSerializer):
@@ -161,14 +163,58 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
 class CafeGameEditSerializer(serializers.ModelSerializer):
     class Meta:
         model = CafeGame
-        fields = ['count']
+        fields = ['count', 'in_use']
         extra_kwargs = {
-            'count': {'required': True, 'min_value': 0}
+            'count': {'required': True, 'min_value': 0},
+            'in_use': {'required': False, 'min_value': 0},
         }
+
+    def validate(self, data):
+        count = data.get('count', self.instance.count)
+        in_use = data.get('in_use', self.instance.in_use)
+
+        if in_use > count:
+            raise serializers.ValidationError("تعداد بازی های در حال استفاده (in_use) نمی‌تواند بیشتر از تعداد کل (count) باشد.")
+
+        return data
 
 
 class TableSerializer(serializers.ModelSerializer):
+    status = serializers.SlugRelatedField(
+        slug_field='name',
+        queryset=TableStatus.objects.all(),
+        default=serializers.CreateOnlyDefault(lambda: TableStatus.objects.get(name='در دسترس'))
+    )
+
     class Meta:
         model = Table
         fields = ['table_id', 'table_number', 'capacity', 'status']
         read_only_fields = ['table_id']
+
+
+class TableSessionSerializer(serializers.ModelSerializer):
+    customers_num = serializers.SerializerMethodField()
+    games = serializers.SerializerMethodField()
+    start_time = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Session
+        fields = ['customers_num', 'games', 'start_time']
+
+    def get_customers_num(self, obj):
+        return SessionCustomer.objects.filter(
+            session=obj,
+            leave_time__isnull=True
+        ).count()
+
+    def get_games(self, obj):
+        return [
+            {
+                'cafe_game_id': sg.cafe_game.cafe_game_id,
+                'name': sg.cafe_game.game.name
+            }
+            for sg in SessionGame.objects.filter(session=obj)
+        ]
+
+    def get_start_time(self, obj):
+        return obj.start_time.strftime('%H:%M') if obj.start_time else None
