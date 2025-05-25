@@ -79,24 +79,40 @@
             </div>
           </el-form-item>
 
-          <el-form-item label="تاریخ و ساعت شروع">
+          <el-form-item>
+            <!-- آیکون‌های بالای ورودی‌ها -->
+            <div class="flex gap-[90px] mb-2 mt-2 text-[#606266]">
+              <div class="flex items-center gap-1 text-sm ml-1">
+                <Icon name="uil:calender" class="w-4 h-4" />
+                <span>تاریخ</span>
+              </div>
+              <div class="flex items-center gap-1 text-sm">
+                <Icon name="ic:round-access-time" class="w-4 h-4" />
+                <span>ساعت</span>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2 w-full">
+              <!-- DatePicker -->
               <DatePicker
                 v-model="addSessionForm.start_date"
                 mode="single"
                 :column="1"
                 placeholder="تاریخ را انتخاب کنید"
-                class="rounded-md border border-gray-300 text-red-800"
+                class="!rounded-xl border border-gray-300 text-[#606266] !h-10 w-full pl-3"
+    
               >
-                <template #calendar-icon> </template>
+                <template #icon> </template>
               </DatePicker>
 
+              <!-- TimePicker -->
               <el-time-picker
                 v-model="addSessionForm.start_time"
-                format="HH:mm:ss"
-                value-format="HH:mm:ss"
+                format="HH:mm"
+                value-format="HH:mm"
                 placeholder="ساعت"
-                class="!w-full"
+                class="!w-full !h-10 custom-time-picker"
+                prefix-icon="null"
               />
             </div>
           </el-form-item>
@@ -389,11 +405,29 @@ onMounted(async () => {
 </script>
 
 <style>
-.pdp .pdp-group .pdp-icon {
-  height: 0;
-  width: 0;
-  padding: 0;
-  line-height: 0;
+/* .pdp-icon {
+  display: none;
+} */
 
+.pdp {
+  --primary-color: rgba(0, 168, 150, 1);
+  --secondary-color: rgb(134, 219, 211);
+  --in-range-background: #c9f1fb;
+  --radius: 0.25rem;
+  --text-color: #495057;
+  --hover-color: #000;
+  --background: #fff;
+  --border-color: #ced4da;
+  --z-index: 1000;
+  --disabled-opacity: 0.3;
+  --icon-background: #e9ecef;
+  --overlay-color: transparent;
+  --main-box-shadow: 1px 1px 8px 1px rgba(116, 116, 116, 0.5);
+  --day-dimensions: 2.08rem;
+  --time-scale: 1;
+}
+
+.el-input__prefix{
+  display: none;
 }
 </style>
