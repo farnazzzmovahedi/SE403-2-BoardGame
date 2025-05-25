@@ -67,7 +67,7 @@ const props = defineProps({
 // Navigation method
 const goToDetail = () => {
   if (props.id) {
-    router.push(`/boardGames/game/${props.id}`)
+    router.push(`/boardgames/game/${props.id}`)
   } else {
     console.warn("No ID provided for navigation")
   }
