@@ -16,13 +16,24 @@
         label-width="80px"
         label-position="top"
         class="w-full space-y-4"
+        @submit.prevent="submitForm"
       >
         <el-form-item
           label="رمز عبور"
           prop="password"
           :rules="[
             { required: true, message: 'رمز عبور را وارد کنید', trigger: 'blur' },
-            { min: 6, message: 'رمز باید حداقل ۶ کاراکتر باشد', trigger: 'blur' },
+            { min: 8, message: 'رمز باید حداقل ۸ کاراکتر باشد', trigger: 'blur' },
+            {
+              validator: (rule: any, value: string, callback: (error?: Error) => void) => {
+                if (/^\d+$/.test(value)) {
+                  callback(new Error('رمز عبور نمی‌تواند فقط شامل اعداد باشد'));
+                } else {
+                  callback();
+                }
+              },
+              trigger: 'blur'
+            }
           ]"
         >
           <el-input
@@ -74,6 +85,7 @@ import { ref, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import { usePasswordResetConfirm } from "~/composables/usePasswordResetConfirm";
+import { ElMessage } from 'element-plus';
 
 definePageMeta({
   layout: false,
@@ -109,7 +121,8 @@ const validateConfirmPassword = (
 const submitForm = async () => {
   if (!formRef.value) return;
 
-  formRef.value.validate(async (valid: boolean) => {
+  try {
+    const valid = await formRef.value.validate();
     if (!valid) return;
 
     const success = await confirmPasswordReset(
@@ -122,7 +135,13 @@ const submitForm = async () => {
     if (success) {
       router.push("/login");
     }
-  });
+  } catch (error: any) {
+    ElMessage({
+      message: error.message || 'خطا در تغییر رمز عبور',
+      type: 'error',
+      duration: 3000
+    });
+  }
 };
 
 const goToLogin = () => {
