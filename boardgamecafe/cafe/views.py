@@ -230,10 +230,47 @@ class TableViewSet(viewsets.ViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class CafeViewSet(ViewSet):
+class CafeViewSet(viewsets.ViewSet):
     permission_classes = [permissions.IsAuthenticated, IsCafeOwner]
 
-    @action(detail=False, methods=['patch'], url_path='update-hourly-rate')
+    @swagger_auto_schema(
+        method='put',
+        operation_description="Update the hourly rate of the authenticated user's cafe using PUT method",
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=['hourly_rate'],
+            properties={
+                'hourly_rate': openapi.Schema(
+                    type=openapi.TYPE_NUMBER,
+                    description='The new hourly rate for the cafe (must be a valid number)',
+                    example=15000.0
+                ),
+            },
+        ),
+        responses={
+            200: openapi.Response(
+                description="Cafe updated successfully",
+                schema=CafeSerializer
+            ),
+            400: openapi.Response(
+                description="Invalid input data",
+                examples={
+                    "application/json": {
+                        "error": "hourly_rate الزامی است"
+                    }
+                }
+            ),
+            404: openapi.Response(
+                description="Cafe not found",
+                examples={
+                    "application/json": {
+                        "error": "کافه‌ای برای این کاربر یافت نشد"
+                    }
+                }
+            )
+        }
+    )
+    @action(detail=False, methods=['put'], url_path='update-hourly-rate')
     def update_hourly_rate(self, request):
         try:
             cafe = request.user.cafe

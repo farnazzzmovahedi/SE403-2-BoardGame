@@ -9,7 +9,7 @@
 
     <el-table
       border
-      class="rounded-3xl !w-full !text-[15px] font-medium"
+      class="rounded-3xl !w-full !text-sm font-medium"
       :data="reservations"
       style="width: 100%"
       v-loading="loading"
@@ -21,8 +21,52 @@
       <el-table-column prop="number_of_people" label="تعداد نفرات" />
       <el-table-column prop="start_date" label="تاریخ شروع" />
       <el-table-column prop="start_clock" label="ساعت شروع" />
-      <el-table-column prop="cafe_game.game_name" label="بازی" />
-      <el-table-column prop="status" label="وضعیت" />
+      
+      <el-table-column label="بازی‌ها" width="200">
+        <template #default="{ row }">
+          <el-popover
+            placement="top"
+            :width="300"
+            trigger="hover"
+          >
+            <template #reference>
+              <el-tag type="info" class="cursor-pointer">
+                {{ row.cafe_games?.length ? `${row.cafe_games.length} بازی` : (row.cafe_game?.game_name ? '۱ بازی' : 'بدون بازی') }}
+              </el-tag>
+            </template>
+            <div class="games-popover">
+              <!-- اگر آرایه بازی‌ها وجود داشت -->
+              <template v-if="row.cafe_games && row.cafe_games.length">
+                <el-card v-for="game in row.cafe_games" :key="game.id" class="mb-2">
+                  <div class="flex justify-between items-center">
+                    <span>{{ game.game_name }}</span>
+                  </div>
+                </el-card>
+              </template>
+              <!-- اگر فقط یک بازی داشتیم -->
+              <template v-else-if="row.cafe_game?.game_name">
+                <el-card class="mb-2">
+                  <div class="flex justify-between items-center">
+                    <span>{{ row.cafe_game.game_name }}</span>
+                  </div>
+                </el-card>
+              </template>
+              <!-- اگر بازی نداشتیم -->
+              <template v-else>
+                <div class="text-center py-2">بدون بازی</div>
+              </template>
+            </div>
+          </el-popover>
+        </template>
+      </el-table-column>
+      
+      <el-table-column prop="status" label="وضعیت">
+        <template #default="{ row }">
+          <el-tag :type="row.status === 'تکمیل شده' ? 'success' : 'warning'">
+            {{ row.status }}
+          </el-tag>
+        </template>
+      </el-table-column>
 
       <!-- 🔧 عملیات -->
       <el-table-column label="عملیات" width="200">
@@ -45,7 +89,6 @@
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
             <el-button
-              v-if="row.status !== 'تکمیل شده'"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
               @click="handleDelete(row.reservation_id)"
@@ -158,6 +201,7 @@ const handleEdit = (row: ReservationInfo) => {
     status: row.status,
     created_date: row.created_date,
     created_clock: row.created_clock,
+    cafe_game_id: row.cafe_game_id
   };
 
   // فعال کردن حالت ویرایش و ذخیره آیدی
@@ -197,5 +241,24 @@ const getRowClassName = ({ row }: { row: ReservationInfo }) => {
 }
 .el-table .success-row {
   --el-table-tr-bg-color: var(--el-color-success-light-9);
+}
+
+.games-popover {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.games-popover :deep(.el-card) {
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.games-popover :deep(.el-card:hover) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.games-popover :deep(.el-card__body) {
+  padding: 8px 12px;
 }
 </style>
