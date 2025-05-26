@@ -454,7 +454,6 @@ class SessionViewSet(viewsets.ViewSet):
         )
 
 
-
 class ReservationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
