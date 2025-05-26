@@ -9,7 +9,7 @@ from asgiref.sync import async_to_sync
 
 @shared_task
 def send_upcoming_reservation_alerts():
-    now = timezone.now()
+    now = timezone.localtime(timezone.now())
     alert_time = now + timedelta(minutes=30)
 
     upcoming_reservations = Reservation.objects.filter(

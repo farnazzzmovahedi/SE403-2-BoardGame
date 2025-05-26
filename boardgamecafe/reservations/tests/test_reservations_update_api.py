@@ -55,8 +55,8 @@ class ReservationsUpdateAPITestCase(TestCase):
             table=self.table1,
             customer_name="John Doe",
             customer_phone="1234567890",
-            start_time=timezone.now() + timedelta(hours=1),
-            end_time=timezone.now() + timedelta(hours=3),
+            start_time=timezone.localtime(timezone.now()) + timedelta(hours=1),
+            end_time=timezone.localtime(timezone.now()) + timedelta(hours=3),
             number_of_people=2,
             status=self.reservation_status
         )
@@ -69,8 +69,8 @@ class ReservationsUpdateAPITestCase(TestCase):
         self.valid_update_data = {
             'customer_name': 'Jane Smith',
             'customer_phone': '0987654321',
-            'start_time': timezone.now() + timedelta(hours=2),
-            'end_time': timezone.now() + timedelta(hours=4),
+            'start_time': timezone.localtime(timezone.now()) + timedelta(hours=2),
+            'end_time': timezone.localtime(timezone.now()) + timedelta(hours=4),
             'number_of_people': 3,
             'table_id': self.table2.table_id
         }
@@ -140,14 +140,14 @@ class ReservationsUpdateAPITestCase(TestCase):
         
         # Test end time before start time
         invalid_data = self.valid_update_data.copy()
-        invalid_data['start_time'] = timezone.now() + timedelta(hours=3)
-        invalid_data['end_time'] = timezone.now() + timedelta(hours=1)
+        invalid_data['start_time'] = timezone.localtime(timezone.now()) + timedelta(hours=3)
+        invalid_data['end_time'] = timezone.localtime(timezone.now()) + timedelta(hours=1)
         response = self.client.put(url, invalid_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Test start time in the past
         invalid_data = self.valid_update_data.copy()
-        invalid_data['start_time'] = timezone.now() - timedelta(hours=1)
+        invalid_data['start_time'] = timezone.localtime(timezone.now()) - timedelta(hours=1)
         response = self.client.put(url, invalid_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 

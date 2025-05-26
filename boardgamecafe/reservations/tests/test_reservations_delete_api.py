@@ -47,8 +47,8 @@ class ReservationsDeleteAPITestCase(TestCase):
             table=self.table,
             customer_name="John Doe",
             customer_phone="1234567890",
-            start_time=timezone.now() + timedelta(hours=1),
-            end_time=timezone.now() + timedelta(hours=3),
+            start_time=timezone.localtime(timezone.now()) + timedelta(hours=1),
+            end_time=timezone.localtime(timezone.now()) + timedelta(hours=3),
             number_of_people=2,
             status=self.reservation_status
         )

@@ -51,8 +51,8 @@ class ReservationsCreateAPITestCase(TestCase):
             'table_id': self.table.table_id,
             'customer_name': 'John Doe',
             'customer_phone': '1234567890',
-            'start_time': timezone.now() + timedelta(hours=1),
-            'end_time': timezone.now() + timedelta(hours=3),
+            'start_time': timezone.localtime(timezone.now()) + timedelta(hours=1),
+            'end_time': timezone.localtime(timezone.now()) + timedelta(hours=3),
             'number_of_people': 2
         }
 
@@ -139,13 +139,13 @@ class ReservationsCreateAPITestCase(TestCase):
         
         # Test end time before start time
         invalid_data = self.valid_reservation_data.copy()
-        invalid_data['start_time'] = timezone.now() + timedelta(hours=3)
-        invalid_data['end_time'] = timezone.now() + timedelta(hours=1)
+        invalid_data['start_time'] = timezone.localtime(timezone.now()) + timedelta(hours=3)
+        invalid_data['end_time'] = timezone.localtime(timezone.now()) + timedelta(hours=1)
         response = self.client.post(url, invalid_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
         # Test start time in the past
         invalid_data = self.valid_reservation_data.copy()
-        invalid_data['start_time'] = timezone.now() - timedelta(hours=1)
+        invalid_data['start_time'] = timezone.localtime(timezone.now()) - timedelta(hours=1)
         response = self.client.post(url, invalid_data, format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST) 

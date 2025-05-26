@@ -36,7 +36,7 @@ class Invoice(models.Model):
         return total_cost, total_cost - discount
 
     def get_customer_duration(self, customer):
-        end_time = customer.leave_time if customer.leave_time else timezone.now()
+        end_time = customer.leave_time if customer.leave_time else timezone.localtime(timezone.now())
         duration_seconds = (end_time - customer.join_time).total_seconds()
         duration_hours = duration_seconds / 3600
         return duration_hours
@@ -47,7 +47,7 @@ class Invoice(models.Model):
         for customer in customers:
             duration_hours = self.get_customer_duration(customer)
             customer_cost = duration_hours * float(self.hourly_rate)
-            leave_time = customer.leave_time if customer.leave_time else timezone.now()
+            leave_time = customer.leave_time if customer.leave_time else timezone.localtime(timezone.now())
             details.append({
                 'customer_name': customer.name,
                 'join_time': customer.join_time,
