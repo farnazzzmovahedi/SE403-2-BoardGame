@@ -54,7 +54,7 @@ class Invoice(models.Model):
                 'leave_time': leave_time,
                 'duration_hours': round(duration_hours, 2),
                 'amount': round(customer_cost, 2),
-                'discounted amount': (1 - self.discount_percent/100) * round(customer_cost, 2)
+                'discounted amount': float(1 - self.discount_percent/100) * round(customer_cost, 2)
             })
         total_cost = sum(detail['amount'] for detail in details)
         return {
