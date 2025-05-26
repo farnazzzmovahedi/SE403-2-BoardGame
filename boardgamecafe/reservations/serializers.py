@@ -124,6 +124,7 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         return session
 
 
+from jalali_date import datetime2jalali, date2jalali
 class SessionListSerializer(serializers.ModelSerializer):
     table_number = serializers.IntegerField(source='table.table_number')
     cafe_name = serializers.CharField(source='table.cafe.name')
@@ -164,13 +165,19 @@ class SessionListSerializer(serializers.ModelSerializer):
         ]
 
     def get_start_date(self, obj):
-        return obj.start_time.strftime('%Y-%m-%d') if obj.start_time else None
+        if obj.start_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.start_time).strftime('%Y/%m/%d')
+        return None
 
     def get_start_time(self, obj):
         return obj.start_time.strftime('%H:%M:%S') if obj.start_time else None
 
     def get_end_date(self, obj):
-        return obj.end_time.strftime('%Y-%m-%d') if obj.end_time else None
+        if obj.end_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.end_time).strftime('%Y/%m/%d')
+        return None
 
     def get_end_time(self, obj):
         return obj.end_time.strftime('%H:%M:%S') if obj.end_time else None
