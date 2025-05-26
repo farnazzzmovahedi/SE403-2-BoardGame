@@ -49,8 +49,6 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         if 'reservation_id' in data and data['reservation_id'] is not None:
             try:
                 reservation = Reservation.objects.get(reservation_id=data['reservation_id'])
-                if not (reservation.start_time <= start_datetime):
-                    raise serializers.ValidationError({"start_time": "Session start time must be after reservation start time"})
                 if reservation.end_time is not None and start_datetime > reservation.end_time:
                     raise serializers.ValidationError({"start_time": "Session start time must be before reservation end time"})
             except Reservation.DoesNotExist:
