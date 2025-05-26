@@ -83,14 +83,9 @@ class InvoiceReportAPIView(APIView):
                 examples={
                     "application/json": [
                         {
-                            "label": "1403 / 01",
+                            "label": "1403/01/04 - 1403/01/10",
                             "total_amount": 2500000.0,
                             "total_amount_discounted": 2000000.0
-                        },
-                        {
-                            "label": "1403 / 02",
-                            "total_amount": 1800000.0,
-                            "total_amount_discounted": 1700000.0
                         }
                     ]
                 }
@@ -114,48 +109,91 @@ class InvoiceReportAPIView(APIView):
             return Response({"error": "ورودی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
 
         result = []
-        current = start_date
 
-        while current <= end_date:
-            if period == "weekly":
-                period_end = current + timedelta(days=6)
-                label = f"هفته {date2jalali(current).strftime('%Y/%m/%d')} - {date2jalali(period_end).strftime('%Y/%m/%d')}"
+        if period == "weekly":
+            # پیدا کردن تاریخ شروع شنبه‌ی هفته‌ی اول
+            weekday = date2jalali(start_date).weekday()  # شنبه=0
+            label_start = start_date - timedelta(days=weekday)
 
-            elif period == "monthly":
-                jdate = date2jalali(current)
-                j_start = datetime(jdate.year, jdate.month, 1)
-                if jdate.month == 12:
-                    j_end = datetime(jdate.year + 1, 1, 1) - timedelta(days=1)
+            while label_start <= end_date:
+                label_end = label_start + timedelta(days=6)
+                # جمع فقط از start_date تا label_end (اگر داخل این هفته افتاده باشه)
+                actual_start = max(start_date, label_start)
+                actual_end = min(end_date, label_end)
+
+                invoices = Invoice.objects.filter(
+                    session__start_time__gte=actual_start,
+                    session__start_time__lte=actual_end
+                ).aggregate(
+                    total=Sum('total_amount'),
+                    total_discounted=Sum('total_amount_discounted')
+                )
+
+                label = f"{date2jalali(label_start).strftime('%Y/%m/%d')} - {date2jalali(label_end).strftime('%Y/%m/%d')}"
+
+                result.append({
+                    "label": label,
+                    "total_amount": float(invoices['total'] or 0),
+                    "total_amount_discounted": float(invoices['total_discounted'] or 0),
+                })
+
+                label_start += timedelta(days=7)
+
+        elif period == "monthly":
+            current = start_date
+            while current <= end_date:
+                j_start = date2jalali(current)
+                g_start = datetime(j_start.year, j_start.month, 1)
+                if j_start.month == 12:
+                    g_end = datetime(j_start.year + 1, 1, 1) - timedelta(days=1)
                 else:
-                    j_end = datetime(jdate.year, jdate.month + 1, 1) - timedelta(days=1)
-                period_end = j_end
-                label = f"{jdate.year} / {str(jdate.month).zfill(2)}"
+                    g_end = datetime(j_start.year, j_start.month + 1, 1) - timedelta(days=1)
+                actual_start = max(current, g_start)
+                actual_end = min(end_date, g_end)
 
-            elif period == "yearly":
-                jdate = date2jalali(current)
-                j_start = datetime(jdate.year, 1, 1)
-                j_end = datetime(jdate.year + 1, 1, 1) - timedelta(days=1)
-                period_end = j_end
-                label = f"سال {jdate.year}"
+                invoices = Invoice.objects.filter(
+                    session__start_time__gte=actual_start,
+                    session__start_time__lte=actual_end
+                ).aggregate(
+                    total=Sum('total_amount'),
+                    total_discounted=Sum('total_amount_discounted')
+                )
 
-            invoices = Invoice.objects.filter(
-                session__start_time__gte=current,
-                session__start_time__lte=period_end
-            ).aggregate(
-                total=Sum('total_amount'),
-                total_discounted=Sum('total_amount_discounted')
-            )
+                label = f"{j_start.year} / {str(j_start.month).zfill(2)}"
 
-            result.append({
-                "label": label,
-                "total_amount": float(invoices['total'] or 0),
-                "total_amount_discounted": float(invoices['total_discounted'] or 0),
-            })
+                result.append({
+                    "label": label,
+                    "total_amount": float(invoices['total'] or 0),
+                    "total_amount_discounted": float(invoices['total_discounted'] or 0),
+                })
 
-            # رفتن به بازه‌ی بعدی
-            if period == "weekly":
-                current += timedelta(days=7)
-            else:
-                current = period_end + timedelta(days=1)
+                current = g_end + timedelta(days=1)
+
+        elif period == "yearly":
+            current = start_date
+            while current <= end_date:
+                j_start = date2jalali(current)
+                g_start = datetime(j_start.year, 1, 1)
+                g_end = datetime(j_start.year + 1, 1, 1) - timedelta(days=1)
+                actual_start = max(current, g_start)
+                actual_end = min(end_date, g_end)
+
+                invoices = Invoice.objects.filter(
+                    session__start_time__gte=actual_start,
+                    session__start_time__lte=actual_end
+                ).aggregate(
+                    total=Sum('total_amount'),
+                    total_discounted=Sum('total_amount_discounted')
+                )
+
+                label = f"سال {j_start.year}"
+
+                result.append({
+                    "label": label,
+                    "total_amount": float(invoices['total'] or 0),
+                    "total_amount_discounted": float(invoices['total_discounted'] or 0),
+                })
+
+                current = g_end + timedelta(days=1)
 
         return Response(result, status=status.HTTP_200_OK)
