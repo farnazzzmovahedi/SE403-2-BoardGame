@@ -72,6 +72,7 @@ class InvoiceViewSet(viewsets.ViewSet):
                 'invoice_id': invoice.invoice_id,
                 'session_id': invoice.session.session_id,
                 'total_amount': float(invoice.total_amount),
+                'discounted_total_amount': float(invoice.total_amount_discounted),
                 'discount_percent': float(invoice.discount_percent),
                 'hourly_rate': float(invoice.hourly_rate),
                 'details': details
