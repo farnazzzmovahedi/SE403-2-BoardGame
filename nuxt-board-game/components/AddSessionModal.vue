@@ -81,7 +81,7 @@
 
           <el-form-item>
             <!-- آیکون‌های بالای ورودی‌ها -->
-            <div class="flex gap-[90px] mb-2 mt-2 text-[#606266]">
+            <div class="flex gap-[90px] mb-2 mt-2 text-[#606266] w-full">
               <div class="flex items-center gap-1 text-sm ml-1">
                 <Icon name="uil:calender" class="w-4 h-4" />
                 <span>تاریخ</span>
