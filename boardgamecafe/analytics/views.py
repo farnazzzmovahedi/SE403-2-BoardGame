@@ -1,9 +1,6 @@
 # analytics/views.py
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
 from django.db.models import Count
 from .models import GameUsage
 from cafe.models import CafeGame
@@ -13,7 +10,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from billings.models import Invoice
-from jalali_date import datetime2jalali, date2jalali
+from jalali_date import date2jalali
 from datetime import timedelta, datetime
 from django.utils import timezone
 
@@ -69,8 +66,6 @@ def jalali_year_start_end_gregorian(year: int):
     except ValueError:
         end = datetime(year + 622, 3, 19, 23, 59, 59, tzinfo=tz)
     return start, end
-
-
 
 
 class InvoiceReportAPIView(APIView):
@@ -229,6 +224,4 @@ class InvoiceReportAPIView(APIView):
                     "total_amount": float(invoices['total'] or 0),
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
-
-
         return Response(result, status=status.HTTP_200_OK)
