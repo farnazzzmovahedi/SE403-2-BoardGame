@@ -244,40 +244,102 @@ class SessionViewSet(viewsets.ViewSet):
                 schema=openapi.Schema(
                     type=openapi.TYPE_OBJECT,
                     properties={
-                        'session_id': openapi.Schema(type=openapi.TYPE_INTEGER),
-                        'table_number': openapi.Schema(type=openapi.TYPE_INTEGER),
-                        'cafe_name': openapi.Schema(type=openapi.TYPE_STRING),
-                        'start_date': openapi.Schema(type=openapi.TYPE_STRING, format="date"),
-                        'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="time"),
-                        'end_date': openapi.Schema(type=openapi.TYPE_STRING, format="date", nullable=True),
-                        'end_time': openapi.Schema(type=openapi.TYPE_STRING, format="time", nullable=True),
+                        'session_id': openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه نشست"),
+                        'table_number': openapi.Schema(type=openapi.TYPE_INTEGER, description="شماره میز"),
+                        'cafe_name': openapi.Schema(type=openapi.TYPE_STRING, description="نام کافه"),
+                        'start_date': openapi.Schema(
+                            type=openapi.TYPE_STRING,
+                            description="تاریخ شروع (به فرمت جلالی: YYYY/MM/DD، مثال: 1404/03/05)"
+                        ),
+                        'start_time': openapi.Schema(
+                            type=openapi.TYPE_STRING,
+                            format="time",
+                            description="زمان شروع (به فرمت HH:MM:SS)"
+                        ),
+                        'end_date': openapi.Schema(
+                            type=openapi.TYPE_STRING,
+                            description="تاریخ پایان (به فرمت جلالی: YYYY/MM/DD، مثال: 1404/03/05)",
+                            nullable=True
+                        ),
+                        'end_time': openapi.Schema(
+                            type=openapi.TYPE_STRING,
+                            format="time",
+                            description="زمان پایان (به فرمت HH:MM:SS)",
+                            nullable=True
+                        ),
                         'customers': openapi.Schema(
                             type=openapi.TYPE_ARRAY,
                             items=openapi.Schema(
                                 type=openapi.TYPE_OBJECT,
                                 properties={
-                                    'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER),
-                                    'name': openapi.Schema(type=openapi.TYPE_STRING),
-                                    'join_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time"),
-                                    'leave_time': openapi.Schema(type=openapi.TYPE_STRING, format="date-time", nullable=True)
+                                    'customer_id': openapi.Schema(type=openapi.TYPE_INTEGER, description="شناسه مشتری"),
+                                    'name': openapi.Schema(type=openapi.TYPE_STRING, description="نام مشتری"),
+                                    'join_date': openapi.Schema(
+                                        type=openapi.TYPE_STRING,
+                                        description="تاریخ ورود (به فرمت جلالی: YYYY/MM/DD، مثال: 1404/03/05)"
+                                    ),
+                                    'join_time': openapi.Schema(
+                                        type=openapi.TYPE_STRING,
+                                        format="time",
+                                        description="زمان ورود (به فرمت HH:MM:SS)"
+                                    ),
+                                    'leave_date': openapi.Schema(
+                                        type=openapi.TYPE_STRING,
+                                        description="تاریخ خروج (به فرمت جلالی: YYYY/MM/DD، مثال: 1404/03/05)",
+                                        nullable=True
+                                    ),
+                                    'leave_time': openapi.Schema(
+                                        type=openapi.TYPE_STRING,
+                                        format="time",
+                                        description="زمان خروج (به فرمت HH:MM:SS)",
+                                        nullable=True
+                                    )
                                 }
-                            )
+                            ),
+                            description="لیست مشتریان"
                         ),
                         'games': openapi.Schema(
                             type=openapi.TYPE_ARRAY,
                             items=openapi.Schema(
                                 type=openapi.TYPE_OBJECT,
                                 properties={
-                                    'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER),
-                                    'name': openapi.Schema(type=openapi.TYPE_STRING)
+                                    'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER,
+                                                                   description="شناسه بازی کافه"),
+                                    'name': openapi.Schema(type=openapi.TYPE_STRING, description="نام بازی")
                                 }
-                            )
+                            ),
+                            description="لیست بازی‌ها"
                         )
                     }
                 )
             ),
-            401: "احراز هویت نامعتبر است.",
-            404: "نشست یافت نشد یا به کافه کاربر مربوط نیست."
+            401: openapi.Response(
+                description="احراز هویت نامعتبر است.",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        'error': openapi.Schema(type=openapi.TYPE_STRING, description="پیام خطا")
+                    }
+                )
+            ),
+            404: openapi.Response(
+                description="نشست یافت نشد یا به کافه کاربر مربوط نیست.",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        'error': openapi.Schema(type=openapi.TYPE_STRING, description="پیام خطا")
+                    }
+                )
+            ),
+            400: openapi.Response(
+                description="کاربر به کافه‌ای مرتبط نیست.",
+                schema=openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    properties={
+                        'error': openapi.Schema(type=openapi.TYPE_STRING, description="پیام خطا")
+                    }
+                )
+            )
         }
     )
     def retrieve(self, request, pk=None):
@@ -300,7 +362,7 @@ class SessionViewSet(viewsets.ViewSet):
 
         serializer = SessionDetailSerializer(session)
         return Response(serializer.data)
-
+    
     @swagger_auto_schema(
         responses={
             204: openapi.Response(
@@ -390,7 +452,6 @@ class SessionViewSet(viewsets.ViewSet):
             {"message": "Session successfully deleted."},
             status=status.HTTP_204_NO_CONTENT
         )
-
 
 
 class ReservationViewSet(viewsets.ViewSet):

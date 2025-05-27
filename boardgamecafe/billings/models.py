@@ -7,6 +7,7 @@ class Invoice(models.Model):
     invoice_id = models.AutoField(primary_key=True)
     session = models.ForeignKey(Session, on_delete=models.CASCADE)
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    total_amount_discounted = models.DecimalField(max_digits=10, decimal_places=2)
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
@@ -20,7 +21,7 @@ class Invoice(models.Model):
 
         # محاسبه total_amount اگه تنظیم نشده
         if not self.total_amount:
-            self.total_amount = self.calculate_total()
+            self.total_amount, self.total_amount_discounted = self.calculate_total()
 
         super().save(*args, **kwargs)
 
@@ -32,7 +33,7 @@ class Invoice(models.Model):
             customer_cost = duration_hours * self.hourly_rate
             total_cost += customer_cost
         discount = total_cost * (self.discount_percent / 100)
-        return total_cost - discount
+        return total_cost, total_cost - discount
 
     def get_customer_duration(self, customer):
         end_time = customer.leave_time if customer.leave_time else timezone.now()
@@ -45,20 +46,17 @@ class Invoice(models.Model):
         details = []
         for customer in customers:
             duration_hours = self.get_customer_duration(customer)
-            customer_cost = duration_hours * self.hourly_rate
+            customer_cost = duration_hours * float(self.hourly_rate)
             leave_time = customer.leave_time if customer.leave_time else timezone.now()
             details.append({
                 'customer_name': customer.name,
                 'join_time': customer.join_time,
                 'leave_time': leave_time,
                 'duration_hours': round(duration_hours, 2),
-                'amount': round(customer_cost, 2)
+                'amount': round(customer_cost, 2),
+                'discounted amount': float(1 - self.discount_percent/100) * round(customer_cost, 2)
             })
         total_cost = sum(detail['amount'] for detail in details)
-        discount = total_cost * (self.discount_percent / 100)
         return {
             'items': details,
-            'total_amount': round(total_cost - discount, 2),
-            'discount_percent': self.discount_percent,
-            'hourly_rate': self.hourly_rate
         }
