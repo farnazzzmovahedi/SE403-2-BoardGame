@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import models
 from django.utils import timezone
 from reservations.models import Session, SessionCustomer
@@ -47,7 +49,7 @@ class Invoice(models.Model):
         for customer in customers:
             duration_hours = self.get_customer_duration(customer)
             customer_cost = duration_hours * float(self.hourly_rate)
-            leave_time = customer.leave_time if customer.leave_time else timezone.now()
+            leave_time = customer.leave_time if customer.leave_time else (timezone.now() + timedelta(hours=3, minutes=30))
             details.append({
                 'customer_name': customer.name,
                 'join_time': customer.join_time,
