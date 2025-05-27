@@ -15,6 +15,7 @@ from rest_framework import status
 from billings.models import Invoice
 from jalali_date import datetime2jalali, date2jalali
 from datetime import timedelta, datetime
+from django.utils import timezone
 
 
 class GameUsageCountView(APIView):
@@ -140,16 +141,29 @@ class InvoiceReportAPIView(APIView):
                 label_start += timedelta(days=7)
 
         elif period == "monthly":
-            current = start_date
-            while current <= end_date:
+            current = timezone.localtime(start_date)
+            while current <= timezone.localtime(end_date):
                 j_start = date2jalali(current)
-                g_start = datetime(j_start.year, j_start.month, 1)
+
+                # پیدا کردن اول ماه شمسی
+                start = current
+                while date2jalali(start).day != 1:
+                    start = start - timedelta(days=1)
+
+                # پیدا کردن آخر ماه شمسی
+                end = current
                 if j_start.month == 12:
-                    g_end = datetime(j_start.year + 1, 1, 1) - timedelta(days=1)
+                    while date2jalali(end).year != j_start.year + 1:
+                        end = end + timedelta(days=1)
                 else:
-                    g_end = datetime(j_start.year, j_start.month + 1, 1) - timedelta(days=1)
-                actual_start = max(current, g_start)
-                actual_end = min(end_date, g_end)
+                    while date2jalali(end).month != j_start.month + 1:
+                        end = end + timedelta(days=1)
+
+                end = end - timedelta(days=1)
+
+                # فیلتر فقط روی datetime‌ها باشه
+                actual_start = max(current, start)
+                actual_end = min(end_date, end)
 
                 invoices = Invoice.objects.filter(
                     session__start_time__gte=actual_start,
@@ -167,7 +181,7 @@ class InvoiceReportAPIView(APIView):
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
 
-                current = g_end + timedelta(days=1)
+                current = end + timedelta(days=1)
 
         elif period == "yearly":
             current = start_date
