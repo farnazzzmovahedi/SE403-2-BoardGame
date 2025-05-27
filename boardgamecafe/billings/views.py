@@ -6,7 +6,6 @@ from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from .models import Invoice, Session
 from .serializers import InvoiceCreateSerializer
-from cafe.permissions import IsCafeOwnerOrEmployee
 from .swagger_schemas import invoice_create_schema
 
 
