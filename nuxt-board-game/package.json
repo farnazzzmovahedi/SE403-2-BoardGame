@@ -10,11 +10,14 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@alireza-ab/vue3-persian-datepicker": "^1.0.5",
     "@element-plus/icons-vue": "^2.3.1",
     "@iconify/vue": "^5.0.0",
     "@nuxt/icon": "^1.11.0",
     "@nuxt/image": "^1.10.0",
     "@pinia/nuxt": "^0.11.0",
+    "axios": "^1.9.0",
+    "moment-jalaali": "^0.10.4",
     "nuxt": "^3.16.1",
     "pinia": "^3.0.2",
     "postcss-rtl": "^2.0.0",
@@ -26,6 +29,7 @@
     "@element-plus/nuxt": "^1.1.1",
     "@nuxt/types": "^2.18.1",
     "@nuxtjs/tailwindcss": "^6.13.2",
+    "@types/moment-jalaali": "^0.7.9",
     "@vueuse/core": "^13.0.0",
     "@vueuse/nuxt": "^13.0.0",
     "autoprefixer": "^10.4.21",
