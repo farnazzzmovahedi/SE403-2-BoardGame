@@ -52,6 +52,27 @@ class GameUsageCountView(APIView):
         return Response(result, status=status.HTTP_200_OK)
 
 
+def jalali_year_start_end_gregorian(year: int):
+    from zoneinfo import ZoneInfo
+    from django.conf import settings
+
+    tz = ZoneInfo(settings.TIME_ZONE)
+
+    # شروع سال شمسی (1 فروردین)
+    start = datetime(year + 621, 3, 21, 0, 0, tzinfo=tz)
+    # پایان سال شمسی (29 یا 30 اسفند)
+    try:
+        end = datetime(year + 622, 3, 20, 23, 59, 59, tzinfo=tz)
+        # اگه 30 اسفند نداشت، یک روز قبل
+        if date2jalali(end).day != 29 and date2jalali(end).day != 30:
+            end = end - timedelta(days=1)
+    except ValueError:
+        end = datetime(year + 622, 3, 19, 23, 59, 59, tzinfo=tz)
+    return start, end
+
+
+
+
 class InvoiceReportAPIView(APIView):
     @swagger_auto_schema(
         operation_description="بر اساس بازه‌ی زمانی و نوع دوره (هفتگی/ماهانه/سالانه)، مجموع مبالغ فاکتورها را محاسبه می‌کند.",
@@ -184,13 +205,16 @@ class InvoiceReportAPIView(APIView):
                 current = end + timedelta(days=1)
 
         elif period == "yearly":
-            current = start_date
-            while current <= end_date:
-                j_start = date2jalali(current)
-                g_start = datetime(j_start.year, 1, 1)
-                g_end = datetime(j_start.year + 1, 1, 1) - timedelta(days=1)
-                actual_start = max(current, g_start)
+            start_jalali_year = date2jalali(start_date).year
+            end_jalali_year = date2jalali(end_date).year
+
+            for year in range(start_jalali_year, end_jalali_year + 1):
+                g_start, g_end = jalali_year_start_end_gregorian(year)
+                actual_start = max(start_date, g_start)
                 actual_end = min(end_date, g_end)
+
+                if actual_start > actual_end:
+                    continue
 
                 invoices = Invoice.objects.filter(
                     session__start_time__gte=actual_start,
@@ -200,14 +224,11 @@ class InvoiceReportAPIView(APIView):
                     total_discounted=Sum('total_amount_discounted')
                 )
 
-                label = f"سال {j_start.year}"
-
                 result.append({
-                    "label": label,
+                    "label": f"سال {year}",
                     "total_amount": float(invoices['total'] or 0),
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
 
-                current = g_end + timedelta(days=1)
 
         return Response(result, status=status.HTTP_200_OK)
