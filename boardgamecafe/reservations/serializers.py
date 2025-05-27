@@ -543,7 +543,7 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         upcoming_reservations = Reservation.objects.filter(
             table=table,
-            start_time__gte=timezone.localtime(timezone.now()),
+            start_time__gte=timezone.now(),
             status__name="رزرو شده"
         ).exists()
 
@@ -589,7 +589,7 @@ class ReservationSerializer(serializers.ModelSerializer):
             instance.status = validated_data['status']
             if validated_data['status'].name == "تکمیل شده":
                 from django.utils import timezone
-                instance.end_time = timezone.localtime(timezone.now())
+                instance.end_time = timezone.now()
 
         if 'cafe_game_id' in self.initial_data:
             instance.cafe_game = validated_data.get('cafe_game', instance.cafe_game)

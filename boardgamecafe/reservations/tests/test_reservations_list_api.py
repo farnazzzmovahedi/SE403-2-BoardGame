@@ -54,8 +54,8 @@ class ReservationsListAPITestCase(TestCase):
             table=self.table1,
             customer_name="John Doe",
             customer_phone="1234567890",
-            start_time=timezone.localtime(timezone.now()) + timedelta(hours=1),
-            end_time=timezone.localtime(timezone.now()) + timedelta(hours=3),
+            start_time=timezone.now() + timedelta(hours=1),
+            end_time=timezone.now() + timedelta(hours=3),
             number_of_people=2,
             status=self.reservation_status
         )
@@ -64,8 +64,8 @@ class ReservationsListAPITestCase(TestCase):
             table=self.table2,
             customer_name="Jane Smith",
             customer_phone="0987654321",
-            start_time=timezone.localtime(timezone.now()) + timedelta(hours=2),
-            end_time=timezone.localtime(timezone.now()) + timedelta(hours=4),
+            start_time=timezone.now() + timedelta(hours=2),
+            end_time=timezone.now() + timedelta(hours=4),
             number_of_people=4,
             status=self.reservation_status
         )

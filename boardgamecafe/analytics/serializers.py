@@ -45,5 +45,5 @@ class GameUsageSerializer(serializers.ModelSerializer):
         return GameUsage.objects.create(
             cafe=validated_data['cafe'],
             game=validated_data['game'],
-            usage_date=validated_data.get('usage_date', timezone.localtime(timezone.now())),
+            usage_date=validated_data.get('usage_date', timezone.now()),
         )

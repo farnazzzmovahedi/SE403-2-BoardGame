@@ -434,7 +434,7 @@ class SessionViewSet(viewsets.ViewSet):
 
         # Update table status
         table = session.table
-        current_time = timezone.localtime(timezone.now())
+        current_time = timezone.now()
         active_reservations = Reservation.objects.filter(
             table=table,
             start_time__lte=current_time,
@@ -462,7 +462,7 @@ class ReservationViewSet(viewsets.ViewSet):
         if not user.cafe:
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
-        now = timezone.localtime(timezone.now())
+        now = timezone.now()
         reservations = Reservation.objects.filter(
             table__cafe=user.cafe,
             start_time__gte=now.date()  # include today and future
