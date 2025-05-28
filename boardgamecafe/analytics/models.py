@@ -3,6 +3,7 @@ from django.db import models
 from django.utils import timezone
 from cafe.models import Cafe
 from games.models import Game
+from enum import Enum
 
 
 class GameUsage(models.Model):
@@ -13,3 +14,9 @@ class GameUsage(models.Model):
 
     def str(self):
         return f"Usage of {self.game.name} at {self.cafe.name}"
+
+
+class PeriodType(str, Enum):
+    WEEKLY = "weekly"
+    MONTHLY = "monthly"
+    YEARLY = "yearly"

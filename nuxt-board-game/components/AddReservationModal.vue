@@ -35,22 +35,40 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="تاریخ و ساعت شروع">
+          <el-form-item>
+            <!-- آیکون‌های بالای ورودی‌ها -->
+            <div class="flex gap-[90px] mb-2 mt-2 text-[#606266] w-full">
+              <div class="flex items-center gap-1 text-sm ml-1">
+                <Icon name="uil:calender" class="w-4 h-4" />
+                <span>تاریخ</span>
+              </div>
+              <div class="flex items-center gap-1 text-sm">
+                <Icon name="ic:round-access-time" class="w-4 h-4" />
+                <span>ساعت</span>
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2 w-full">
-              <el-date-picker
+              <!-- DatePicker -->
+              <DatePicker
                 v-model="addReservationForm.start_date"
-                type="date"
-                placeholder="تاریخ"
-                format="YYYY-MM-DD"
-                value-format="YYYY-MM-DD"
-                class="!w-full"
-              />
+                mode="single"
+                :column="1"
+                placeholder="تاریخ را انتخاب کنید"
+                class="!rounded-xl border border-gray-300 text-[#606266] !h-10 w-full pl-3"
+    
+              >
+                <template #icon> </template>
+              </DatePicker>
+
+              <!-- TimePicker -->
               <el-time-picker
                 v-model="addReservationForm.start_clock"
                 format="HH:mm"
                 value-format="HH:mm"
                 placeholder="ساعت"
-                class="!w-full"
+                class="!w-full !h-10 custom-time-picker"
+                prefix-icon="null"
               />
             </div>
           </el-form-item>
