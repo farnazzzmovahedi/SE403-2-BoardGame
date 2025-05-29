@@ -8,15 +8,19 @@
     />
 
     <EditSessionModal />
-
+    <FactorModal
+      v-model="showFactorModal"
+      :loading="loading"
+      :form="factorForm"
+      @submit="submitFactor"
+      />
     <el-table
       border
-      class="rounded-3xl !w-full !text-sm font-medium"
+      class="rounded-3xl !w-full"
       :data="sortedSessions"
       style="width: 100%"
       v-loading="loading"
       :row-class-name="getRowClassName"
-      :row-style="{ height: '60px' }"
     >
       <el-table-column prop="table_number" label="شماره میز" />
       <el-table-column label="تاریخ شروع">
@@ -48,18 +52,18 @@
 
       <el-table-column prop="games" label="بازی‌ها" width="200">
         <template #default="{ row }">
-          <el-popover placement="top" :width="300" trigger="hover">
+          <el-popover
+            placement="top"
+            :width="300"
+            trigger="hover"
+          >
             <template #reference>
               <el-tag type="info" class="cursor-pointer">
                 {{ row.games?.length || 0 }} بازی
               </el-tag>
             </template>
             <div class="games-popover">
-              <el-card
-                v-for="game in row.games"
-                :key="game.cafe_game_id"
-                class="mb-2"
-              >
+              <el-card v-for="game in row.games" :key="game.cafe_game_id" class="mb-2">
                 <div class="flex justify-between items-center">
                   <span>{{ game.name }}</span>
                 </div>
@@ -90,7 +94,14 @@
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
             <el-button
-              v-if="!row.end_time"
+              v-if="row.end_time"
+              class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
+              type="warning"
+              @click="openFactorModal(row)"
+            >
+              <Icon size="20" name="material-symbols:receipt-long-rounded" />
+            </el-button>
+            <el-button
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="primary"
               @click="handleEdit(row)"
@@ -116,8 +127,52 @@ import { onMounted, computed } from "vue";
 import type { SessionListItem } from "~/types/api";
 import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox, ElMessage } from "element-plus";
 import EditSessionModal from "~/components/EditSessionModal.vue";
+import FactorModal from "~/components/FactorModal.vue" // Adjust path if needed
+import { reactive, ref } from "vue"
+import { useFactor } from "~/composables/useFactor";
+
+const { fetchSessionDetail } = useSession() // Assuming you have such a method
+
+const factorForm = reactive({
+  session: null,
+  discount: 0,
+  invoice: null
+})
+
+const showFactorModal = ref(false)
+
+const openFactorModal = async (row) => {
+  try {
+    // fetch full session detail by session_id
+    const sessionDetail = await fetchSessionDetail(row.session_id)
+    console.log('Session detail:', sessionDetail) // Debug log
+
+    // Create a new factor with 0% discount
+    const { createFactor } = useFactor()
+    const factorData = {
+      session_id: row.session_id,
+      discount_percent: 0,
+    }
+    const invoiceData = await createFactor(factorData)
+    console.log('Created invoice data:', invoiceData) // Debug log
+
+    // Update the factor form with all data
+    factorForm.session = {
+      ...sessionDetail,
+      id: row.session_id // Ensure we have the session ID
+    }
+    factorForm.discount = 0
+    factorForm.invoice = invoiceData
+
+    // Show the modal after all data is ready
+    showFactorModal.value = true
+  } catch (error) {
+    console.error('Failed to load session detail for factor:', error)
+    ElMessage.error('خطا در بارگذاری اطلاعات سشن')
+  }
+}
 
 const {
   addSessionForm,
@@ -129,7 +184,7 @@ const {
   deleteSession,
   sessions,
   fetchSessions,
-  openEditSessionModal,
+  openEditSessionModal
 } = useSession();
 
 const { authInit } = useAuth();
@@ -156,7 +211,7 @@ onMounted(async () => {
     await authInit();
     await fetchSessions();
   } catch (error) {
-    console.error("Error initializing session table:", error);
+    console.error('Error initializing session table:', error);
   }
 });
 
@@ -170,19 +225,32 @@ const handleEdit = (row: SessionListItem) => {
 
 const handleDelete = async (id: number) => {
   try {
-    await ElMessageBox.confirm("آیا از حذف این سشن اطمینان دارید؟", "هشدار", {
-      confirmButtonText: "بله",
-      cancelButtonText: "خیر",
-      type: "warning",
-    });
+    await ElMessageBox.confirm(
+      'آیا از حذف این سشن اطمینان دارید؟',
+      'هشدار',
+      {
+        confirmButtonText: 'بله',
+        cancelButtonText: 'خیر',
+        type: 'warning',
+      }
+    );
     await deleteSession(id);
   } catch (error) {
-    if (error !== "cancel") {
-      console.error("Error deleting session:", error);
+    if (error !== 'cancel') {
+      console.error('Error deleting session:', error);
     }
   }
 };
 </script>
+
+<style>
+.el-table .warning-row {
+  --el-table-tr-bg-color: var(--el-color-warning-light-9);
+}
+.el-table .success-row {
+  --el-table-tr-bg-color: var(--el-color-success-light-9);
+}
+</style>
 
 <style scoped>
 .games-popover {
