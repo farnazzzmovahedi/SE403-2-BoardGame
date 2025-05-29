@@ -228,36 +228,14 @@ const removeCustomer = (customerId: number) => {
 
 const formatDateTime = (dateTimeStr: string) => {
   if (!dateTimeStr) return "";
-
-  try {
-    // Handle ISO 8601 format (e.g., "2025-05-22T23:29:34Z")
-    if (dateTimeStr.includes("T") && dateTimeStr.includes("Z")) {
-      const date = new Date(dateTimeStr);
-      return date.toLocaleTimeString("en-US", {
-        hour12: false,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      });
-    }
-    
-    // For old format that already includes colons
-    if (dateTimeStr.includes(":")) {
-      return dateTimeStr;
-    }
-
-    // Fallback for any other format
-    const date = new Date(dateTimeStr);
-    return date.toLocaleTimeString("en-US", {
-      hour12: false,
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-  } catch (e) {
-    console.error("Error formatting date:", e);
-    return dateTimeStr;
+  
+  // Extract HH:MM:SS from ISO format (e.g., "2025-05-27T21:15:00Z")
+  if (dateTimeStr.includes("T")) {
+    const timePart = dateTimeStr.split("T")[1];
+    return timePart.substring(0, 8); // Get HH:MM:SS
   }
+  
+  return dateTimeStr;
 };
 
 const submitForm = () => {

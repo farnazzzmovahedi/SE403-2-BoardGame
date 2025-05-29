@@ -10,6 +10,7 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@alireza-ab/vue3-persian-datepicker": "^1.0.5",
     "@element-plus/icons-vue": "^2.3.1",
     "@iconify/vue": "^5.0.0",
     "@nuxt/icon": "^1.11.0",

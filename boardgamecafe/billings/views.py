@@ -6,12 +6,11 @@ from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from .models import Invoice, Session
 from .serializers import InvoiceCreateSerializer
-from cafe.permissions import IsCafeOwnerOrEmployee
 from .swagger_schemas import invoice_create_schema
 
 
 class InvoiceViewSet(viewsets.ViewSet):
-    permission_classes = [IsAuthenticated, IsCafeOwnerOrEmployee]
+    permission_classes = [IsAuthenticated]
 
     @swagger_auto_schema(
         request_body=invoice_create_schema,
@@ -72,6 +71,7 @@ class InvoiceViewSet(viewsets.ViewSet):
                 'invoice_id': invoice.invoice_id,
                 'session_id': invoice.session.session_id,
                 'total_amount': float(invoice.total_amount),
+                'discounted_total_amount': float(invoice.total_amount_discounted),
                 'discount_percent': float(invoice.discount_percent),
                 'hourly_rate': float(invoice.hourly_rate),
                 'details': details
@@ -118,9 +118,9 @@ class InvoiceViewSet(viewsets.ViewSet):
             404: "سشن یا فاکتور یافت نشد."
         }
     )
-    def retrieve(self, request, id=None):
+    def retrieve(self, request, pk=None):
         """بازیابی فاکتور برای سشن مشخص‌شده"""
-        session = get_object_or_404(Session, session_id=id)
+        session = get_object_or_404(Session, session_id=pk)
         invoice = get_object_or_404(Invoice, session=session)
         details = invoice.get_invoice_details()
         return Response({
