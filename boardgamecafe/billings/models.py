@@ -58,7 +58,6 @@ class Invoice(models.Model):
                 'amount': round(customer_cost, 2),
                 'discounted amount': float(1 - self.discount_percent/100) * round(customer_cost, 2)
             })
-        total_cost = sum(detail['amount'] for detail in details)
         return {
             'items': details,
         }
