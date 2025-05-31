@@ -4,6 +4,26 @@ import { ElMessage } from "element-plus";
 import { useFetch } from "#app";
 import { useAuth } from "~/composables/useAuth";
 import type { ReservationInfo, TableInfo } from "~/types/api";
+
+interface Reservation {
+  reservation_id: number;
+  table_number: string;
+  customer_name: string;
+  customer_phone: string;
+  number_of_people: number;
+  cafe_game: {
+    cafe_game_id: number;
+    game_name: string;
+  };
+  status: string;
+  start_date: string;
+  start_clock: string;
+  end_date: string | null;
+  end_clock: string | null;
+  created_date: string;
+  created_clock: string;
+}
+
 const showAddReservationModal = ref(false);
 const tableList = ref<TableInfo[]>([]);
 const isEditMode = ref(false);
@@ -24,11 +44,12 @@ const addReservationForm = ref<ReservationInfo>({
 });
 
 export function useReservation() {
+  const upcomingReservations = ref<{ [key: number]: Reservation }>({});
+  const loading = ref(false);
+
   const setTables = (tables: TableInfo[]) => {
     tableList.value = tables;
   };
-
-  const loading = ref(false);
 
   const resetForm = () => {
     addReservationForm.value = {
@@ -168,6 +189,25 @@ export function useReservation() {
     loading.value = false;
   };
 
+  const fetchTableReservations = async (tableId: number) => {
+    loading.value = true;
+    const token = accessToken.value || localStorage.getItem("accessToken");
+
+    const { data, error } = await useFetch(`${apiBase}tables/${tableId}/reservations/upcoming/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (error.value) {
+      ElMessage.error("خطا در دریافت اطلاعات رزرو");
+    } else {
+      upcomingReservations.value[tableId] = data.value as Reservation;
+    }
+
+    loading.value = false;
+  };
+
   return {
     addReservationForm,
     showAddReservationModal,
@@ -179,5 +219,7 @@ export function useReservation() {
     submitReservation,
     setTables,
     completeTheReservation,
+    upcomingReservations,
+    fetchTableReservations
   };
 }

@@ -16,6 +16,7 @@
         v-for="table in tableList"
         :key="table.table_id"
         :table="table"
+        :table-id="table.table_id"
       />
     </div>
     <div>

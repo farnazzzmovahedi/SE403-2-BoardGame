@@ -1,11 +1,12 @@
 <template>
   <div
-    class="relative rounded-xl border-2 shadow-md transition-all text-white font-bold group"
+    class="relative rounded-xl border-2 shadow-md transition-all text-white font-bold group flex flex-col-reverse"
     :class="tableColor"
     :style="{
       width: `${width}px`,
       height: '150px',
     }"
+    
   >
     <!-- Table number -->
     <div class="absolute inset-0 flex items-center justify-center transition-all duration-300">
@@ -57,21 +58,33 @@
         :style="seat"
       />
     </template>
+
+    <div v-if="tableReservation" class="reservation-info mt-2 p-2 justify-center rounded-md flex items-center mb-1">
+      <Icon size="15" class="text-yellow-400 mr-1 -ml-3" name="iconoir:warning-triangle-solid"></Icon>
+      <span class="text-xs font-normal text-gray-500">
+        رزرو ساعت {{ tableReservation.start_clock }}
+      </span>
+    </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useTable } from '~/composables/useTable';
+import { Warning } from '@element-plus/icons-vue';
+import { useReservation } from '~/composables/useReservation';
 
-const props = defineProps({
+const props = defineProps<{
+  tableId: number;
   table: {
-    type: Object,
-    required: true,
-  },
-})
+    table_number: string;
+    capacity: number;
+    status: string;
+  };
+}>();
 
 const { fetchTableSession } = useTable();
+const { upcomingReservations, fetchTableReservations } = useReservation();
 const sessionData = ref(null);
 const elapsedSeconds = ref(0);
 const intervalId = ref(null);
@@ -140,6 +153,10 @@ const sessionGamesText = computed(() => {
   return sessionData.value[0].games.map(game => game.name).join(', ');
 });
 
+const tableReservation = computed(() => {
+  return upcomingReservations.value[props.tableId];
+});
+
 const loadSessionData = async () => {
   if (props.table.status === 'در حال استفاده' && props.table.table_id) {
     try {
@@ -182,6 +199,7 @@ const startTimer = () => {
 
 onMounted(async () => {
   await loadSessionData();
+  await fetchTableReservations(props.tableId);
 });
 
 onBeforeUnmount(() => {
@@ -190,3 +208,6 @@ onBeforeUnmount(() => {
   }
 });
 </script>
+
+<style scoped>
+</style>
