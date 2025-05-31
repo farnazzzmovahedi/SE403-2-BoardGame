@@ -7,7 +7,7 @@ from analytics.serializers import GameUsageSerializer
 from cafe.models import Table, TableStatus
 from .models import Session, Reservation, ReservationStatus, SessionCustomer, CafeGame, SessionGame
 from django.utils import timezone
-from cafe.models import TableStatus
+from jalali_date import datetime2jalali, date2jalali
 
 
 class SessionCreateSerializer(serializers.ModelSerializer):
@@ -49,8 +49,6 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         if 'reservation_id' in data and data['reservation_id'] is not None:
             try:
                 reservation = Reservation.objects.get(reservation_id=data['reservation_id'])
-                if not (reservation.start_time <= start_datetime):
-                    raise serializers.ValidationError({"start_time": "Session start time must be after reservation start time"})
                 if reservation.end_time is not None and start_datetime > reservation.end_time:
                     raise serializers.ValidationError({"start_time": "Session start time must be before reservation end time"})
             except Reservation.DoesNotExist:
@@ -166,13 +164,19 @@ class SessionListSerializer(serializers.ModelSerializer):
         ]
 
     def get_start_date(self, obj):
-        return obj.start_time.strftime('%Y-%m-%d') if obj.start_time else None
+        if obj.start_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.start_time).strftime('%Y/%m/%d')
+        return None
 
     def get_start_time(self, obj):
         return obj.start_time.strftime('%H:%M:%S') if obj.start_time else None
 
     def get_end_date(self, obj):
-        return obj.end_time.strftime('%Y-%m-%d') if obj.end_time else None
+        if obj.end_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.end_time).strftime('%Y/%m/%d')
+        return None
 
     def get_end_time(self, obj):
         return obj.end_time.strftime('%H:%M:%S') if obj.end_time else None
@@ -208,8 +212,10 @@ class SessionDetailSerializer(serializers.ModelSerializer):
             {
                 'customer_id': customer.customer_id,
                 'name': customer.name,
-                'join_time': customer.join_time,
-                'leave_time': customer.leave_time
+                'join_date': date2jalali(customer.join_time).strftime('%Y/%m/%d') if customer.join_time else None,
+                'join_time': customer.join_time.strftime('%H:%M:%S') if customer.join_time else None,
+                'leave_date': date2jalali(customer.leave_time).strftime('%Y/%m/%d') if customer.leave_time else None,
+                'leave_time': customer.leave_time.strftime('%H:%M:%S') if customer.leave_time else None
             }
             for customer in customers
         ]
@@ -224,13 +230,20 @@ class SessionDetailSerializer(serializers.ModelSerializer):
         ]
 
     def get_start_date(self, obj):
-        return obj.start_time.strftime('%Y-%m-%d') if obj.start_time else None
+        if obj.start_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.start_time).strftime('%Y/%m/%d')
+        return None
+
 
     def get_start_time(self, obj):
         return obj.start_time.strftime('%H:%M:%S') if obj.start_time else None
 
     def get_end_date(self, obj):
-        return obj.end_time.strftime('%Y-%m-%d') if obj.end_time else None
+        if obj.end_time:
+            # تبدیل تاریخ میلادی به جلالی
+            return date2jalali(obj.end_time).strftime('%Y/%m/%d')
+        return None
 
     def get_end_time(self, obj):
         return obj.end_time.strftime('%H:%M:%S') if obj.end_time else None

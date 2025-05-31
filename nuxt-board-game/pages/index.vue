@@ -1,8 +1,17 @@
 <template>
-  <div>Home page</div>
-  <p class="font-semibold ">به بوردینو خوش آمدید</p>
+  <div class="p-4">
+    <DatePicker
+      v-model="selectedDate"
+      mode="single"
+      :column="1"
+      placeholder="تاریخ را انتخاب کنید"
+    />
+    <p>تاریخ انتخاب‌شده: {{ selectedDate }}</p>
+  </div>
 </template>
 
-<script setup></script>
+<script setup>
+import { ref } from "vue";
 
-<style scoped></style>
+const selectedDate = ref("");
+</script>
