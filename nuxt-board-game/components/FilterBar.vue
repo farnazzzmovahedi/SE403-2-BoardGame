@@ -1,8 +1,8 @@
 <template>
   <div
-    class="pt-10 h-[calc(100vh-300px)] flex flex-col items-center bg-white px-10 relative z-10 overflow-hidden rounded-3xl"
+    class="pt-10 h-[calc(100vh-300px)] flex flex-col items-center bg-white px-10 relative z-10 overflow-y-scroll rounded-3xl"
   >
-    <el-form class="w-full overflow-y-auto overflow-x-hidden" label-position="top">
+    <el-form class="w-full  " label-position="top">
       <el-form-item label="سطح دشواری">
         <el-select
           multiple

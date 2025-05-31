@@ -101,17 +101,7 @@
               </el-button>
             </template>
           </el-table-column>
-          <el-table-column label="عملیات" width="100">
-            <template #default="{ row }">
-              <el-button
-                type="danger"
-                size="small"
-                @click="removeCustomer(row.customer_id)"
-              >
-                <Icon name="material-symbols:delete" />
-              </el-button>
-            </template>
-          </el-table-column>
+
         </el-table>
       </div>
     </div>
