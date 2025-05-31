@@ -94,6 +94,7 @@
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
             <el-button
+
               v-if="row.end_time"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="warning"

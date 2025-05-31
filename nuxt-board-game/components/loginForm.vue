@@ -30,10 +30,9 @@
         >
           <el-input
             class="w-full h-10"
-            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
+            :style="{ '--el-input-border-radius': '0.7rem' }"
             v-model="loginForm.username"
             type="string"
-            dir="ltr"
           />
         </el-form-item>
 
@@ -49,20 +48,19 @@
           ]"
         >
           <el-input
-            class="w-full h-10"
-            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
+            class="w-full h-10 !bg-ghostWhite"
+            :style="{ '--el-input-border-radius': '0.7rem' }"
             v-model="loginForm.password"
             type="password"
             show-password
-            dir="ltr"
           />
         </el-form-item>
 
         <el-form-item class="-mt-2">
           <div class="text-left">
             رمز را
-            <span class="text-primary cursor-pointer">
-              <button @click="goToForgotPassword">فراموش</button>
+            <span class="text-primary">
+              <Nuxt-link to="/forgot-password">فراموش</Nuxt-link>
             </span>
             کردم!
           </div>
@@ -82,13 +80,6 @@
 </template>
 
 <script setup>
-
-const emit = defineEmits(['navigate']);
-
-const goToForgotPassword = () => {
-  emit('navigate', 'ForgotPassword');
-};
-
 import { ref } from "vue";
 import { ElMessage } from "element-plus";
 
