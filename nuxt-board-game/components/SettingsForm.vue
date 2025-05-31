@@ -26,7 +26,7 @@
               <Icon
                 class="text-[#A8ABB2]"
                 size="25"
-                name="material-symbols:ink-pen-sharp"
+                name="material-symbols:ink-pen-rounded"
               ></Icon>
             </el-element>
           </template>
@@ -44,29 +44,6 @@
           <template #suffix>
             <el-element
               @click="toggleEdit('lastName')"
-              class="cursor-pointer flex items-center justify-center ml-6"
-            >
-              <Icon
-                class="text-[#A8ABB2]"
-                size="25"
-                name="material-symbols:ink-pen-sharp"
-              ></Icon>
-            </el-element>
-          </template>
-        </el-input>
-      </el-form-item>
-
-      <!-- Username field -->
-      <el-form-item label="نام کاربری">
-        <el-input
-          v-model="form.username"
-          :disabled="!isEditing.username"
-          placeholder="نام کاربری شما"
-          autocomplete="off"
-        >
-          <template #suffix>
-            <el-element
-              @click="toggleEdit('username')"
               class="cursor-pointer flex items-center justify-center ml-6"
             >
               <Icon
@@ -106,12 +83,12 @@
         <el-input
           v-model="form.password"
           type="password"
-          disabled
+          :disabled="!isEditing.password"
           placeholder="رمز عبور"
         >
           <template #suffix>
             <el-element
-              @click="openPasswordModal"
+              @click="toggleEdit('password')"
               class="cursor-pointer flex items-center justify-center"
             >
               <Icon
@@ -152,8 +129,6 @@
 import { ref, watchEffect } from "vue";
 import { useAuth } from "~/composables/useAuth";
 import { useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
-import { useRuntimeConfig } from "#imports";
 
 // State and composables
 const { user, logout: authLogout } = useAuth();
@@ -161,8 +136,6 @@ const router = useRouter();
 
 const form = ref({
   name: "",
-  lastName: "",
-  username: "",
   email: "",
   password: "",
 });
@@ -171,8 +144,8 @@ const form = ref({
 const isEditing = ref({
   name: false,
   lastName: false,
-  username: false,
   email: false,
+  password: false,
 });
 
 // Toggle edit mode for a specific field
@@ -180,93 +153,19 @@ const toggleEdit = (field) => {
   isEditing.value[field] = !isEditing.value[field];
 };
 
-const emit = defineEmits(['openPasswordModal']);
-
-// Open password change modal
-const openPasswordModal = () => {
-  emit('openPasswordModal');
-};
-
 // Fill form with user data
 watchEffect(() => {
   if (user.value) {
     form.value.name = user.value.first_name || "";
     form.value.lastName = user.value.last_name || "";
-    form.value.username = user.value.username || "";
     form.value.email = user.value.email || "";
     form.value.password = ""; // Password is not pre-filled
   }
 });
 
 // Save form data
-const save = async () => {
-  try {
-    const token = localStorage.getItem("accessToken");
-    if (!token) {
-      console.error("توکن یافت نشد");
-      return;
-    }
-
-    const config = useRuntimeConfig();
-    const apiBase = config.public.apiBase;
-
-    const userData = {
-      first_name: form.value.name,
-      last_name: form.value.lastName,
-      username: form.value.username,
-      email: form.value.email,
-    };
-
-    const { data, error } = await useFetch(`${apiBase}me/`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(userData),
-    });
-
-    if (error.value) {
-      ElMessage.error("خطا در بروزرسانی اطلاعات: " + (error.value.message || ""));
-    } else {
-      ElMessage.success("اطلاعات با موفقیت بروزرسانی شد");
-
-      // Update local user state with the new data
-      if (data.value) {
-        // Update the user in the auth store
-        user.value = {
-          ...user.value,
-          first_name: userData.first_name,
-          last_name: userData.last_name,
-          username: userData.username,
-          email: userData.email,
-        };
-
-        // Also update in localStorage to persist changes
-        if (localStorage.getItem("user")) {
-          const storedUser = JSON.parse(localStorage.getItem("user"));
-          localStorage.setItem(
-            "user",
-            JSON.stringify({
-              ...storedUser,
-              first_name: userData.first_name,
-              last_name: userData.last_name,
-              username: userData.username,
-              email: userData.email,
-            })
-          );
-        }
-      }
-
-      // Reset editing state
-      Object.keys(isEditing.value).forEach((key) => {
-        isEditing.value[key] = false;
-      });
-    }
-  } catch (err) {
-    console.error("خطای ناگهانی:", err);
-    ElMessage.error("خطای ناگهانی در بروزرسانی اطلاعات");
-  }
+const save = () => {
+  console.log("form saved:", form.value);
 };
 
 // Logout and redirect to login page
@@ -283,43 +182,5 @@ const logout = async () => {
 
 .el-form-item__label {
   @apply text-right !important;
-}
-
-.rtl {
-  direction: rtl;
-}
-
-/* استایل‌های سفارشی برای مودال */
-:deep(.el-dialog) {
-  /* وسط‌چین کردن مودال */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin: 0 auto !important;
-  top: 50%;
-  transform: translateY(-50%);
-  max-height: 90vh; /* محدود کردن ارتفاع مودال */
-}
-
-/* تیره‌تر کردن پس‌زمینه مودال */
-:deep(.el-overlay) {
-  background-color: rgba(0, 0, 0, 0.8) !important; /* پس‌زمینه تیره‌تر */
-}
-
-/* اطمینان از اینکه محتوای مودال اسکرول‌پذیر است */
-:deep(.el-dialog__body) {
-  overflow-y: auto;
-  max-height: 70vh; /* محدود کردن ارتفاع محتوای مودال */
-}
-
-/* استایل‌های اضافی برای بهبود ظاهر */
-:deep(.el-dialog__header) {
-  text-align: right;
-  padding-bottom: 10px;
-}
-
-:deep(.el-dialog__footer) {
-  padding-top: 10px;
 }
 </style>
