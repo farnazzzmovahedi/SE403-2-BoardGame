@@ -8,7 +8,7 @@ router.register(r'employees', EmployeeManagementViewSet, basename='employee')
 
 urlpatterns = [
     path('me/', UserProfileView.as_view(), name='user-profile'),
-    path('me/change-password/', ChangePasswordView.as_view(), name='change-passwor d'),
+    path('me/change-password/', ChangePasswordView.as_view(), name='change-password'),
     path('', include(router.urls)),
     
     # Password Reset URLs
