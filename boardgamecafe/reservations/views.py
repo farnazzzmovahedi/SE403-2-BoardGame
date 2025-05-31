@@ -468,9 +468,6 @@ class ReservationViewSet(viewsets.ViewSet):
             start_time__gte=now.date()  # include today and future
         ).order_by('start_time')
 
-        if not reservations.exists():
-            return Response({"error": "No reservations found for your cafe."}, status=status.HTTP_404_NOT_FOUND)
-
         serializer = ReservationSerializer(reservations, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
