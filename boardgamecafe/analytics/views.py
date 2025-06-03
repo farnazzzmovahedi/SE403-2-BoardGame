@@ -35,7 +35,7 @@ class GameUsageCountView(APIView):
             usage_count = usage['usage_count']
             try:
                 # Find matching CafeGame
-                cafe_game = CafeGame.objects.get(cafe=cafe, game__id=game_id)
+                cafe_game = CafeGame.objects.get(cafe=cafe, game__game_id=game_id)
                 result.append({
                     'cafe_game_id': cafe_game.cafe_game_id,
                     'game_name': cafe_game.game.name,

@@ -371,7 +371,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             session.end_time = self.validated_data['end_time']
             session.save()
             table = session.table
-            if Reservation.objects.filter(table=table).exists():
+            if Reservation.objects.filter(table=table, status= ReservationStatus.objects.get(name="رزرو شده")).exists():
                 table.status = TableStatus.objects.get(name="رزرو شده")
             else:
                 table.status = TableStatus.objects.get(name="در دسترس")
