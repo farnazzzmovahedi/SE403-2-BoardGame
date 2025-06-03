@@ -125,9 +125,6 @@ class TableViewSet(viewsets.ViewSet):
             status__name__in=['رزرو شده', 'تکمیل شده']
         ).order_by('start_time').first()
 
-        if not reservation:
-            return Response({"detail": "رزروی آینده‌ای یافت نشد."}, status=status.HTTP_404_NOT_FOUND)
-
         serializer = ReservationSerializer(reservation)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
