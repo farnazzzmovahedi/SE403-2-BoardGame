@@ -54,9 +54,15 @@
     <!-- صندلی‌ها -->
     <template v-for="(seat, index) in seatPositions" :key="index">
       <div
-        class="absolute w-10 h-8 bg-gray-300 rounded-sm"
+        class="absolute chair-container"
         :style="seat"
-      />
+        :class="{ 'rotate-180': seat.isBottom }"
+      >
+        <!-- پشتی صندلی -->
+        <div class="chair-back bg-gray-400 rounded-t-lg  "></div>
+        <!-- نشیمنگاه صندلی -->
+        <div class="chair-seat bg-gray-300 rounded-md  "></div>
+      </div>
     </template>
 
     <div v-if="tableReservation" class="reservation-info mt-2 p-2 justify-center rounded-md flex items-center mb-1">
@@ -124,11 +130,12 @@ const seatPositions = computed(() => {
   for (let i = 0; i < props.table.capacity; i++) {
     const isTop = i % 2 === 0 // یک در میان بالا و پایین
     const left = seatSpacing * (Math.floor(i / 2) + 1) - 20
-    const top = isTop ? -40 : 157 // فاصله بیشتر برای بالا
+    const top = isTop ? -45 : 157 // فاصله بیشتر برای بالا
 
     positions.push({
       left: `${left}px`,
       top: `${top}px`,
+      isBottom: !isTop
     })
   }
 
@@ -210,4 +217,35 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.chair-container {
+  width: 32px;
+  height: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chair-back {
+  width: 24px;
+  height: 14px;
+  margin-bottom: 2px;
+}
+
+.chair-seat {
+  width: 28px;
+  height: 20px;
+}
+
+.chair-container:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
+.chair-container.rotate-180 {
+  transform: rotate(180deg);
+}
+
+.chair-container.rotate-180:hover {
+  transform: rotate(180deg) scale(1.05);
+}
 </style>

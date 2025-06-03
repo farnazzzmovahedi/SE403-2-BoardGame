@@ -2,13 +2,19 @@
   <el-dialog
     v-model="showAddSessionModal"
     title="سشن جدید"
-    width="600px"
+    width="700px"
     @close="closeAddSessionModal"
   >
     <div class="flex gap-4 h-full">
       <div class="flex-1">
         <el-form label-position="top">
-          <el-form-item label="رزرو">
+          <el-form-item>
+            <template #label>
+              <div class="flex items-center gap-2">
+                <Icon name="material-symbols:lab-profile-outline" class="w-4 h-4" />
+                <span>رزرو</span>
+              </div>
+            </template>
             <el-select
               v-model="selectedReservation"
               placeholder="انتخاب رزرو"
@@ -26,7 +32,13 @@
             </el-select>
           </el-form-item>
 
-          <el-form-item label="تعداد نفرات">
+          <el-form-item>
+            <template #label>
+              <div class="flex items-center gap-2">
+                <Icon name="ic:twotone-people-alt" class="w-4 h-4" />
+                <span>تعداد نفرات</span>
+              </div>
+            </template>
             <el-select
               v-model="addSessionForm.customer_count"
               placeholder="انتخاب کنید"
@@ -40,7 +52,13 @@
             </el-select>
           </el-form-item>
 
-          <el-form-item label="بازی‌ها">
+          <el-form-item>
+            <template #label>
+              <div class="flex items-center gap-2">
+                <Icon name="material-symbols-light:toys-and-games" class="w-4 h-4" />
+                <span>بازی‌ها</span>
+              </div>
+            </template>
             <el-autocomplete
               v-model="searchQuery"
               :fetch-suggestions="querySearch"
@@ -81,7 +99,7 @@
 
           <el-form-item>
             <!-- آیکون‌های بالای ورودی‌ها -->
-            <div class="flex gap-[90px] mb-2 mt-2 text-[#606266] w-full">
+            <div class="flex gap-[115px] mb-2 mt-2 text-[#606266] w-full">
               <div class="flex items-center gap-1 text-sm ml-1">
                 <Icon name="uil:calender" class="w-4 h-4" />
                 <span>تاریخ</span>
@@ -100,7 +118,6 @@
                 :column="1"
                 placeholder="تاریخ را انتخاب کنید"
                 class="!rounded-xl border border-gray-300 text-[#606266] !h-10 w-full pl-3"
-    
               >
                 <template #icon> </template>
               </DatePicker>
@@ -117,7 +134,13 @@
             </div>
           </el-form-item>
 
-          <el-form-item label="میز انتخابی">
+          <el-form-item>
+            <template #label>
+              <div class="flex items-center gap-2">
+                <Icon name="material-symbols:table-restaurant-outline-rounded" class="w-4 h-4" />
+                <span>میز انتخابی</span>
+              </div>
+            </template>
             <el-select
               v-model="addSessionForm.table_id"
               placeholder="انتخاب میز"
@@ -134,62 +157,89 @@
       </div>
 
       <div
-        class="bg-gray-100 p-3 rounded-md flex-1 h-[600px] overflow-y-scroll"
+        class="bg-gray-100 p-3 rounded-md flex-1 h-[520px] overflow-y-scroll"
       >
         <!-- لیست میزها -->
         <div class="mb-6">
-          <h4 class="font-bold mb-2">لیست میزها</h4>
+          <h4 class="font-bold mb-2 flex items-center gap-2">
+            <Icon name="mdi:format-list-bulleted" class="w-4 h-4" />
+            لیست میزها
+          </h4>
           <div class="grid grid-cols-2 gap-2">
             <div
               v-for="table in tables"
               :key="table.table_id"
-              class="p-2 rounded-md border"
+              class="p-2 rounded-md border text-sm"
               :class="{
                 'bg-green-100 border-green-500': table.status === 'در دسترس',
                 'bg-red-100 border-red-500': table.status === 'در حال استفاده',
                 'bg-yellow-100 border-yellow-500': table.status === 'رزرو شده',
               }"
             >
-              <p>میز: {{ table.table_number }}</p>
-              <p>ظرفیت: {{ table.capacity }}</p>
-              <p>
-                وضعیت:
-                <span
-                  :class="{
-                    'text-green-700': table.status === 'در دسترس',
-                    'text-red-700': table.status === 'در حال استفاده',
-                    'text-yellow-700': table.status === 'رزرو شده',
-                  }"
-                  >{{ table.status }}</span
-                >
-              </p>
+              <!-- قسمت بالا: شماره و ظرفیت با خط جداکننده وسط -->
+              <div class="flex justify-between items-center mb-2">
+                <div class="flex-1 flex justify-center items-center gap-1">
+                  <span>میز {{ table.table_number }}</span>
+                </div>
+
+                <!-- خط عمودی -->
+                <div class="w-px h-5 bg-gray-300"></div>
+
+                <div class="flex-1 flex justify-center items-center gap-1">
+                  <span>{{ table.capacity }} نفر</span>
+                </div>
+              </div>
+
+              <!-- خط افقی جداکننده -->
+              <hr class="border-t border-gray-300 my-1" />
+
+              <!-- وضعیت میز -->
+              <div class="flex items-center gap-1 mt-2">
+                <Icon name="mdi:information" class="w-4 h-4" />
+                <span>{{ table.status }}</span>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- لیست بازی‌ها -->
         <div>
-          <h4 class="font-bold mb-2">لیست بازی‌ها</h4>
+          <h4 class="font-bold mb-2 flex items-center gap-2">
+            <Icon name="mdi:format-list-bulleted" class="w-4 h-4" />
+            لیست بازی‌ها
+          </h4>
           <div class="grid grid-cols-2 gap-2">
             <div
               v-for="game in gameList"
               :key="game.cafe_game_id"
-              class="p-2 rounded-md border"
+              class="p-2 rounded-md border text-sm"
               :class="{
                 'bg-green-100 border-green-500': game.count - game.in_use > 0,
                 'bg-red-100 border-red-500': game.count - game.in_use === 0,
               }"
             >
-              <p class="font-medium">{{ game.game_detail.name }}</p>
-              <p
-                class="text-sm"
-                :class="{
-                  'text-green-700': game.count - game.in_use > 0,
-                  'text-red-700': game.count - game.in_use === 0,
-                }"
-              >
-                موجودی: {{ game.count - game.in_use }} از {{ game.count }}
-              </p>
+              <!-- قسمت بالا: نام بازی -->
+              <div class="flex justify-between items-center mb-2">
+                <div class="flex-1 flex justify-center items-center gap-1">
+                  <span>{{ game.game_detail.name }}</span>
+                </div>
+              </div>
+
+              <!-- خط افقی جداکننده -->
+              <hr class="border-t border-gray-300 my-1" />
+
+              <!-- موجودی بازی -->
+              <div class="flex items-center gap-1 mt-2">
+                <Icon name="mdi:information" class="w-4 h-4" />
+                <span
+                  :class="{
+                    'text-green-700': game.count - game.in_use > 0,
+                    'text-red-700': game.count - game.in_use === 0,
+                  }"
+                >
+                  موجودی: {{ game.count - game.in_use }} از {{ game.count }}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -404,11 +454,8 @@ onMounted(async () => {
 });
 </script>
 
-<style>
-/* .pdp-icon {
-  display: none;
-} */
-
+<style scoped>
+/* استایل‌های هماهنگ با مودال رزرو */
 .pdp {
   --primary-color: rgba(0, 168, 150, 1);
   --secondary-color: rgb(134, 219, 211);
@@ -427,7 +474,7 @@ onMounted(async () => {
   --time-scale: 1;
 }
 
-.el-input__prefix{
+.el-input__prefix {
   display: none;
 }
 </style>
