@@ -252,3 +252,29 @@ onMounted(async () => {
   setTables(tables.value);
 });
 </script>
+
+<style scoped>
+/* استایل‌های هماهنگ با مودال رزرو */
+.pdp {
+  --primary-color: rgba(0, 168, 150, 1);
+  --secondary-color: rgb(134, 219, 211);
+  --in-range-background: #c9f1fb;
+  --radius: 0.25rem;
+  --text-color: #495057;
+  --hover-color: #000;
+  --background: #fff;
+  --border-color: #ced4da;
+  --z-index: 1000;
+  --disabled-opacity: 0.3;
+  --icon-background: #e9ecef;
+  --overlay-color: transparent;
+  --main-box-shadow: 1px 1px 8px 1px rgba(116, 116, 116, 0.5);
+  --day-dimensions: 2.08rem;
+  --time-scale: 1;
+}
+
+.el-input__prefix {
+  display: none;
+}
+
+</style>
