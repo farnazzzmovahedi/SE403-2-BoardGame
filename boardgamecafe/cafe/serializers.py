@@ -36,24 +36,30 @@ class CafeGameSerializer(serializers.ModelSerializer):
         return GameSerializer(obj.game).data
 
     def get_ai_description(self, obj):
-        # Only generate if context has 'include_ai_description'
+        # Only generate if context requests it
         if self.context.get('include_ai_description'):
-            prompt = f"در مورد بازی {obj.game.name} در حدود ۱۰۰ کلمه بنویس."
-            try:
-                client = OpenAI(
-                    api_key=settings.AVALAI_OPENAI_API_KEY,
-                    base_url="https://api.avalai.ir/v1",
-                )
-                completion = client.chat.completions.create(
-                    model="gpt-4.1-nano",
-                    messages=[
-                        {"role": "system", "content": "شما یک فرد علاقه‌مند به بازی‌های رومیزی هستید"},
-                        {"role": "user", "content": prompt},
-                    ],
-                )
-                return completion.choices[0].message.content
-            except Exception as e:
-                return "توضیحی یافت نشد."
+            # Check if description is empty or blank
+            if obj.game.description and obj.game.description.strip() != "":
+                # If description exists, just return it (or None)
+                return None
+            else:
+                prompt = f"در مورد بازی {obj.game.name} در حدود ۱۰۰ کلمه بنویس."
+                try:
+                    client = OpenAI(
+                        api_key=settings.AVALAI_OPENAI_API_KEY,
+                        base_url="https://api.avalai.ir/v1",
+                    )
+                    completion = client.chat.completions.create(
+                        model="gpt-4.1-nano",
+                        messages=[
+                            {"role": "system", "content": "شما یک فرد علاقه‌مند به بازی‌های رومیزی هستید"},
+                            {"role": "user", "content": prompt},
+                        ],
+                    )
+                    return completion.choices[0].message.content
+                except Exception as e:
+                    return "توضیحی یافت نشد."
+        return None
 
     def validate(self, data):
         cafe = data.get('cafe')
