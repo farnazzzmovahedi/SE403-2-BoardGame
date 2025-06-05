@@ -199,7 +199,7 @@ class TableSessionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Session
-        fields = ['customers_num', 'games', 'start_time']
+        fields = ['session_id', 'customers_num', 'games', 'start_time']  # Added session_id
 
     def get_customers_num(self, obj):
         return SessionCustomer.objects.filter(
