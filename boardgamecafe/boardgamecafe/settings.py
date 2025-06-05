@@ -5,11 +5,11 @@ from celery.schedules import crontab
 import os
 from dotenv import load_dotenv
 
-# Load .env file from the project root (where manage.py is)
-env_path = Path(__file__).resolve().parent.parent / '.env.txt'
-load_dotenv(dotenv_path=env_path)
+# Load .env only if not in production
+if os.getenv("DJANGO_ENV") != "production":
+    env_path = Path(__file__).resolve().parent.parent / '.env.txt'
+    load_dotenv(dotenv_path=env_path)
 AVALAI_OPENAI_API_KEY = os.getenv("AVALAI_OPENAI_API_KEY")
-
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
