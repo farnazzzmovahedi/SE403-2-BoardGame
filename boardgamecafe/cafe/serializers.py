@@ -2,12 +2,16 @@
 import ast
 import json
 
+from openai import OpenAI
+
 from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
 
 from reservations.models import Session, SessionCustomer, SessionGame
 from .models import CafeGame, Cafe, Table, TableStatus
 from games.models import Game
+
+from django.conf import settings
 
 
 class CafeSerializer(serializers.ModelSerializer):
@@ -20,36 +24,51 @@ class CafeGameSerializer(serializers.ModelSerializer):
     cafe = serializers.PrimaryKeyRelatedField(queryset=Cafe.objects.all())
     game = serializers.CharField(source='game.name')  # برای دریافت ورودی (ایجاد/ویرایش)
     game_detail = serializers.SerializerMethodField()  # برای نمایش اطلاعات کامل بازی در پاسخ
+    ai_description = serializers.SerializerMethodField()  # توضیح هوش مصنوعی
     in_use = serializers.IntegerField(required=False)
 
     class Meta:
         model = CafeGame
-        fields = ['cafe_game_id', 'cafe', 'game', 'game_detail', 'count', 'in_use']
+        fields = ['cafe_game_id', 'cafe', 'game', 'game_detail', 'count', 'in_use', 'ai_description']
         read_only_fields = ['cafe_game_id']
 
     def get_game_detail(self, obj):
-        # استفاده از GameSerializer برای نمایش اطلاعات کامل بازی
         return GameSerializer(obj.game).data
 
-    def validate(self, data):
-        # استخراج cafe و game از داده‌ها
-        cafe = data.get('cafe')
-        game_name = data.get('game', {}).get('name')  # نام بازی را از داده‌ها می‌خوانیم
+    def get_ai_description(self, obj):
+        # Only generate if context has 'include_ai_description'
+        if self.context.get('include_ai_description'):
+            prompt = f"در مورد بازی {obj.game.name} در حدود ۱۰۰ کلمه بنویس."
+            try:
+                client = OpenAI(
+                    api_key=settings.AVALAI_OPENAI_API_KEY,
+                    base_url="https://api.avalai.ir/v1",
+                )
+                completion = client.chat.completions.create(
+                    model="gpt-4.1-nano",
+                    messages=[
+                        {"role": "system", "content": "شما یک فرد علاقه‌مند به بازی‌های رومیزی هستید"},
+                        {"role": "user", "content": prompt},
+                    ],
+                )
+                return completion.choices[0].message.content
+            except Exception as e:
+                return "توضیحی یافت نشد."
 
-        # پیدا کردن شیء Game بر اساس نام
+    def validate(self, data):
+        cafe = data.get('cafe')
+        game_name = data.get('game', {}).get('name')
+
         try:
             game = Game.objects.get(name=game_name)
         except Game.DoesNotExist:
             raise serializers.ValidationError(f"بازی با نام '{game_name}' یافت نشد.")
 
-        # جایگزینی نام بازی با شیء Game در داده‌ها
         data['game'] = game
 
-        # بررسی اینکه آیا این بازی قبلاً به این کافه اضافه شده است (فقط برای ایجاد)
         if self.instance is None and CafeGame.objects.filter(cafe=cafe, game=game).exists():
             raise serializers.ValidationError("این بازی قبلاً به این کافه اضافه شده است.")
 
-        # اعتبارسنجی count و in_use
         count = data.get('count', 1)
         in_use = data.get('in_use', 0)
 
@@ -67,7 +86,6 @@ class CafeGameSerializer(serializers.ModelSerializer):
         return CafeGame.objects.create(**validated_data)
 
     def to_representation(self, instance):
-        # هنگام نمایش، نام بازی را به جای شیء Game برگردانیم (برای فیلد game)
         representation = super().to_representation(instance)
         representation['game'] = instance.game.name
         return representation
