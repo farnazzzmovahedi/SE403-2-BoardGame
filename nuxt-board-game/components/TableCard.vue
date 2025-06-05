@@ -257,7 +257,7 @@ const handleTableClick = () => {
   if (props.table.status === "در حال استفاده") {
     router.push({
       path: "/management", // مسیر کامپوننت مقصد
-      query: { table: props.table.table_number }, // ارسال شماره میز به عنوان کوئری پارامتر 'table'
+      query: { session: sessionData.value[0].session_id }, // ارسال شماره میز به عنوان کوئری پارامتر 'table'
     });
   }
 };

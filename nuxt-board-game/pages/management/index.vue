@@ -60,10 +60,10 @@ const openEditSession = (currentTableNumber) => {
 onMounted(() => {
   // دسترسی به شماره میز هنگام بارگذاری کامپوننت
 
-  const queryTableNumber = route.query.table;
-  if (queryTableNumber) {
+  const querySessionId = route.query.session;
+  if (querySessionId) {
     setActiveTab("sessions")
-    openEditSessionModal()
+    openEditSessionModal(querySessionId)
   }
 });
 
