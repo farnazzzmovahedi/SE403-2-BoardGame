@@ -195,7 +195,7 @@
 
               <!-- وضعیت میز -->
               <div class="flex items-center gap-1 mt-2">
-                <Icon name="mdi:information" class="w-4 h-4" />
+                <Icon name="iconamoon:information-circle-duotone" class="w-4 h-4" />
                 <span>{{ table.status }}</span>
               </div>
             </div>
@@ -230,7 +230,7 @@
 
               <!-- موجودی بازی -->
               <div class="flex items-center gap-1 mt-2">
-                <Icon name="mdi:information" class="w-4 h-4" />
+                <Icon name="iconamoon:information-circle-duotone" class="w-4 h-4" />
                 <span
                   :class="{
                     'text-green-700': game.count - game.in_use > 0,

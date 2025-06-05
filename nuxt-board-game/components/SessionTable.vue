@@ -123,7 +123,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed } from "vue";
+import { onMounted, computed, watch } from "vue";
 import type { SessionListItem } from "~/types/api";
 import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
@@ -132,6 +132,8 @@ import EditSessionModal from "~/components/EditSessionModal.vue";
 import FactorModal from "~/components/FactorModal.vue" // Adjust path if needed
 import { reactive, ref } from "vue"
 import { useFactor } from "~/composables/useFactor";
+import { useRoute, useRouter } from 'vue-router'; // Import useRouter
+import { useManagement } from '~/composables/useManagement'; // Import useManagement
 
 const { fetchSessionDetail } = useSession() // Assuming you have such a method
 
@@ -188,6 +190,36 @@ const {
 } = useSession();
 
 const { authInit } = useAuth();
+const { setActiveTab } = useManagement(); // Get setActiveTab from useManagement
+
+const route = useRoute();
+const router = useRouter(); // Initialize router
+
+// Watch for route changes to handle the editSession query parameter
+watch(
+  () => route.query.editSession,
+  async (newSessionId) => {
+    if (newSessionId && typeof newSessionId === 'string') {
+      setActiveTab('sessions'); // Set the "Sessions" tab as active
+
+      // Wait for sessions to be loaded
+      if (!sessions.value || sessions.value.length === 0) {
+        await fetchSessions();
+      }
+      
+      const sessionToEdit = sessions.value?.find(s => s.session_id === Number(newSessionId));
+      if (sessionToEdit) {
+        openEditSessionModal(sessionToEdit.session_id); // Use openEditSessionModal directly
+      } else {
+        ElMessage.error(`سشن با شناسه ${newSessionId} یافت نشد.`);
+        console.warn(`Session with ID ${newSessionId} not found. Current sessions:`, sessions.value);
+      }
+      // Remove the query parameter
+      router.replace({ query: {} }); // Clears all query parameters
+    }
+  },
+  { immediate: true }
+);
 
 // Sort sessions: active ones first, then completed ones
 const sortedSessions = computed(() => {

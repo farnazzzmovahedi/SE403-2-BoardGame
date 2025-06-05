@@ -36,7 +36,6 @@
             :domains="game.game_detail.domains"
           />
         </div>
-
         <el-pagination
           v-if="filteredBoardGames.length !== 0"
           background
