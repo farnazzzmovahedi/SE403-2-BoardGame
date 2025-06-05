@@ -2,6 +2,7 @@
 <template>
   <div class="p-6 w-1/3 mx-auto">
     <SettingsForm />
+    <HourlyRate/>
   </div>
 </template>
 

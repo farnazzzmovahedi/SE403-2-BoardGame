@@ -4,14 +4,83 @@
   --el-input-inner-height: 2.5rem !important;
   --el-button-hover-bg-color: rgb(152, 255, 245) !important;
 }
+
+/* Persian Date Picker Styles */
+.pdp {
+  --primary-color: rgba(0, 168, 150, 1);
+  --secondary-color: rgb(134, 219, 211);
+  --in-range-background: #c9f1fb;
+  --radius: 0.7rem;
+  --text-color: #495057;
+  --hover-color: #000;
+  --background: #fff;
+  --border-color: #ced4da;
+  --z-index: 9999;
+  --disabled-opacity: 0.3;
+  --icon-background: #e9ecef;
+  --overlay-color: transparent;
+  --main-box-shadow: 1px 1px 8px 1px rgba(116, 116, 116, 0.5);
+  --day-dimensions: 2.08rem;
+  --time-scale: 1;
+  position: relative !important;
+}
+
+.pdp-input {
+  border-radius: 0.7rem !important;
+  border: 1px solid #dcdfe6 !important;
+  height: 2.5rem !important;
+  padding: 0 12px !important;
+  font-family: "Kalameh", sans-serif !important;
+  width: 100% !important;
+}
+
+.pdp-icon {
+  display: none !important;
+}
+
+.pdp-input::placeholder {
+  color: #909399 !important;
+}
+
+.pdp-panel {
+  border-radius: 0.7rem !important;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1) !important;
+  z-index: 9999 !important;
+  position: absolute !important;
+  background-color: white !important;
+}
+
+.pdp-day {
+  border-radius: 0.5rem !important;
+}
+
+.pdp-day.pdp-selected {
+  background-color: var(--primary-color) !important;
+  color: white !important;
+}
+
+.pdp-day.pdp-in-range {
+  background-color: var(--in-range-background) !important;
+}
+
+.pdp-header {
+  font-family: "Kalameh", sans-serif !important;
+}
+
+.pdp-footer {
+  font-family: "Kalameh", sans-serif !important;
+}
+
 .el-input-number,
 .el-input,
 .el-select__wrapper {
   height: 2.5rem !important;
 }
+
 .el-upload{
   border-radius: 0.7rem;
 }
+
 .el-date-picker{
   direction: ltr;
 }
