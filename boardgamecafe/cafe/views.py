@@ -122,7 +122,7 @@ class TableViewSet(viewsets.ViewSet):
         reservation = Reservation.objects.filter(
             table=table,
             start_time__date__gte=today,
-            status__name__in=['رزرو شده', 'تکمیل شده']
+            status__name__in=['رزرو شده']
         ).order_by('start_time').first()
 
         serializer = ReservationSerializer(reservation)
