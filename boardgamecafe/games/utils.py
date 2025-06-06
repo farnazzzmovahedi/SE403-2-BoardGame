@@ -1,5 +1,6 @@
 import os
 import django
+import urllib.parse
 
 # تنظیم محیط Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'boardgamecafe.settings')
@@ -29,8 +30,14 @@ else:
        bucket_name = settings.BUCKET_NAME
        bucket = s3_resource.Bucket(bucket_name)
 
-       for obj in bucket.objects.all():
-           logging.info(f"object_name: {obj.key}, last_modified: {obj.last_modified}")
+       # فقط فایل‌های داخل پوشه images/
+       prefix = "images/"
+
+       for obj in bucket.objects.filter(Prefix=prefix):
+           key = obj.key
+           encoded_key = urllib.parse.quote(key)
+           url = f"https://{bucket_name}.s3.ir-thr-at1.arvanstorage.com/{encoded_key}"
+           print(f"{key} => {url}")
 
    except ClientError as e:
        logging.error(e)
