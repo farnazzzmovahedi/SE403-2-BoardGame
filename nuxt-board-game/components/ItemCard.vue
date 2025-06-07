@@ -13,7 +13,7 @@
       <img
         :src="image ? image : defaultImg"
         alt="box image"
-        class="absolute -top-12 w-32 h-32 object-contain z-20"
+        class="absolute -top-12 max-w-[135px] max-h-[135px]  object-contain z-20 rounded-2xl"
       />
 
       <!-- Title -->
