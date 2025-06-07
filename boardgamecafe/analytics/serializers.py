@@ -1,6 +1,7 @@
 # analytics/serializers.py
-from rest_framework import serializers
 from django.utils import timezone
+from rest_framework import serializers
+
 from .models import GameUsage
 from cafe.models import Cafe, CafeGame
 from games.models import Game
@@ -32,10 +33,10 @@ class GameUsageSerializer(serializers.ModelSerializer):
 
         try:
             cafe_game = CafeGame.objects.get(cafe_game_id=data['game_id'])
-            gameId = cafe_game.game.game_id
-            game = Game.objects.get(game_id=gameId)
-        except Game.DoesNotExist:
-            raise serializers.ValidationError({"game_id": "Game not found"})
+        except CafeGame.DoesNotExist:
+            raise serializers.ValidationError({"game_id": "CafeGame not found"})
+
+        game = cafe_game.game
 
         data['cafe'] = cafe
         data['game'] = game

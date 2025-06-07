@@ -29,11 +29,12 @@
             v-for="game in paginatedBoardGames"
             :key="game.cafe_game_id"
             :id="game.cafe_game_id"
-            :image="'/images/boardgame-placeholder.png'"
+            :image="game.game_detail.image_url"
             :title="game.game_detail.name"
             :players="`${game.game_detail.min_players}-${game.game_detail.max_players}`"
             :duration="Math.ceil(game.game_detail.play_time_minutes / 60)"
             :domains="game.game_detail.domains"
+            
           />
         </div>
         <el-pagination
@@ -71,6 +72,7 @@ import { useRuntimeConfig } from "#app";
 import { useSearchQuery } from "~/composables/useSearchQuery";
 import { useFilterBar } from "~/composables/useFilterBar";
 import { useAddGame } from "~/composables/useAddGame";
+import Description from "~/layouts/description.vue";
 const { isFilterBarOpen, closeFilterBar, toggleFilterBar, openFilterBar } =
   useFilterBar();
 const { isAddGameModalOpen, closeAddGameModal } = useAddGame();

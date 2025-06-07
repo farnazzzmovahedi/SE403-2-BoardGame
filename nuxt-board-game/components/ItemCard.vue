@@ -1,7 +1,9 @@
 <template>
   <div class="relative w-60 max-w-xs flex justify-center">
     <!-- Blue circle behind the white card -->
-    <div class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"></div>
+    <div
+      class="absolute -top-20 w-52 h-52 bg-[#6DB7B275] rounded-full z-0"
+    ></div>
 
     <!-- Card -->
     <div
@@ -9,18 +11,23 @@
     >
       <!-- Image in front of the card -->
       <img
-        src="@\assets\images\wingspan.png"
+        :src="image ? image : defaultImg"
         alt="box image"
         class="absolute -top-12 w-32 h-32 object-contain z-20"
       />
 
       <!-- Title -->
-      <h2 dir="ltr" class="text-lg font-semibold text-center text-gray-800 mb-2 mt-4 truncate w-full">
+      <h2
+        dir="ltr"
+        class="text-lg font-semibold text-center text-gray-800 mb-2 mt-4 truncate w-full"
+      >
         {{ title }}
       </h2>
 
       <!-- Info -->
-      <div class="flex justify-center gap-10 text-sm text-gray-600 w-full px-4 mb-4">
+      <div
+        class="flex justify-center gap-10 text-sm text-gray-600 w-full px-4 mb-4"
+      >
         <div class="flex items-center gap-1 whitespace-nowrap">
           <Icon name="material-symbols:group" class="text-gray-500 w-5 h-5" />
           <span>{{ players }} نفر</span>
@@ -50,9 +57,10 @@
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
+import { useRouter } from "vue-router";
+import defaultImg from "@/assets/images/default_img.png";
 
-const router = useRouter()
+const router = useRouter();
 
 // Props
 const props = defineProps({
@@ -62,14 +70,14 @@ const props = defineProps({
   players: String,
   duration: Number,
   domains: Array,
-})
+});
 
 // Navigation method
 const goToDetail = () => {
   if (props.id) {
-    router.push(`/boardgames/game/${props.id}`)
+    router.push(`/boardgames/game/${props.id}`);
   } else {
-    console.warn("No ID provided for navigation")
+    console.warn("No ID provided for navigation");
   }
-}
+};
 </script>

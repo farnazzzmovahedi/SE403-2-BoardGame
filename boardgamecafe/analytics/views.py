@@ -1,40 +1,42 @@
 # analytics/views.py
-from drf_yasg import openapi
-from drf_yasg.utils import swagger_auto_schema
-from django.db.models import Count
-from .models import GameUsage
-from cafe.models import CafeGame
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.db.models import Count, Sum
 from django.utils.dateparse import parse_datetime
-from django.db.models import Sum
+from django.utils import timezone
+
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from billings.models import Invoice
+
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
+
 from jalali_date import date2jalali
-from datetime import timedelta, datetime
-from django.utils import timezone
+
+from .models import GameUsage
+from cafe.models import CafeGame
+from billings.models import Invoice
 
 
 class GameUsageCountView(APIView):
     def get(self, request):
-        # Check if user is associated with a cafe
         user = request.user
         cafe = getattr(user, 'cafe', None)
         if not cafe:
-            return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"error": "کاربر به هیچ کافه‌ای مرتبط نیست"}, status=status.HTTP_403_FORBIDDEN)
 
-        # Count usage per game for the user's cafe
         usage_counts = GameUsage.objects.filter(cafe=cafe).values('game').annotate(
             usage_count=Count('game')
         ).order_by('-usage_count')
 
-        # Build response with CafeGame details
         result = []
         for usage in usage_counts:
             game_id = usage['game']
             usage_count = usage['usage_count']
             try:
-                # Find matching CafeGame
                 cafe_game = CafeGame.objects.get(cafe=cafe, game__game_id=game_id)
                 result.append({
                     'cafe_game_id': cafe_game.cafe_game_id,
@@ -43,26 +45,18 @@ class GameUsageCountView(APIView):
                     'usage_count': usage_count
                 })
             except CafeGame.DoesNotExist:
-                # Skip if no matching CafeGame is found
                 continue
 
         return Response(result, status=status.HTTP_200_OK)
 
 
 def jalali_year_start_end_gregorian(year: int):
-    from zoneinfo import ZoneInfo
-    from django.conf import settings
-
     tz = ZoneInfo(settings.TIME_ZONE)
-
-    # شروع سال شمسی (1 فروردین)
     start = datetime(year + 621, 3, 21, 0, 0, tzinfo=tz)
-    # پایان سال شمسی (29 یا 30 اسفند)
     try:
         end = datetime(year + 622, 3, 20, 23, 59, 59, tzinfo=tz)
-        # اگه 30 اسفند نداشت، یک روز قبل
-        if date2jalali(end).day != 29 and date2jalali(end).day != 30:
-            end = end - timedelta(days=1)
+        if date2jalali(end).day not in [29, 30]:
+            end -= timedelta(days=1)
     except ValueError:
         end = datetime(year + 622, 3, 19, 23, 59, 59, tzinfo=tz)
     return start, end
@@ -70,7 +64,7 @@ def jalali_year_start_end_gregorian(year: int):
 
 class InvoiceReportAPIView(APIView):
     @swagger_auto_schema(
-        operation_description="بر اساس بازه‌ی زمانی و نوع دوره (هفتگی/ماهانه/سالانه)، مجموع مبالغ فاکتورها را محاسبه می‌کند.",
+        operation_description="محاسبه مجموع مبالغ فاکتورها بر اساس بازه‌ی زمانی و نوع گزارش.",
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             required=['start_date', 'end_date', 'period_type'],
@@ -122,19 +116,17 @@ class InvoiceReportAPIView(APIView):
             start_date = parse_datetime(start_date_str)
             end_date = parse_datetime(end_date_str)
             assert period in ["weekly", "monthly", "yearly"]
-        except:
+        except Exception:
             return Response({"error": "ورودی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
 
         result = []
 
         if period == "weekly":
-            # پیدا کردن تاریخ شروع شنبه‌ی هفته‌ی اول
-            weekday = date2jalali(start_date).weekday()  # شنبه=0
+            weekday = date2jalali(start_date).weekday()  # شنبه = 0
             label_start = start_date - timedelta(days=weekday)
 
             while label_start <= end_date:
                 label_end = label_start + timedelta(days=6)
-                # جمع فقط از start_date تا label_end (اگر داخل این هفته افتاده باشه)
                 actual_start = max(start_date, label_start)
                 actual_end = min(end_date, label_end)
 
@@ -147,7 +139,6 @@ class InvoiceReportAPIView(APIView):
                 )
 
                 label = f"{date2jalali(label_start).strftime('%Y/%m/%d')} - {date2jalali(label_end).strftime('%Y/%m/%d')}"
-
                 result.append({
                     "label": label,
                     "total_amount": float(invoices['total'] or 0),
@@ -158,26 +149,25 @@ class InvoiceReportAPIView(APIView):
 
         elif period == "monthly":
             current = timezone.localtime(start_date)
+
             while current <= timezone.localtime(end_date):
                 j_start = date2jalali(current)
 
-                # پیدا کردن اول ماه شمسی
+                # اول ماه شمسی
                 start = current
                 while date2jalali(start).day != 1:
-                    start = start - timedelta(days=1)
+                    start -= timedelta(days=1)
 
-                # پیدا کردن آخر ماه شمسی
+                # آخر ماه شمسی
                 end = current
                 if j_start.month == 12:
                     while date2jalali(end).year != j_start.year + 1:
-                        end = end + timedelta(days=1)
+                        end += timedelta(days=1)
                 else:
                     while date2jalali(end).month != j_start.month + 1:
-                        end = end + timedelta(days=1)
+                        end += timedelta(days=1)
+                end -= timedelta(days=1)
 
-                end = end - timedelta(days=1)
-
-                # فیلتر فقط روی datetime‌ها باشه
                 actual_start = max(current, start)
                 actual_end = min(end_date, end)
 
@@ -190,7 +180,6 @@ class InvoiceReportAPIView(APIView):
                 )
 
                 label = f"{j_start.year} / {str(j_start.month).zfill(2)}"
-
                 result.append({
                     "label": label,
                     "total_amount": float(invoices['total'] or 0),
@@ -200,10 +189,10 @@ class InvoiceReportAPIView(APIView):
                 current = end + timedelta(days=1)
 
         elif period == "yearly":
-            start_jalali_year = date2jalali(start_date).year
-            end_jalali_year = date2jalali(end_date).year
+            start_year = date2jalali(start_date).year
+            end_year = date2jalali(end_date).year
 
-            for year in range(start_jalali_year, end_jalali_year + 1):
+            for year in range(start_year, end_year + 1):
                 g_start, g_end = jalali_year_start_end_gregorian(year)
                 actual_start = max(start_date, g_start)
                 actual_end = min(end_date, g_end)
@@ -224,4 +213,5 @@ class InvoiceReportAPIView(APIView):
                     "total_amount": float(invoices['total'] or 0),
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
+
         return Response(result, status=status.HTTP_200_OK)

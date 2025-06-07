@@ -7,7 +7,7 @@
       <div class="absolute bg-[#6DB7B275] w-[85%] h-full rounded-[80px]"></div>
       <div class="relative z-10">
         <img
-          src="@/assets/images/wingspan.png"
+          :src="image ? image : defaultImg"
           alt="Boardgame box"
           class="h-[90%] w-auto max-w-100 object-contain"
         />
@@ -16,7 +16,7 @@
 
     <!-- Description Container -->
     <div
-      class="flex-1 bg-white rounded-[80px] shadow-lg space-y-4 overflow-y-auto"
+      class="flex-1 bg-white rounded-[80px] shadow-lg space-y-4 "
     >
       <!-- Title and Rating -->
       <div
@@ -32,7 +32,7 @@
       <hr class="border-2 border-ghostWhite" />
 
       <!-- Description -->
-      <p class="text-gray-500 leading-relaxed p-14">
+      <p class="text-gray-500 leading-relaxed p-14 overflow-y-auto h-44">
         {{ description }}
       </p>
 
@@ -120,6 +120,8 @@
 <script setup>
 import { ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import defaultImg from "@/assets/images/default_img.png";
+
 
 const emit = defineEmits(["delete", "save"]);
 

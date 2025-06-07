@@ -23,7 +23,8 @@ class GameSerializer(serializers.ModelSerializer):
             'owned_users',
             'mechanics',
             'domains',
-            'description'
+            'description',
+            'image_url'
         ]
         read_only_fields = ['game_id']
 

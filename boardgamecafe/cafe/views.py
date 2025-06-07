@@ -32,7 +32,7 @@ class CafeGameViewSet(viewsets.ViewSet):
         if not cafe_games.exists():
             return Response({"error": "No games found for this cafe"}, status=status.HTTP_404_NOT_FOUND)
 
-        serializer = CafeGameSerializer(cafe_games, many=True)
+        serializer = CafeGameSerializer(cafe_games, many=True, context={'include_ai_description': False})
         return Response(serializer.data)
 
     def retrieve(self, request, pk=None):
@@ -45,7 +45,7 @@ class CafeGameViewSet(viewsets.ViewSet):
             )
 
         cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=pk)
-        serializer = CafeGameSerializer(cafe_game)
+        serializer = CafeGameSerializer(cafe_game, context={'include_ai_description': True})
         return Response(serializer.data)
 
     @swagger_auto_schema(
@@ -122,7 +122,7 @@ class TableViewSet(viewsets.ViewSet):
         reservation = Reservation.objects.filter(
             table=table,
             start_time__date__gte=today,
-            status__name__in=['رزرو شده', 'تکمیل شده']
+            status__name__in=['رزرو شده']
         ).order_by('start_time').first()
 
         serializer = ReservationSerializer(reservation)

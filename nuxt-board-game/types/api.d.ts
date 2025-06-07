@@ -38,6 +38,8 @@ export type Boardgame = {
   owned_users: number;
   mechanics: string[];
   domains: string[];
+  description: string;
+  image_url: string;
 };
 
 export type GameItemResponse = {
@@ -47,6 +49,7 @@ export type GameItemResponse = {
   game_detail: Boardgame;
   count: number;
   in_use: number;
+  ai_description: string;
 };
 
 export type TableInfo = {
