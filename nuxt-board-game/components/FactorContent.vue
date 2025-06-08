@@ -62,12 +62,12 @@
         </template>
       </el-table-column>
       <el-table-column
-        prop="discounted amount"
+        prop="discounted_amount"
         label="مبلغ با تخفیف (تومان)"
         min-width="150"
       >
         <template #default="{ row }">
-          {{ formatNumber(row['discounted amount']) }}
+          {{ formatNumber(row.discounted_amount) }}
         </template>
       </el-table-column>
     </el-table>

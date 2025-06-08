@@ -222,7 +222,7 @@ async function printInvoice() {
                   <td>${formatTime(item.leave_time)}</td>
                   <td>${toPersianDigits(item.duration_hours.toFixed(2))}</td>
                   <td>${formatNumber(item.amount)}</td>
-                  <td>${formatNumber(item['discounted amount'])}</td>
+                  <td>${formatNumber(item['discounted_amount'])}</td>
                 </tr>
               `).join('')}
             </tbody>
