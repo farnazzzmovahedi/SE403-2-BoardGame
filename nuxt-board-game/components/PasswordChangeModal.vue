@@ -135,26 +135,39 @@ const changePassword = async () => {
         });
 
         if (response.error.value) {
-          throw response.error.value;
-        }
-        ElMessage.success("رمز عبور با موفقیت تغییر کرد");
-        closeModal();
-      } catch (error) {
-        console.log("Password change error:", error);
-        let errorMessage = "خطا در تغییر رمز عبور";
-        if (error.data?.value) {
-          const errors = error.data.value;
-          if (errors.old_password)
-            errorMessage = `رمز فعلی: ${errors.old_password[0]}`;
-          else if (errors.new_password)
-            errorMessage = `رمز جدید: ${errors.new_password[0]}`;
-          else if (errors.confirm_new_password)
-            errorMessage = `تکرار رمز: ${errors.confirm_new_password[0]}`;
-          else if (errors.detail) errorMessage = errors.detail;
+          let errorMessage = "خطا در تغییر رمز عبور";
+          const errorData = response.error.value.data;
+          console.error("Error response from server:", errorData);
+
+          if (errorData) {
+            if (typeof errorData === "string") {
+              errorMessage = errorData;
+            } else if (errorData.detail) {
+              errorMessage = errorData.detail;
+            } else if (errorData.non_field_errors) {
+              errorMessage = errorData.non_field_errors.join("، ");
+            } else if (typeof errorData === "object") {
+              if (errorData.old_password) {
+                errorMessage = `رمز فعلی: ${errorData.old_password.join("، ")}`;
+              } else if (errorData.new_password) {
+                errorMessage = `رمز جدید: ${errorData.new_password.join("، ")}`;
+              } else if (errorData.confirm_new_password) {
+                errorMessage = `تکرار رمز: ${errorData.confirm_new_password.join("، ")}`;
+              } else {
+                errorMessage = Object.entries(errorData)
+                  .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join("، ") : value}`)
+                  .join("؛ ");
+              }
+            }
+          }
+          ElMessage.error(errorMessage);
         } else {
-          errorMessage = error.message || "خطا ناشناخته";
+          ElMessage.success("رمز عبور با موفقیت تغییر کرد");
+          closeModal();
         }
-        ElMessage.error(errorMessage);
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        ElMessage.error("خطای ناگهانی در تغییر رمز عبور");
       } finally {
         loading.value = false;
       }

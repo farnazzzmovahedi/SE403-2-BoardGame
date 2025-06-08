@@ -15,7 +15,7 @@
         <el-input
           v-model="form.name"
           :disabled="!isEditing.name"
-          placeholder="نام شما"
+          placeholder="Your name"
           autocomplete="off"
         >
           <template #suffix>
@@ -38,7 +38,7 @@
         <el-input
           v-model="form.lastName"
           :disabled="!isEditing.lastName"
-          placeholder="نام خانوادگی شما"
+          placeholder="Your last name"
           autocomplete="off"
         >
           <template #suffix>
@@ -61,7 +61,7 @@
         <el-input
           v-model="form.username"
           :disabled="!isEditing.username"
-          placeholder="نام کاربری شما"
+          placeholder="Your username"
           autocomplete="off"
         >
           <template #suffix>
@@ -84,7 +84,7 @@
         <el-input
           v-model="form.email"
           :disabled="!isEditing.email"
-          placeholder="ایمیل شما"
+          placeholder="Your email"
         >
           <template #suffix>
             <el-element
@@ -107,7 +107,7 @@
           v-model="form.password"
           type="password"
           disabled
-          placeholder="رمز عبور"
+          placeholder="Password"
         >
           <template #suffix>
             <el-element
@@ -141,7 +141,7 @@
           @click="logout"
           class="w-full !h-10 !border-red-600 !text-red-600 !bg-transparent hover:!bg-red-600 hover:!text-white transition duration-500 ease-in-out"
         >
-          خروج از حساب
+          خروج از حساب کاربری
         </el-button>
       </el-form-item>
     </el-form>
@@ -149,22 +149,22 @@
 </template>
 
 <script setup>
-import { ref, watchEffect } from "vue";
-import { useAuth } from "~/composables/useAuth";
-import { useRouter } from "vue-router";
-import { ElMessage } from "element-plus";
-import { useRuntimeConfig } from "#imports";
+import { ref, watchEffect } from 'vue';
+import { useAuth } from '~/composables/useAuth';
+import { useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
+import { useRuntimeConfig } from '#imports';
 
 // State and composables
 const { user, logout: authLogout } = useAuth();
 const router = useRouter();
 
 const form = ref({
-  name: "",
-  lastName: "",
-  username: "",
-  email: "",
-  password: "",
+  name: '',
+  lastName: '',
+  username: '',
+  email: '',
+  password: '',
 });
 
 // Editing state for each field
@@ -190,20 +190,20 @@ const openPasswordModal = () => {
 // Fill form with user data
 watchEffect(() => {
   if (user.value) {
-    form.value.name = user.value.first_name || "";
-    form.value.lastName = user.value.last_name || "";
-    form.value.username = user.value.username || "";
-    form.value.email = user.value.email || "";
-    form.value.password = ""; // Password is not pre-filled
+    form.value.name = user.value.first_name || '';
+    form.value.lastName = user.value.last_name || '';
+    form.value.username = user.value.username || '';
+    form.value.email = user.value.email || '';
+    form.value.password = ''; // Password is not pre-filled
   }
 });
 
 // Save form data
 const save = async () => {
   try {
-    const token = localStorage.getItem("accessToken");
+    const token = localStorage.getItem('accessToken');
     if (!token) {
-      console.error("توکن یافت نشد");
+      ElMessage.error('Token not found');
       return;
     }
 
@@ -218,18 +218,34 @@ const save = async () => {
     };
 
     const { data, error } = await useFetch(`${apiBase}me/`, {
-      method: "PUT",
+      method: 'PUT',
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(userData),
     });
 
     if (error.value) {
-      ElMessage.error("خطا در بروزرسانی اطلاعات: " + (error.value.message || ""));
+      // Extract error message from backend response
+      let errorMessage = 'Error updating information';
+      if (error.value.data) {
+        if (typeof error.value.data === 'string') {
+          errorMessage = error.value.data;
+        } else if (error.value.data.detail) {
+          errorMessage = error.value.data.detail;
+        } else if (error.value.data.non_field_errors) {
+          errorMessage = error.value.data.non_field_errors.join(', ');
+        } else if (typeof error.value.data === 'object') {
+          errorMessage = Object.entries(error.value.data)
+            .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`)
+            .join('; ');
+        }
+      }
+      console.error('Server error response:', error.value.data);
+      ElMessage.error(errorMessage);
     } else {
-      ElMessage.success("اطلاعات با موفقیت بروزرسانی شد");
+      ElMessage.success('Information updated successfully');
 
       // Update local user state with the new data
       if (data.value) {
@@ -243,10 +259,10 @@ const save = async () => {
         };
 
         // Also update in localStorage to persist changes
-        if (localStorage.getItem("user")) {
-          const storedUser = JSON.parse(localStorage.getItem("user"));
+        if (localStorage.getItem('user')) {
+          const storedUser = JSON.parse(localStorage.getItem('user'));
           localStorage.setItem(
-            "user",
+            'user',
             JSON.stringify({
               ...storedUser,
               first_name: userData.first_name,
@@ -264,15 +280,15 @@ const save = async () => {
       });
     }
   } catch (err) {
-    console.error("خطای ناگهانی:", err);
-    ElMessage.error("خطای ناگهانی در بروزرسانی اطلاعات");
+    console.error('Unexpected error:', err);
+    ElMessage.error('Unexpected error in updating information');
   }
 };
 
 // Logout and redirect to login page
 const logout = async () => {
   await authLogout();
-  router.push("/login");
+  router.push('/login');
 };
 </script>
 
@@ -289,9 +305,9 @@ const logout = async () => {
   direction: rtl;
 }
 
-/* استایل‌های سفارشی برای مودال */
+/* Custom styles for modal */
 :deep(.el-dialog) {
-  /* وسط‌چین کردن مودال */
+  /* Center the modal */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -299,21 +315,21 @@ const logout = async () => {
   margin: 0 auto !important;
   top: 50%;
   transform: translateY(-50%);
-  max-height: 90vh; /* محدود کردن ارتفاع مودال */
+  max-height: 90vh; /* Limit modal height */
 }
 
-/* تیره‌تر کردن پس‌زمینه مودال */
+/* Darker modal background */
 :deep(.el-overlay) {
-  background-color: rgba(0, 0, 0, 0.8) !important; /* پس‌زمینه تیره‌تر */
+  background-color: rgba(0, 0, 0, 0.8) !important; /* Darker background */
 }
 
-/* اطمینان از اینکه محتوای مودال اسکرول‌پذیر است */
+/* Ensure modal content is scrollable */
 :deep(.el-dialog__body) {
   overflow-y: auto;
-  max-height: 70vh; /* محدود کردن ارتفاع محتوای مودال */
+  max-height: 70vh; /* Limit modal content height */
 }
 
-/* استایل‌های اضافی برای بهبود ظاهر */
+/* Additional styles for better appearance */
 :deep(.el-dialog__header) {
   text-align: right;
   padding-bottom: 10px;
