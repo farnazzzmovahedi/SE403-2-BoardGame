@@ -492,14 +492,16 @@ class ReservationSerializer(serializers.ModelSerializer):
         else:
             rep['cafe_game'] = None
 
-        def split_datetime(dt):
+        def split_datetime_jalali(dt):
             if dt:
-                return dt.strftime('%Y-%m-%d'), dt.strftime('%H:%M:%S')
+                j_date = date2jalali(dt)
+                return j_date.strftime('%Y/%m/%d'), dt.strftime('%H:%M:%S')
             return None, None
 
-        rep['start_date'], rep['start_clock'] = split_datetime(instance.start_time)
-        rep['end_date'], rep['end_clock'] = split_datetime(instance.end_time)
-        rep['created_date'], rep['created_clock'] = split_datetime(instance.created_at)
+        rep['start_date'], rep['start_clock'] = split_datetime_jalali(instance.start_time)
+        rep['end_date'], rep['end_clock'] = split_datetime_jalali(instance.end_time)
+        rep['created_date'], rep['created_clock'] = split_datetime_jalali(instance.created_at)
+
         rep.pop('start_time', None)
         rep.pop('end_time', None)
         rep.pop('created_at', None)
