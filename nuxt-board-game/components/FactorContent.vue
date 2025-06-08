@@ -6,7 +6,10 @@
           <strong>شماره میز:</strong> {{ form.session.table_number }}
         </div>
         <div>
-          <strong>تاریخ:</strong> {{ formatDate(form.session.start_date) }}
+          <strong>تاریخ شروع:</strong> {{ formatDate(form.session.start_date) }}
+        </div>
+        <div>
+          <strong>زمان شروع:</strong> {{ form.session.start_time }}
         </div>
       </div>
     </div>
@@ -18,13 +21,24 @@
       class="w-full mb-4"
       v-if="invoiceItems.length"
     >
-      <el-table-column prop="customer_name" label="نام" min-width="150" />
-      <el-table-column prop="join_time" label="زمان شروع" min-width="150">
+      <el-table-column 
+        prop="customer_name" 
+        label="نام" 
+        min-width="150" 
+      />
+      <el-table-column 
+        prop="join_time" 
+        label="زمان شروع" 
+        min-width="150"
+      >
         <template #default="{ row }">
           {{ formatTime(row.join_time) }}
         </template>
       </el-table-column>
-      <el-table-column prop="leave_time" label="زمان پایان" min-width="150">
+      <el-table-column 
+      prop="leave_time" 
+      label="زمان پایان" 
+      min-width="150">
         <template #default="{ row }">
           {{ formatTime(row.leave_time) }}
         </template>
@@ -86,9 +100,18 @@
     </div>
 
     <div class="totals">
-      <div class="total">نرخ ساعتی: {{ formatNumber(invoiceData?.hourly_rate || 0) }} تومان</div>
-      <div class="total">مجموع: {{ formatNumber(invoiceData?.total_amount || 0) }} تومان</div>
-      <div class="total">مجموع با تخفیف: {{ formatNumber(invoiceData?.discounted_total_amount || 0) }} تومان</div>
+      <div class="total flex justify-end gap-2">
+        <span>{{ formatNumber(invoiceData?.hourly_rate || 0) }}</span>
+        <span>:(تومان) نرخ ساعتی</span>
+      </div>
+      <div class="total flex justify-end gap-2">
+        <span>{{ formatNumber(invoiceData?.total_amount || 0) }}</span>
+        <span>:(تومان) مجموع</span>
+      </div>
+      <div class="total flex justify-end gap-2">
+        <span>{{ formatNumber(invoiceData?.discounted_total_amount || 0) }}</span>
+        <span>:(تومان) مجموع با تخفیف</span>
+      </div>
     </div>
   </div>
 </template>
@@ -134,7 +157,7 @@ function validateDiscountInput(event: KeyboardEvent) {
 function formatNumber(value: number) {
   const numStr = Math.floor(value).toString()
   const parts = numStr.split(/(?=(?:\d{3})+(?!\d))/)
-  return toPersianDigits(parts.join('،'))
+  return toPersianDigits(parts.join('\u00A0'))
 }
 
 function formatTime(dateTimeStr: string) {
@@ -154,11 +177,10 @@ function toPersianDigits(num: number | string) {
 function formatDate(dateStr: string) {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
-  return date.toLocaleDateString('fa-IR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}/${month}/${day}`
 }
 
 async function applyDiscount() {
@@ -188,5 +210,8 @@ async function applyDiscount() {
   font-weight: bold;
   font-size: 1.125rem;
   margin-bottom: 0.5rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 </style> 
