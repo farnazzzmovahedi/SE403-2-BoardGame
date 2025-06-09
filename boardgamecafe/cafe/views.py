@@ -36,7 +36,7 @@ class CafeGameViewSet(viewsets.ViewSet):
         serializer = CafeGameSerializer(cafe_games, many=True, context={'include_ai_description': False})
         return Response(serializer.data)
 
-    def retrieve(self, request, cafe_game_id=None):
+    def retrieve(self, request, pk=None):
         """
         Retrieve detailed information about a CafeGame for the authenticated user's cafe.
         """
@@ -47,7 +47,7 @@ class CafeGameViewSet(viewsets.ViewSet):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=cafe_game_id)
+        cafe_game = get_object_or_404(CafeGame, cafe=cafe, cafe_game_id=pk)
         serializer = CafeGameSerializer(cafe_game, context={'include_ai_description': True})
         return Response(serializer.data)
 
