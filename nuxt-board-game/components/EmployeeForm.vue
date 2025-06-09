@@ -142,9 +142,6 @@ const deleteEmployee = async () => {
 };
 </script>
 
-<style>
-.el-dialog {
-  background: none !important;
-  box-shadow: none !important;
-}
+<style scoped>
+
 </style>

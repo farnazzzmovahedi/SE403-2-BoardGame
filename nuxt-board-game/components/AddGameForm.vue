@@ -80,22 +80,22 @@
           class="!w-full"
           controls-position="right"
         >
-          <el-option label="آسان" value="easy" />
-          <el-option label="متوسط" value="medium" />
-          <el-option label="سخت" value="hard" />
+          <el-option label="آسان" value="آسان" />
+          <el-option label="متوسط" value="متوسط" />
+          <el-option label="سخت" value="سخت" />
           <template #prefix>
             <Icon
-              v-if="form.complexity_average == 'easy'"
+              v-if="form.complexity_average == 'آسان'"
               size="25"
               name="ri:emotion-laugh-fill"
             ></Icon>
             <Icon
-              v-if="form.complexity_average == 'medium'"
+              v-if="form.complexity_average == 'متوسط'"
               size="25"
               name="mdi:emoticon-neutral"
             ></Icon>
             <Icon
-              v-if="form.complexity_average == 'hard'"
+              v-if="form.complexity_average == 'سخت'"
               size="24"
               name="ion:sad"
             ></Icon>

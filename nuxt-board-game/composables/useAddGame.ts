@@ -275,14 +275,14 @@ watch(
 
   // ژانرها
   const genres = [
-    "Strategy Games",
-    "Thematic Games",
-    "Wargames",
-    "Family Games",
-    "Customizable Games",
-    "Abstract Games",
-    "Party Games",
-    "Children's Games",
+    "استراتژیک",
+    "داستان‌محور",
+    "جنگی",
+    "خانوادگی",
+    "قابل‌سفارشی‌سازی",
+    "انتزاعی",
+    "مهمانی",
+    "کودکان",
   ];
 
   return {
