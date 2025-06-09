@@ -144,7 +144,7 @@ async function printInvoice() {
               background-color: #f9fafb;
               border-radius: 8px;
               display: grid;
-              grid-template-columns: repeat(2, 1fr);
+              grid-template-columns: repeat(3, 1fr);
               gap: 10px;
             }
             .header div {
@@ -200,7 +200,8 @@ async function printInvoice() {
         <body>
           <div class="header">
             <div><strong>شماره میز:</strong> ${props.form.session.table_number}</div>
-            <div><strong>تاریخ:</strong> ${formatDate(props.form.session.start_date)}</div>
+            <div><strong>تاریخ شروع:</strong> ${formatDate(props.form.session.start_date)}</div>
+            <div><strong>زمان شروع:</strong> ${props.form.session.start_time}</div>
           </div>
           <table>
             <thead>
@@ -210,6 +211,7 @@ async function printInvoice() {
                 <th>زمان پایان</th>
                 <th>مدت زمان (ساعت)</th>
                 <th>مبلغ (تومان)</th>
+                <th>مبلغ با تخفیف (تومان)</th>
               </tr>
             </thead>
             <tbody>
@@ -220,15 +222,16 @@ async function printInvoice() {
                   <td>${formatTime(item.leave_time)}</td>
                   <td>${toPersianDigits(item.duration_hours.toFixed(2))}</td>
                   <td>${formatNumber(item.amount)}</td>
+                  <td>${formatNumber(item['discounted_amount'])}</td>
                 </tr>
               `).join('')}
             </tbody>
           </table>
           <div class="total-section">
-            <div><strong>نرخ ساعتی:</strong> ${formatNumber(invoiceData.value?.hourly_rate || 0)} تومان</div>
-            <div><strong>مجموع:</strong> ${formatNumber(invoiceData.value?.details?.total_amount || 0)} تومان</div>
-            <div><strong>تخفیف (%):</strong> ${toPersianDigits(invoiceData.value?.discount_percent || 0)}</div>
-            <div><strong>مجموع با تخفیف:</strong> ${formatNumber(invoiceData.value?.details?.total_amount_discounted || 0)} تومان</div>
+            <div><strong>نرخ ساعتی:</strong> ${formatNumber(invoiceData.value.hourly_rate)} تومان</div>
+            <div><strong>مجموع:</strong> ${formatNumber(invoiceData.value.total_amount)} تومان</div>
+            <div><strong>تخفیف (%):</strong> ${toPersianDigits(invoiceData.value.discount_percent)}</div>
+            <div><strong>مجموع با تخفیف:</strong> ${formatNumber(invoiceData.value.discounted_total_amount)} تومان</div>
           </div>
         </body>
       </html>
