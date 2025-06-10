@@ -1,4 +1,6 @@
 # reservations/serializers.py
+from zoneinfo import ZoneInfo
+
 from dateutil.parser import parse
 from rest_framework import serializers
 from django.utils import timezone
@@ -494,8 +496,10 @@ class ReservationSerializer(serializers.ModelSerializer):
 
         def split_datetime_jalali(dt):
             if dt:
-                j_date = date2jalali(dt)
-                return j_date.strftime('%Y/%m/%d'), dt.strftime('%H:%M:%S')
+                iran_tz = ZoneInfo("Asia/Tehran")
+                dt_iran = dt.astimezone(iran_tz)
+                j_date = date2jalali(dt_iran)
+                return j_date.strftime('%Y/%m/%d'), dt_iran.strftime('%H:%M:%S')
             return None, None
 
         rep['start_date'], rep['start_clock'] = split_datetime_jalali(instance.start_time)
