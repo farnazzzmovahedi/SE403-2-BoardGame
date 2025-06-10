@@ -1,3 +1,4 @@
+# cafe/swagger_schemas.py
 from drf_yasg import openapi
 
 game_schema = openapi.Schema(
@@ -63,3 +64,36 @@ table_create_schema = openapi.Schema(
 )
 
 
+session_summary_schema = openapi.Schema(
+    type=openapi.TYPE_OBJECT,
+    properties={
+        'customers_num': openapi.Schema(
+            type=openapi.TYPE_INTEGER,
+            description="Number of active customers"
+        ),
+        'games': openapi.Schema(
+            type=openapi.TYPE_ARRAY,
+            items=openapi.Schema(
+                type=openapi.TYPE_OBJECT,
+                properties={
+                    'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER),
+                    'name': openapi.Schema(type=openapi.TYPE_STRING)
+                }
+            ),
+            description="List of games in the session"
+        ),
+        'start_time': openapi.Schema(
+            type=openapi.TYPE_STRING,
+            format="time",
+            description="Start time (HH:MM)"
+        )
+    }
+)
+
+list_sessions_by_table_response = openapi.Response(
+    description="List of active sessions for a specific table",
+    schema=openapi.Schema(
+        type=openapi.TYPE_ARRAY,
+        items=session_summary_schema
+    )
+)
