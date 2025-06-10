@@ -7,6 +7,7 @@ from openai import OpenAI
 from games.serializers import GameSerializer  # وارد کردن GameSerializer
 from rest_framework import serializers
 
+from games.utils import upload_file_to_s3, generate_file_url, update_game_image_url
 from reservations.models import Session, SessionCustomer, SessionGame
 from .models import CafeGame, Cafe, Table, TableStatus
 from games.models import Game
@@ -159,10 +160,19 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
         if 'game_instance' in validated_data:
             game = validated_data['game_instance']
         else:
+            image_file = validated_data['game'].pop('image_file', None)
+            game_name = validated_data['game'].pop('name', None)
+
             # ایجاد بازی جدید
             game_serializer = GameSerializer(data=validated_data['game_data'])
             game_serializer.is_valid(raise_exception=True)
             game = game_serializer.save()
+
+            if image_file:
+                object_key = f"images/{game.name}.jpg"
+                upload_file_to_s3(file_path=image_file, object_key=object_key)
+                public_url = generate_file_url(object_key=object_key)
+                update_game_image_url(game_name=game_name, image_url=public_url)
 
         # چک کردن اینکه بازی قبلاً به کافه اضافه نشده
         if CafeGame.objects.filter(cafe=cafe, game=game).exists():
