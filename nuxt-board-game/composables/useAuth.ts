@@ -1,5 +1,5 @@
 import { useRouter } from 'vue-router';
-import { useState, useRuntimeConfig } from '#app';
+import { useState, useRuntimeConfig, useCookie } from '#app';
 import type { LoginResponse, UserResponse } from '~/types/api';
 
 export const useAuth = () => {
@@ -7,20 +7,30 @@ export const useAuth = () => {
   const refreshToken = useState<string | null>('refreshToken', () => null);
   const user = useState<UserResponse | null>('user', () => null);
 
+  const accessTokenCookie = useCookie<string | null>('accessToken', { sameSite: 'lax' });
+  const refreshTokenCookie = useCookie<string | null>('refreshToken', { sameSite: 'lax' });
+
   const config = useRuntimeConfig();
   const apiBase = config.public.apiBase;
   const router = useRouter();
 
-  // 👉 متود برای initialize کردن اطلاعات از localStorage
+  // 👉 متود برای initialize کردن اطلاعات از localStorage و cookie
   const authInit = () => {
     if (process.client) {
       const savedAccessToken = localStorage.getItem('accessToken');
       const savedRefreshToken = localStorage.getItem('refreshToken');
       const savedUser = localStorage.getItem('user');
 
-      if (savedAccessToken) accessToken.value = savedAccessToken;
-      if (savedRefreshToken) refreshToken.value = savedRefreshToken;
-      if (savedUser) user.value = JSON.parse(savedUser);
+      accessToken.value = savedAccessToken || accessTokenCookie.value;
+      refreshToken.value = savedRefreshToken || refreshTokenCookie.value;
+
+      if (savedUser) {
+        user.value = JSON.parse(savedUser);
+      }
+    } else {
+      // در SSR فقط از کوکی می‌خونیم
+      accessToken.value = accessTokenCookie.value;
+      refreshToken.value = refreshTokenCookie.value;
     }
   };
 
@@ -39,10 +49,15 @@ export const useAuth = () => {
       accessToken.value = data.value.access;
       refreshToken.value = data.value.refresh;
 
+      // ذخیره در localStorage
       if (process.client) {
         localStorage.setItem('accessToken', data.value.access);
         localStorage.setItem('refreshToken', data.value.refresh);
       }
+
+      // ذخیره در cookie
+      accessTokenCookie.value = data.value.access;
+      refreshTokenCookie.value = data.value.refresh;
 
       await fetchUser();
       router.push('/tables');
@@ -56,11 +71,16 @@ export const useAuth = () => {
     refreshToken.value = null;
     user.value = null;
 
+    // پاک کردن localStorage
     if (process.client) {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('user');
     }
+
+    // پاک کردن cookie
+    accessTokenCookie.value = null;
+    refreshTokenCookie.value = null;
 
     router.push('/login');
   };

@@ -5,7 +5,3 @@ from .models import Cafe, CafeGame, Table
 admin.site.register(Cafe)
 admin.site.register(CafeGame)
 admin.site.register(Table)
-
-
-# admin.site.register(MenuItem)
-# admin.site.register(SessionMenuItem)
