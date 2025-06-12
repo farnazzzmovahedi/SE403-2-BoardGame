@@ -160,8 +160,8 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
         if 'game_instance' in validated_data:
             game = validated_data['game_instance']
         else:
-            image_file = validated_data['game'].pop('image_file', None)
-            game_name = validated_data['game'].pop('name', None)
+            image_file = validated_data['game'].get('image_file')
+            game_name = validated_data['game'].get('name')
 
             # ایجاد بازی جدید
             game_serializer = GameSerializer(data=validated_data['game_data'])
@@ -169,7 +169,7 @@ class AddNewGameToCafeSerializer(serializers.Serializer):
             game = game_serializer.save()
 
             if image_file:
-                object_key = f"images/{game.name}.jpg"
+                object_key = f"images/{game_name}.jpg"
                 upload_file_to_s3(file_path=image_file, object_key=object_key)
                 public_url = generate_file_url(object_key=object_key)
                 update_game_image_url(game_name=game_name, image_url=public_url)
