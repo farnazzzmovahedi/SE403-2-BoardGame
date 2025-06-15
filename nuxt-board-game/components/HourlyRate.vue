@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-2">
       <!-- Title -->
       <div class="flex items-center gap-2 text-gray-600">
-          <Icon name="material-symbols-light:credit-card-clock-rounded" class="w-10 h-10" />
+          <Icon name="material-symbols-light:credit-card-clock-rounded" class="w-[30px] h-[30px]" />
           <h1 class="text-xl font-semibold">تعرفه ساعتی</h1>
       </div>
       <!-- Rate and Button Row -->

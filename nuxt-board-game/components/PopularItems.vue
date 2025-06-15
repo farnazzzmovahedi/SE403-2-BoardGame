@@ -1,35 +1,45 @@
 <template>
   <el-card
-    class="flex flex-col h-full p-4"
-    style="border-radius: 40px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)"
+    class="h-full"
+    shadow="never"
+    :body-style="{
+      padding: '1rem',
+      display: 'flex',
+      flexDirection: 'column',
+      height: '100%',
+      borderRadius: '40px',
+    }"
+    style="box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04); border-radius: 40px;"
   >
-    <!-- Title -->
-    <div class="flex items-center gap-2 text-gray-600">
-      <Icon name="fa6-solid:ranking-star" class="w-6 h-6" />
+    <!-- Header -->
+    <div class="flex items-center gap-2 text-gray-600 m-3">
+      <Icon name="fa6-solid:ranking-star" class="w-[30px] h-[24px]" />
       <h1 class="text-xl font-semibold">محبوب‌ترین‌ها</h1>
     </div>
 
-    <!-- List -->
-    <div class="mt-6 flex flex-col gap-3 max-h-[500px] overflow-auto">
+    <!-- Popular Items List -->
+    <el-scrollbar height="500" class="space-y-3">
       <template v-if="popularItems.length">
         <div
           v-for="item in popularItems"
           :key="item.cafe_game_id"
           class="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm"
         >
-          <!-- Image with fallback -->
-          <img
-            :src="item.image ? item.image : defaultImg"
-            alt="Game"
-            class="w-14 h-14 rounded-2xl object-contain"
-          />
+          <!-- Game Image -->
+          <div class="bg-[#6DB7B275] w-[60px] h-[60px] rounded-2xl p-1 flex justify-center items-center shrink-0">
+            <img
+              :src="item.image || defaultImg"
+              alt="Game"
+              class="object-contain w-full h-full rounded-xl"
+            />
+          </div>
 
           <!-- Info -->
           <div class="flex flex-col">
-            <h3 class="text-sm font-bold text-gray-800">
+            <h3 class="text-sm font-bold text-gray-500 line-clamp-2">
               {{ item.game_name }}
             </h3>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-gray-400">
               {{ item.usage_count }} بار بازی شده
             </p>
           </div>
@@ -37,19 +47,21 @@
       </template>
 
       <!-- No Items -->
-      <div
-        v-else
-        class="flex flex-col justify-center items-center h-full"
-        style="min-height: 500px"
-      >
-        <Icon size="50" class="text-primary" name="material-symbols:sad-tab" />
-        <h1 class="text-grayText font-extrabold text-xl mt-4">
-          موردی یافت نشد
-        </h1>
-      </div>
-    </div>
+      <template v-else>
+        <div
+          class="flex flex-col justify-center items-center"
+          style="min-height: 500px"
+        >
+          <Icon size="50" class="text-primary" name="material-symbols:sad-tab" />
+          <h1 class="text-grayText font-extrabold text-xl mt-4">
+            موردی یافت نشد
+          </h1>
+        </div>
+      </template>
+    </el-scrollbar>
   </el-card>
 </template>
+
 
 <script setup>
 import { usePopularItems } from '~/composables/usePopularItems'

@@ -36,7 +36,7 @@
     </div>
 
     <!-- Chart -->
-    <div class="relative w-full h-[370px] pb-4 flex items-center justify-center">
+    <div class="relative w-full h-[450px] pb-6 flex items-center justify-center">
       <Line v-if="chartData" :data="chartData" :options="chartOptions" />
       <div v-else-if="loading" class="text-gray-500">در حال بارگذاری...</div>
       <div v-else class="text-red-500">خطا در دریافت اطلاعات</div>
