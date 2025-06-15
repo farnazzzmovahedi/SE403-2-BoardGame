@@ -19,6 +19,7 @@ from jalali_date import date2jalali
 from .models import GameUsage
 from cafe.models import CafeGame
 from billings.models import Invoice
+from .serializers import GameUsageCountSerializer
 
 
 class GameUsageCountView(APIView):
@@ -42,12 +43,14 @@ class GameUsageCountView(APIView):
                     'cafe_game_id': cafe_game.cafe_game_id,
                     'game_name': cafe_game.game.name,
                     'cafe_name': cafe.name,
-                    'usage_count': usage_count
+                    'usage_count': usage_count,
+                    'image_url': cafe_game.game.image_url  # اضافه کردن image_url
                 })
             except CafeGame.DoesNotExist:
                 continue
 
-        return Response(result, status=status.HTTP_200_OK)
+        serializer = GameUsageCountSerializer(result, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 def jalali_year_start_end_gregorian(year: int):
