@@ -8,7 +8,7 @@ class Command(BaseCommand):
     help = 'Import board games from BGG dataset'
 
     def handle(self, *args, **kwargs):
-        file_path = 'BGG_Data_Set.xlsx'
+        file_path = 'BGG_data_set_farsi.xlsx'
         df = pd.read_excel(file_path)
 
         # جایگزین کردن NaN با مقدار پیش‌فرض
