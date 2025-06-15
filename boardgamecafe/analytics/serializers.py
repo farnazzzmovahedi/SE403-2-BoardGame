@@ -48,3 +48,11 @@ class GameUsageSerializer(serializers.ModelSerializer):
             game=validated_data['game'],
             usage_date=validated_data.get('usage_date', timezone.now()),
         )
+
+
+class GameUsageCountSerializer(serializers.Serializer):
+    cafe_game_id = serializers.IntegerField()
+    game_name = serializers.CharField()
+    cafe_name = serializers.CharField()
+    usage_count = serializers.IntegerField()
+    image_url = serializers.URLField()
