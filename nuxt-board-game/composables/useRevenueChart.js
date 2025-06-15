@@ -141,7 +141,12 @@ export const useRevenueChart = () => {
     responsive: true,
     plugins: {
       legend: {
-        display: false,
+        display: true,
+        labels: {
+        font: {
+          family: 'Vazirmatn, sans-serif'
+        }
+  }
       },
       tooltip: {
         backgroundColor: '#ffffff',
