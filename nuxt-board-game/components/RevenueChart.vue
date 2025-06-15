@@ -1,6 +1,6 @@
 <template>
     <!-- Total Revenue -->
-    <div class="z-10 flex justify-between text-lg font-semibold text-gray-700 my-4">
+    <div class="z-10 flex justify-between text-lg font-semibold text-gray-700">
       <!-- Right: Date Picker and Period Type -->
       <div class="flex gap-1">
         <DatePicker
@@ -32,6 +32,8 @@
       <!-- Left: Total Revenue Text -->
       <div class="text-right">
         مجموع : {{ Math.round(totalRevenue).toLocaleString('fa-IR').replace(',', '') }} تومان
+        <br>
+        مجموع با تخفیف : {{ Math.round(totalRevenueDiscounted).toLocaleString('fa-IR').replace(',', '') }} تومان
       </div>
     </div>
 
@@ -39,7 +41,6 @@
     <div class="relative w-full h-[450px] pb-6 flex items-center justify-center">
       <Line v-if="chartData" :data="chartData" :options="chartOptions" />
       <div v-else-if="loading" class="text-gray-500">در حال بارگذاری...</div>
-      <div v-else class="text-red-500">خطا در دریافت اطلاعات</div>
     </div>
 </template>
 
@@ -72,6 +73,7 @@ const {
   chartData,
   loading,
   totalRevenue,
+  totalRevenueDiscounted,
   chartOptions,
   handleDateChange,
   fetchData

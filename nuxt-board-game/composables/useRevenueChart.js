@@ -90,50 +90,63 @@ export const useRevenueChart = () => {
       
       const data = await response.json()
       
+      // Handle the Swagger example structure with 'reports' array
+      const reports = data.reports || []
+      
       chartData.value = {
-  labels: data.map(item => {
-    if (periodType.value === 'monthly') {
-      return formatMonthlyLabel(item.label)
-    } else if (periodType.value === 'weekly') {
-      const [start, end] = item.label.split(' - ')
-      return `${toPersianNumber(start)} تا ${toPersianNumber(end)}`
-    } else {
-      return item.label.replace('سال ', 'سال ').replace(/\d+/g, toPersianNumber)
-    }
-  }),
-  datasets: [
-    {
-      label: 'درآمد کل',
-      data: data.map(item => item.total_amount),
-      fill: false,
-      borderColor: '#4072EE',
-      tension: 0.4,
-      pointBackgroundColor: '#fff',
-      pointBorderColor: '#4072EE',
-      pointRadius: 2,
-      pointHoverRadius: 5,
-    },
-    {label: 'درآمد با تخفیف',
-          data: data.map(item => item.total_amount_discounted),
-          fill: false,
-          borderColor: '#E5E9F2',
-          tension: 0.4,
-          pointRadius: 1.5,    
-          pointHoverRadius: 5,
-    },
-  ],
-}
+        labels: reports.map(item => {
+          if (periodType.value === 'monthly') {
+            return formatMonthlyLabel(item.label)
+          } else if (periodType.value === 'weekly') {
+            const [start, end] = item.label.split(' - ')
+            return `${toPersianNumber(start)} تا ${toPersianNumber(end)}`
+          } else {
+            return item.label.replace('سال ', 'سال ').replace(/\d+/g, toPersianNumber)
+          }
+        }),
+        datasets: [
+          {
+            label: 'درآمد کل',
+            data: reports.map(item => item.total_amount || 0),
+            fill: false,
+            borderColor: '#4072EE',
+            tension: 0.4,
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#4072EE',
+            pointRadius: 2,
+            pointHoverRadius: 5,
+          },
+          {
+            label: 'درآمد با تخفیف',
+            data: reports.map(item => item.total_amount_discounted || 0),
+            fill: false,
+            borderColor: '#E5E9F2',
+            tension: 0.4,
+            pointRadius: 1.5,    
+            pointHoverRadius: 5,
+          },
+        ],
+      }
+
+      // Store grand_total for computed properties
+      chartData.value.grand_total = data.grand_total || { total_amount: 0, total_amount_discounted: 0 }
 
     } catch (error) {
       console.error('Error fetching chart data:', error)
+      chartData.value = null
     } finally {
       loading.value = false
     }
   }
 
   const totalRevenue = computed(() => {
-    if (!chartData.value) return 0
-    return chartData.value.datasets[0].data.reduce((sum, value) => sum + value, 0)
+    if (!chartData.value || !chartData.value.grand_total) return 0
+    return chartData.value.grand_total.total_amount || 0
+  })
+
+  const totalRevenueDiscounted = computed(() => {
+    if (!chartData.value || !chartData.value.grand_total) return 0
+    return chartData.value.grand_total.total_amount_discounted || 0
   })
 
   const chartOptions = {
@@ -210,8 +223,9 @@ export const useRevenueChart = () => {
     chartData,
     loading,
     totalRevenue,
+    totalRevenueDiscounted,
     chartOptions,
     handleDateChange,
     fetchData
   }
-} 
+}
