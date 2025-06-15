@@ -33,10 +33,10 @@ export const useRevenueChart = () => {
   const { accessToken } = useAuth()
 
   const dateRange = ref([
-    '2024-01-01',
-    '2024-12-31'
+    '2025-01-01',
+    '2025-12-31'
   ])
-  const periodType = ref('weekly')
+  const periodType = ref('monthly')
   const chartData = ref(null)
   const loading = ref(false)
 
@@ -126,7 +126,6 @@ export const useRevenueChart = () => {
 
     } catch (error) {
       console.error('Error fetching chart data:', error)
-      ElMessage.error('خطا در دریافت اطلاعات')
     } finally {
       loading.value = false
     }

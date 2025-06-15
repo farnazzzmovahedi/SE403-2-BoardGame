@@ -31,7 +31,7 @@
 
       <!-- Left: Total Revenue Text -->
       <div class="text-right">
-        مجموع : {{ Math.round(totalRevenue).toLocaleString('fa-IR').replace(/\u066C/g, '\u00A0') }} تومان
+        مجموع : {{ Math.round(totalRevenue).toLocaleString('fa-IR').replace(',', '') }} تومان
       </div>
     </div>
 

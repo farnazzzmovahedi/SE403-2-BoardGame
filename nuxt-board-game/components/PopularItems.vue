@@ -28,7 +28,7 @@
           <!-- Game Image -->
           <div class="bg-[#6DB7B275] w-[60px] h-[60px] rounded-2xl p-1 flex justify-center items-center shrink-0">
             <img
-              :src="item.image || defaultImg"
+              :src="item.image_url || defaultImg"
               alt="Game"
               class="object-contain w-full h-full rounded-xl"
             />
