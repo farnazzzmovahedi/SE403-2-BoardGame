@@ -113,7 +113,7 @@ export const useRevenueChart = () => {
             tension: 0.4,
             pointBackgroundColor: '#fff',
             pointBorderColor: '#4072EE',
-            pointRadius: 2,
+            pointRadius: 5,
             pointHoverRadius: 5,
           },
           {
@@ -122,7 +122,7 @@ export const useRevenueChart = () => {
             fill: false,
             borderColor: '#E5E9F2',
             tension: 0.4,
-            pointRadius: 1.5,    
+            pointRadius: 5,    
             pointHoverRadius: 5,
           },
         ],
@@ -177,7 +177,7 @@ export const useRevenueChart = () => {
         displayColors: false,
         callbacks: {
           label: function(context) {
-            return Math.round(context.raw).toLocaleString('fa-IR').replace(/\u066C/g, '\u00A0') + ' تومان';
+            return Math.round(context.raw).toLocaleString('fa-IR').replace(',', '') + ' تومان';
           }
         },
         titleFont: {
