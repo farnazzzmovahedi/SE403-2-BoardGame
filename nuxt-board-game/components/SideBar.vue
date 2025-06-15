@@ -99,7 +99,7 @@
         <el-menu-item
           class="flex flex-row items-center gap-5 transition-all duration-200 ease-in-out"
           :class="isCollapse ? 'justify-center' : 'justify-start'"
-          route="/report"
+          route="/stats"
           index="4"
         >
           <Icon size="22" name="simple-icons:googleanalytics" class="flex-shrink-0" />
