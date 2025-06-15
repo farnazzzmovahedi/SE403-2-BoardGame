@@ -141,11 +141,17 @@ export const useRevenueChart = () => {
     plugins: {
       legend: {
         display: true,
+        position: 'top',
+        align: 'end',
         labels: {
-        font: {
-          family: 'Vazirmatn, sans-serif'
+          usePointStyle: true,
+          pointStyle: 'circle',        
+          boxWidth: 10,              
+          font: {
+            family: 'Kalameh, sans-serif'
+          },
+          color: '#333'                  
         }
-  }
       },
       tooltip: {
         backgroundColor: '#ffffff',

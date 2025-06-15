@@ -20,10 +20,11 @@
     <!-- Popular Items List -->
     <el-scrollbar height="500" class="space-y-3">
       <template v-if="popularItems.length">
-        <div
+        <NuxtLink
           v-for="item in popularItems"
           :key="item.cafe_game_id"
-          class="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm"
+          :to="`/boardgames/game/${item.cafe_game_id}`"
+          class="flex items-center gap-3 bg-white rounded-xl p-3 shadow-sm hover:bg-gray-50 transition"
         >
           <!-- Game Image -->
           <div class="bg-[#6DB7B275] w-[60px] h-[60px] rounded-2xl p-1 flex justify-center items-center shrink-0">
@@ -43,7 +44,7 @@
               {{ item.usage_count }} بار بازی شده
             </p>
           </div>
-        </div>
+        </NuxtLink>
       </template>
 
       <!-- No Items -->
@@ -61,7 +62,6 @@
     </el-scrollbar>
   </el-card>
 </template>
-
 
 <script setup>
 import { usePopularItems } from '~/composables/usePopularItems'
