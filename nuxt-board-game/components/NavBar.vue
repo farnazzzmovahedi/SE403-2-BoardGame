@@ -182,7 +182,7 @@ const { user } = useAuth();
 const isCafeOwner = computed(() => user.value?.role === "صاحب کافه");
 
 const isGameDetailPage = computed(() =>
-  route.path.startsWith("/boardGames/game/")
+  route.path.startsWith("/boardgames/game/")
 );
 
 // Computed property to check if current page is settings

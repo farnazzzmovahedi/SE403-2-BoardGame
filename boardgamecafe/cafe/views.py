@@ -16,7 +16,8 @@ from django.shortcuts import get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 from drf_yasg import openapi
 from games.serializers import GameSerializer
-from .swagger_schemas import add_new_game_request_schema, update_game_schema, table_create_schema
+from .swagger_schemas import add_new_game_request_schema, update_game_schema, table_create_schema, \
+    list_sessions_by_table_response
 from django.utils.timezone import now
 
 
@@ -36,11 +37,13 @@ class CafeGameViewSet(viewsets.ViewSet):
         return Response(serializer.data)
 
     def retrieve(self, request, pk=None):
-        """Get detailed information about a cafe game"""
-        cafe = request.user.cafe
+        """
+        Retrieve detailed information about a CafeGame for the authenticated user's cafe.
+        """
+        cafe = getattr(request.user, 'cafe', None)
         if not cafe:
             return Response(
-                {"error": "User is not associated with any cafe"}, 
+                {"error": "کاربر به هیچ کافه‌ای مرتبط نیست"},
                 status=status.HTTP_403_FORBIDDEN
             )
 
@@ -171,32 +174,7 @@ class TableViewSet(viewsets.ViewSet):
     @swagger_auto_schema(
         method='get',
         responses={
-            200: openapi.Response(
-                description="List of active sessions for the specified table",
-                schema=openapi.Schema(
-                    type=openapi.TYPE_ARRAY,
-                    items=openapi.Schema(
-                        type=openapi.TYPE_OBJECT,
-                        properties={
-                            'customers_num': openapi.Schema(type=openapi.TYPE_INTEGER,
-                                                            description="Number of active customers"),
-                            'games': openapi.Schema(
-                                type=openapi.TYPE_ARRAY,
-                                items=openapi.Schema(
-                                    type=openapi.TYPE_OBJECT,
-                                    properties={
-                                        'cafe_game_id': openapi.Schema(type=openapi.TYPE_INTEGER),
-                                        'name': openapi.Schema(type=openapi.TYPE_STRING)
-                                    }
-                                ),
-                                description="List of games in the session"
-                            ),
-                            'start_time': openapi.Schema(type=openapi.TYPE_STRING, format="time",
-                                                         description="Start time (HH:MM)")
-                        }
-                    )
-                )
-            ),
+            200: list_sessions_by_table_response,
             400: "کاربر به کافه‌ای مرتبط نیست.",
             401: "احراز هویت نامعتبر است.",
             404: "میز یافت نشد یا به کافه کاربر مربوط نیست."
@@ -204,9 +182,14 @@ class TableViewSet(viewsets.ViewSet):
     )
     @action(detail=True, methods=['get'], url_path='session')
     def list_sessions_by_table(self, request, pk=None):
-        """List all active sessions for a specific table in the user's cafe with active customers, games, and start time"""
-        user = request.user
-        cafe = user.cafe
+        """
+        List all active sessions for a specific table in the user's cafe.
+        Each session includes:
+        - number of customers
+        - list of games
+        - session start time
+        """
+        cafe = getattr(request.user, 'cafe', None)
         if not cafe:
             return Response(
                 {"error": "User is not associated with any cafe"},
@@ -221,8 +204,12 @@ class TableViewSet(viewsets.ViewSet):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        sessions = Session.objects.filter(table=table, end_time__isnull=True).select_related(
-            'table__cafe').prefetch_related('sessiongame_set__cafe_game__game').order_by('-start_time')
+        sessions = Session.objects.filter(
+            table=table, end_time__isnull=True
+        ).select_related('table__cafe').prefetch_related(
+            'sessiongame_set__cafe_game__game'
+        ).order_by('-start_time')
+
         serializer = TableSessionSerializer(sessions, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -232,56 +219,53 @@ class CafeViewSet(viewsets.ViewSet):
 
     @swagger_auto_schema(
         method='put',
-        operation_description="Update the hourly rate of the authenticated user's cafe using PUT method",
+        operation_description="Update the hourly rate of the authenticated user's cafe",
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             required=['hourly_rate'],
             properties={
                 'hourly_rate': openapi.Schema(
                     type=openapi.TYPE_NUMBER,
-                    description='The new hourly rate for the cafe (must be a valid number)',
+                    description='New hourly rate for the cafe',
                     example=15000.0
                 ),
             },
         ),
         responses={
-            200: openapi.Response(
-                description="Cafe updated successfully",
-                schema=CafeSerializer
-            ),
+            200: openapi.Response(description="Cafe updated successfully", schema=CafeSerializer),
             400: openapi.Response(
-                description="Invalid input data",
-                examples={
-                    "application/json": {
-                        "error": "hourly_rate الزامی است"
-                    }
-                }
+                description="Invalid input",
+                examples={"application/json": {"error": "hourly_rate الزامی است"}}
             ),
             404: openapi.Response(
                 description="Cafe not found",
-                examples={
-                    "application/json": {
-                        "error": "کافه‌ای برای این کاربر یافت نشد"
-                    }
-                }
+                examples={"application/json": {"error": "کافه‌ای برای این کاربر یافت نشد"}}
             )
         }
     )
     @action(detail=False, methods=['put'], url_path='update-hourly-rate')
     def update_hourly_rate(self, request):
-        try:
-            cafe = request.user.cafe
-        except Cafe.DoesNotExist:
-            return Response({"error": "کافه‌ای برای این کاربر یافت نشد"}, status=status.HTTP_404_NOT_FOUND)
+        cafe = getattr(request.user, 'cafe', None)
+        if not cafe:
+            return Response(
+                {"error": "کافه‌ای برای این کاربر یافت نشد"},
+                status=status.HTTP_404_NOT_FOUND
+            )
 
         hourly_rate = request.data.get('hourly_rate')
         if hourly_rate is None:
-            return Response({"error": "hourly_rate الزامی است"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"error": "hourly_rate الزامی است"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         try:
             cafe.hourly_rate = float(hourly_rate)
-            cafe.save()
-            serializer = CafeSerializer(cafe)
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        except ValueError:
-            return Response({"error": "مقدار hourly_rate نامعتبر است"}, status=status.HTTP_400_BAD_REQUEST)
+        except (ValueError, TypeError):
+            return Response(
+                {"error": "مقدار hourly_rate نامعتبر است"},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        cafe.save()
+        return Response(CafeSerializer(cafe).data, status=status.HTTP_200_OK)
