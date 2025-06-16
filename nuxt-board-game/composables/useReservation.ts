@@ -109,7 +109,6 @@ export function useReservation() {
   const openAddReservationModal = () => {
     resetForm();
     showAddReservationModal.value = true;
-    console.log("dwa");
   };
 
   const closeAddReservationModal = () => {
@@ -184,6 +183,7 @@ export function useReservation() {
         isEditMode.value ? "رزرو با موفقیت ویرایش شد" : "رزرو با موفقیت ثبت شد"
       );
       closeAddReservationModal();
+      await fetchReservations(); // <-- Add this line
     }
     isEditMode.value = false;
     loading.value = false;
@@ -208,6 +208,36 @@ export function useReservation() {
     loading.value = false;
   };
 
+  // Add a new ref to hold all reservations
+  const reservations = ref<ReservationInfo[]>([]);
+
+  // Add fetchReservations method
+  const fetchReservations = async () => {
+    loading.value = true;
+    const token = accessToken.value || localStorage.getItem("accessToken");
+    const { data, error } = await useFetch<ReservationInfo[]>(
+      `${apiBase}reservations/`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (error.value) {
+      ElMessage.error("خطا در دریافت اطلاعات رزروها");
+      loading.value = false;
+      return;
+    }
+
+    if (data.value) {
+      reservations.value = data.value;
+    }
+
+    loading.value = false;
+  };
+
   return {
     addReservationForm,
     showAddReservationModal,
@@ -220,6 +250,9 @@ export function useReservation() {
     setTables,
     completeTheReservation,
     upcomingReservations,
-    fetchTableReservations
+    fetchTableReservations,
+    fetchReservations, // <-- Return this
+    reservations,      // <-- Return this
+    
   };
 }

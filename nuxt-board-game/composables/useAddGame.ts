@@ -27,6 +27,7 @@ const form = ref<Partial<Boardgame>>({
   bgg_rank: 0,
   min_age: 0,
   users_rated: 0,
+  image_file: null
 });
 
 watch(
@@ -113,7 +114,45 @@ watch(
     isAddGameModalOpen.value = false;
   }
 
+// اضافه کردن به بخش متغیرهای مشترک (خارج از تابع useAddGame)
+const fileList = ref([]);
 
+// اضافه کردن به داخل تابع useAddGame
+const handleUploadChange = (file, fileListParam) => {
+  // بررسی نوع فایل
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+  if (!allowedTypes.includes(file.raw.type)) {
+    ElMessage.error('فقط فایل‌های JPG و PNG مجاز هستند');
+    return false;
+  }
+
+  // بررسی حجم فایل (500 کیلوبایت = 500 * 1024 بایت)
+  const maxSize = 500 * 1024;
+  if (file.raw.size > maxSize) {
+    ElMessage.error('حجم فایل باید کمتر از 500 کیلوبایت باشد');
+    return false;
+  }
+
+  // آپدیت کردن لیست فایل‌ها
+  fileList.value = fileListParam;
+  
+  // ذخیره فایل در فرم (به عنوان فیلد game)
+  form.value.image_file = file.raw;
+
+  console.log('فایل انتخاب شد:', file.name);
+  ElMessage.success('فایل با موفقیت انتخاب شد');
+};
+
+const handleUploadRemove = (file, fileListParam) => {
+  // آپدیت کردن لیست فایل‌ها
+  fileList.value = fileListParam;
+  
+  // حذف فایل از فرم
+  form.value.image_file = null;
+
+  console.log('فایل حذف شد:', file.name);
+  ElMessage.info('فایل حذف شد');
+};
 
   // فرمت کردن زمان پیشفرض
   function formatTime(minutes: number): string {
@@ -219,59 +258,60 @@ watch(
     }
   };
 
-  // ذخیره بازی جدید
-  async function saveNewGame() {
-    const token = accessToken.value || localStorage.getItem("accessToken");
+// ذخیره بازی جدید
+async function saveNewGame() {
+  const token = accessToken.value || localStorage.getItem("accessToken");
 
-    try {
-      const { data, error } = await useFetch(
-        `${apiBase}games/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: {
-            cafe: user.value?.cafe?.cafe_id,
-            game: form.value,
-            count: count.value,
-          },
-        }
-      );
-
-      if (error.value) {
-        ElMessage.error("مشکل در ذخیره سازی");
-        throw new Error("مشکل در ذخیره سازی");
+  try {
+    const { data, error } = await useFetch(
+      `${apiBase}games/`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: {
+          cafe: user.value?.cafe?.cafe_id,
+          game: form.value,
+          count: count.value,
+        },
       }
+    );
 
-      ElMessage.success("بازی با موفقیت اضافه شد");
-
-      // ریست کردن فرم و شمارنده
-      form.value = {
-        name: "",
-        min_players: 1,
-        max_players: 4,
-        complexity_average: "easy",
-        owned_users: 0,
-        domains: [],
-        description: "",
-        play_time_minutes: 15,
-        year_published: "1900",
-        rating_average: 0,
-        mechanics: [],
-        bgg_rank: 0,
-        min_age: 0,
-        users_rated: 0,
-      };
-      count.value = 1;
-      isAddGameModalOpen.value = false;
-
-      return data.value;
-    } catch (err) {
-      console.error("خطای کلی:", err);
-      throw err;
+    if (error.value) {
+      ElMessage.error("مشکل در ذخیره سازی");
+      throw new Error("مشکل در ذخیره سازی");
     }
+
+    ElMessage.success("بازی با موفقیت اضافه شد");
+
+    // ریست کردن فرم و شمارنده
+    form.value = {
+      name: "",
+      min_players: 1,
+      max_players: 4,
+      complexity_average: "easy",
+      owned_users: 0,
+      domains: [],
+      description: "",
+      play_time_minutes: 15,
+      year_published: "1900",
+      rating_average: 0,
+      mechanics: [],
+      bgg_rank: 0,
+      min_age: 0,
+      users_rated: 0,
+    };
+    count.value = 1;
+    isAddGameModalOpen.value = false;
+
+    return data.value;
+  } catch (err) {
+    console.error("خطای کلی:", err);
+    throw err;
   }
+}
+
 
   // ژانرها
   const genres = [
@@ -285,21 +325,24 @@ watch(
     "کودکان",
   ];
 
-  return {
-    form,
-    count,
-    timeOptions,
-    genres,
-    isAddGameModalOpen,
-    isReadonly,
-    searchGames,
-    saveNewGame,
-    createOptionLabel,
-    formatTime,
-    openAddGameModal,
-    closeAddGameModal,
-    querySearchAsync,
-    handleSelect,
-    handleInput,
-  };
+return {
+  form,
+  count,
+  timeOptions,
+  genres,
+  isAddGameModalOpen,
+  isReadonly,
+  fileList,                // اضافه کنید
+  handleUploadChange,      // اضافه کنید  
+  handleUploadRemove,      // اضافه کنید
+  searchGames,
+  saveNewGame,
+  createOptionLabel,
+  formatTime,
+  openAddGameModal,
+  closeAddGameModal,
+  querySearchAsync,
+  handleSelect,
+  handleInput,
+};
 };

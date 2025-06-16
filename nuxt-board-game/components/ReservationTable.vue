@@ -110,7 +110,7 @@ import { ElMessage, ElMessageBox } from "element-plus";
 import { useFetch } from "#app";
 import type { ReservationInfo } from "~/types/api";
 
-const reservations = ref<ReservationInfo[]>([]);
+// const reservations = ref<ReservationInfo[]>([]);
 const loading = ref(false);
 
 const { accessToken } = useAuth();
@@ -130,33 +130,54 @@ const sortReservations = (reservations: ReservationInfo[]) => {
   });
 };
 
-const fetchReservations = async () => {
-  loading.value = true;
+// const fetchReservations = async () => {
+//   loading.value = true;
 
-  const token = accessToken.value || localStorage.getItem("accessToken");
-  const { data, error } = await useFetch<ReservationInfo[]>(
-    `${apiBase}reservations/`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+//   const token = accessToken.value || localStorage.getItem("accessToken");
+//   const { data, error } = await useFetch<ReservationInfo[]>(
+//     `${apiBase}reservations/`,
+//     {
+//       method: "GET",
+//       headers: {
+//         Authorization: `Bearer ${token}`,
+//       },
+//     }
+//   );
 
-  if (error.value) {
-    ElMessage.error("خطا در دریافت اطلاعات رزروها");
-    loading.value = false;
-    return;
-  }
+//   if (error.value) {
+//     ElMessage.error("خطا در دریافت اطلاعات رزروها");
+//     loading.value = false;
+//     return;
+//   }
 
-  if (data.value) {
-    reservations.value = sortReservations(data.value);
-  }
+//   if (data.value) {
+//     reservations.value = sortReservations(data.value);
+//   }
 
-  loading.value = false;
-};
+//   loading.value = false;
+// };
 
+import { useReservation } from "~/composables/useReservation";
+
+const {
+  addReservationForm,
+  showAddReservationModal,
+  isEditMode,
+  editingReservationId,
+  openAddReservationModal,
+  closeAddReservationModal,
+  submitReservation,
+  completeTheReservation,
+  fetchReservations, // <-- Use composable's fetchReservations
+  reservations,      // <-- Use composable's reservations
+
+} = useReservation();
+
+// Remove local reservations and loading refs
+// const reservations = ref<ReservationInfo[]>([]);
+// const loading = ref(false);
+
+// Remove local fetchReservations function and onMounted
 onMounted(() => {
   fetchReservations();
 });
@@ -181,7 +202,7 @@ const handleDelete = async (id: number) => {
     if (error.value) throw error.value;
 
     ElMessage.success("رزرو با موفقیت حذف شد");
-    await fetchReservations();
+    await fetchReservations(); // <-- Add this line
   } catch (err) {
     if (err !== "cancel") {
       ElMessage.error("حذف رزرو با مشکل مواجه شد");
@@ -218,19 +239,6 @@ const handleComplete = (row: ReservationInfo) => {
   editingReservationId.value = (row as any).reservation_id;
   completeTheReservation(row);
 };
-
-import { useReservation } from "~/composables/useReservation";
-
-const {
-  addReservationForm,
-  showAddReservationModal,
-  isEditMode,
-  editingReservationId,
-  openAddReservationModal,
-  closeAddReservationModal,
-  submitReservation,
-  completeTheReservation,
-} = useReservation();
 
 const getRowClassName = ({ row }: { row: ReservationInfo }) => {
   return row.status === "تکمیل شده" ? "success-row" : "";
