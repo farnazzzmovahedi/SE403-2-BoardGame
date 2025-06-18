@@ -60,60 +60,71 @@
       </el-table-column>
     </el-table>
 
+    <div class="flex w-full">
+      <div v-if="!isPrinting" class="flex items-center gap-2 mb-4 w-full">
+        <label for="discountInput" class="font-bold">تخفیف (%):</label>
+        <el-input
+          id="discountInput"
+          v-model="discountInput"
+          placeholder=" "
+          type="text"
+          maxlength="3"
+          style="width: 100px"
+          @keypress="validateDiscountInput"
+          autocomplete="off"
+          :disabled="loading"
+        />
+        <el-button
+          type="primary"
+          @click="applyDiscount"
+          :loading="loading"
+          :disabled="loading"
+        >
+          اعمال
+        </el-button>
+      </div>
+      <div v-else class="mb-4 w-full">
+        <strong>تخفیف (%):</strong> {{ toPersianDigits(discountInput || "0") }}
+      </div>
 
+      <div class="totals w-full flex ">
+        <div class="totals-inner space-y-2">
+          <!-- ردیف اول -->
+          <div class="total flex items-center gap-2">
+            <Icon size="20" name="fluent:clock-bill-32-regular" />
+            <span dir="ltr" class="min-w-[9rem] text-end whitespace-nowrap"
+              >:نرخ ساعتی</span
+            >
+            <span class="min-w-[6rem] text-end">{{
+              formatNumber(invoiceData?.hourly_rate || 0)
+            }}</span>
+            <span class="whitespace-nowrap">تومان</span>
+          </div>
 
-<div class="flex w-full">
-    <div v-if="!isPrinting" class="flex items-center gap-2 mb-4 w-full">
-      <label for="discountInput" class="font-bold">تخفیف (%):</label>
-      <el-input
-        id="discountInput"
-        v-model="discountInput"
-        placeholder=" "
-        type="text"
-        maxlength="3"
-        style="width: 100px"
-        @keypress="validateDiscountInput"
-        autocomplete="off"
-        :disabled="loading"
-      />
-      <el-button
-        type="primary"
-        @click="applyDiscount"
-        :loading="loading"
-        :disabled="loading"
-      >
-        اعمال
-      </el-button>
-    </div>
-    <div v-else class="mb-4 w-full">
-      <strong>تخفیف (%):</strong> {{ toPersianDigits(discountInput || "0") }}
-    </div>
+          <!-- ردیف دوم -->
+          <div class="total flex items-center gap-2">
+            <Icon size="22" name="material-symbols:money-bag-outline-rounded" />
+            <span dir="ltr"  class="min-w-[9rem] text-end whitespace-nowrap">:مجموع</span>
+            <span class="min-w-[6rem] text-end">{{
+              formatNumber(invoiceData?.total_amount || 0)
+            }}</span>
+            <span class="whitespace-nowrap">تومان</span>
+          </div>
 
-    <div class="totals w-full">
-      <div class="totals-inner">
-        <div class="total items-center">
-          <span> تومان</span>
-          <span>{{ formatNumber(invoiceData?.hourly_rate || 0) }}</span>
-          <span>:نرخ ساعتی</span>
-          <Icon size="20" name="fluent:clock-bill-32-regular"></Icon>
-        </div>
-        <div class="total items-center">
-          <span> تومان</span>
-          <span>{{ formatNumber(invoiceData?.total_amount || 0) }}</span>
-          <span>:مجموع</span>
-          <Icon size="22" name="material-symbols:money-bag-outline-rounded"></Icon>
-        </div>
-        <div class="total items-center">
-          <span> تومان</span>
-          <span>{{
-            formatNumber(invoiceData?.discounted_total_amount || 0)
-          }}</span>
-          <span>:مجموع با تخفیف</span>
-          <Icon size="20" name="streamline:discount-percent-coupon"></Icon>
+          <!-- ردیف سوم -->
+          <div class="total flex items-center gap-2">
+            <Icon size="20" name="streamline:discount-percent-coupon" />
+            <span dir="ltr"  class="min-w-[9rem] text-end whitespace-nowrap"
+              >:مجموع با تخفیف</span
+            >
+            <span class="min-w-[6rem] text-end">{{
+              formatNumber(invoiceData?.discounted_total_amount || 0)
+            }}</span>
+            <span class="whitespace-nowrap">تومان</span>
+          </div>
         </div>
       </div>
     </div>
-</div>
   </div>
 </template>
 
@@ -205,14 +216,13 @@ async function applyDiscount() {
 <style scoped>
 .totals {
   width: 100%;
-  direction: rtl; /* متن‌ها راست‌چین */
   text-align: right; /* محتوا راست‌چین */
   display: flex;
-  justify-content: flex-start; /* دیو بیاد سمت چپ */
+  justify-content: flex-end; /* دیو بیاد سمت چپ */
 }
 
 .totals-inner {
-  display: inline-block;
+  display: grid;
 }
 
 .total {
