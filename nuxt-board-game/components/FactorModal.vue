@@ -199,9 +199,9 @@ async function printInvoice() {
         </head>
         <body>
           <div class="header">
-            <div><strong>شماره میز:</strong> ${props.form.session.table_number}</div>
-            <div><strong>تاریخ شروع:</strong> ${formatDate(props.form.session.start_date)}</div>
-            <div><strong>زمان شروع:</strong> ${props.form.session.start_time}</div>
+            <div><strong>شماره میز:</strong> ${toPersianDigits(props.form.session.table_number)}</div>
+            <div><strong>تاریخ شروع:</strong> ${toPersianDigits(props.form.session.start_date)}</div>
+            <div><strong>زمان شروع:</strong> ${toPersianDigits(props.form.session.start_time)}</div>
           </div>
           <table>
             <thead>
@@ -258,17 +258,13 @@ async function printInvoice() {
 function formatNumber(value: number) {
   const numStr = Math.floor(value).toString()
   const parts = numStr.split(/(?=(?:\d{3})+(?!\d))/)
-  return toPersianDigits(parts.join('،'))
+  return toPersianDigits(parts.join(','))
 }
 
-function formatTime(dateTimeStr: string) {
-  if (!dateTimeStr) return '-'
-  const date = new Date(dateTimeStr)
-  return date.toLocaleTimeString('fa-IR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  })
+function formatTime(dateTimeStr: string): string {
+  const toPersianDigits = (str: string) => str.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[parseInt(d)])
+  const str = dateTimeStr[11]+ dateTimeStr[12] + ":" + dateTimeStr[14] + dateTimeStr[15] 
+  return toPersianDigits(str)
 }
 
 function toPersianDigits(num: number | string) {
