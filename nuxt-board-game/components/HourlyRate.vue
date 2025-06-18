@@ -1,5 +1,5 @@
 <template>
-  <el-card class="pl-4" style="border-radius: 30px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
+  <el-card class="pl-4 !w-full" style="border-radius: 30px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
     <div class="flex flex-col gap-2">
       <!-- Title -->
       <div class="flex items-center gap-2 text-gray-600">

@@ -105,24 +105,16 @@ export const useRevenueChart = () => {
           }
         }),
         datasets: [
+          
           {
             label: 'درآمد کل',
-            data: reports.map(item => item.total_amount || 0),
-            fill: false,
-            borderColor: '#4072EE',
-            tension: 0.4,
-            pointBackgroundColor: '#fff',
-            pointBorderColor: '#4072EE',
-            pointRadius: 5,
-            pointHoverRadius: 5,
-          },
-          {
-            label: 'درآمد با تخفیف',
             data: reports.map(item => item.total_amount_discounted || 0),
             fill: false,
-            borderColor: '#E5E9F2',
+            borderColor: '#22A896',
             tension: 0.4,
-            pointRadius: 5,    
+            pointBackgroundColor: '#fff',
+            pointBorderColor: '#00A896',
+            pointRadius: 5,
             pointHoverRadius: 5,
           },
         ],
@@ -151,6 +143,7 @@ export const useRevenueChart = () => {
 
   const chartOptions = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
         display: true,

@@ -11,7 +11,7 @@
     </div>
           <RevenueChart />
         </el-card>
-        <div class="w-1/3 pt-4">
+        <div class=" pt-4">
           <hourly-rate />
         </div>
       </div>
@@ -33,4 +33,4 @@ import PopularItems from '@/components/PopularItems.vue'
   direction: rtl;
 }
 </style>
-/style>
+

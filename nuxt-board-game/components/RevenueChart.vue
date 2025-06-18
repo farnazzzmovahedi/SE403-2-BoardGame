@@ -1,6 +1,6 @@
 <template>
     <!-- Total Revenue -->
-    <div class="z-10 flex justify-between text-lg font-semibold text-gray-700">
+    <div class="z-10 px-8 flex justify-between text-lg font-semibold text-gray-700">
       <!-- Right: Date Picker and Period Type -->
       <div class="flex gap-1">
         <DatePicker
@@ -10,7 +10,7 @@
           color="primary"
           locale="fa,en"
           placeholder="تاریخ را انتخاب کنید"
-          class="!rounded-xl text-[#606266] !h-10 w-full pl-3 transition-colors duration-200 hover:bg-gray-50 border border-[#DCDFE6] focus:outline-none focus:ring-2 focus:ring-primary/20"
+          class="!rounded-xl text-[#606266] !h-10 w-full pl-3  transition-colors duration-200 hover:bg-gray-50 border border-[#DCDFE6] focus:outline-none focus:ring-2 focus:ring-primary/20"
           @update:model-value="handleDateChange"
           shortcut
           modal
@@ -30,15 +30,14 @@
       </div>
 
       <!-- Left: Total Revenue Text -->
-      <div class="text-right">
-        مجموع : {{ Math.round(totalRevenue).toLocaleString('fa-IR').replace(',', '') }} تومان
-        <br>
-        مجموع با تخفیف : {{ Math.round(totalRevenueDiscounted).toLocaleString('fa-IR').replace(',', '') }} تومان
+      <div class="text-right flex gap-2 items-center justify-center">
+      <Icon name="streamline:money-cash-coins-stack-accounting-billing-payment-stack-cash-coins-currency-money-finance" size="20"></Icon>
+        مجموع درآمد :  {{ Math.round(totalRevenueDiscounted).toLocaleString('fa-IR').replace(',', '') }} تومان
       </div>
     </div>
 
     <!-- Chart -->
-    <div class="relative w-full h-[450px] pb-6 flex items-center justify-center">
+    <div class="relative !w-full h-[450px] pb-6 flex items-center justify-center">
       <Line v-if="chartData" :data="chartData" :options="chartOptions" />
       <div v-else-if="loading" class="text-gray-500">در حال بارگذاری...</div>
     </div>
