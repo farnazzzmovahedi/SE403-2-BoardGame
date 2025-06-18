@@ -5,6 +5,7 @@
     width="80%"
     :close-on-click-modal="true"
     direction="rtl"
+    class="!px-16"
   >
     <FactorContent
       :form="form"
