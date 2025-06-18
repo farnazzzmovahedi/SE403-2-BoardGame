@@ -9,6 +9,7 @@ export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
   devtools: { enabled: true },
   modules: [
+    '@pinia/nuxt',
     "@nuxt/icon",
     "@nuxtjs/tailwindcss",
     "@element-plus/nuxt",
@@ -17,6 +18,7 @@ export default defineNuxtConfig({
   ],
   css: [
     "~/assets/css/main.css",
+    "~/assets/css/notifications.css",
     "element-plus/theme-chalk/index.css", // Element Plus default theme
     "element-plus/theme-chalk/dark/css-vars.css", // Element Plus dark theme]
   ],
