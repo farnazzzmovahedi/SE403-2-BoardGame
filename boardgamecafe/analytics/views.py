@@ -93,15 +93,21 @@ class InvoiceReportAPIView(APIView):
         ),
         responses={
             200: openapi.Response(
-                description="لیست گزارش‌ها",
+                description="لیست گزارش‌ها و مجموع کل",
                 examples={
-                    "application/json": [
-                        {
-                            "label": "1403/01/04 - 1403/01/10",
-                            "total_amount": 2500000.0,
-                            "total_amount_discounted": 2000000.0
+                    "application/json": {
+                        "reports": [
+                            {
+                                "label": "1403/01/04 - 1403/01/10",
+                                "total_amount": 2500000.0,
+                                "total_amount_discounted": 2000000.0
+                            }
+                        ],
+                        "grand_total": {
+                            "total_amount": 10000000.0,
+                            "total_amount_discounted": 8000000.0
                         }
-                    ]
+                    }
                 }
             ),
             400: openapi.Response(description="خطای ورودی نامعتبر")
@@ -121,6 +127,15 @@ class InvoiceReportAPIView(APIView):
             assert period in ["weekly", "monthly", "yearly"]
         except Exception:
             return Response({"error": "ورودی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # محاسبه مجموع کل برای بازه
+        grand_total = Invoice.objects.filter(
+            session__start_time__gte=start_date,
+            session__start_time__lte=end_date
+        ).aggregate(
+            total=Sum('total_amount'),
+            total_discounted=Sum('total_amount_discounted')
+        )
 
         result = []
 
@@ -217,4 +232,13 @@ class InvoiceReportAPIView(APIView):
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
 
-        return Response(result, status=status.HTTP_200_OK)
+        # ساختار پاسخ با اضافه کردن مجموع کل
+        response_data = {
+            "reports": result,
+            "grand_total": {
+                "total_amount": float(grand_total['total'] or 0),
+                "total_amount_discounted": float(grand_total['total_discounted'] or 0)
+            }
+        }
+
+        return Response(response_data, status=status.HTTP_200_OK)
