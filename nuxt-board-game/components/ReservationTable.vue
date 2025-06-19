@@ -16,13 +16,42 @@
       :row-class-name="getRowClassName"
       :row-style="{ height: '60px' }"
     >
-      <el-table-column prop="table_number" label="شماره میز" />
+      <el-table-column prop=table_number label="شماره میز" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.table_number) }}</span>
+                </div>
+              </template>
+      </el-table-column>
       <el-table-column prop="customer_name" label="نام مشتری" />
-      <el-table-column prop="customer_phone" label="شماره تماس" />
-      <el-table-column prop="number_of_people" label="تعداد نفرات" />
-      <el-table-column prop="start_date" label="تاریخ شروع" />
-      <el-table-column prop="start_clock" label="ساعت شروع" />
-      
+      <el-table-column prop="customer_phone" label="شماره تماس" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.customer_phone) }}</span>
+                </div>
+              </template>
+      </el-table-column>
+      <el-table-column prop="number_of_people" label="تعداد نفرات" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.number_of_people) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
+      <el-table-column prop="start_date" label="تاریخ شروع" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.start_date) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
+      <el-table-column prop="start_clock" label="ساعت شروع" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.start_clock) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
       <el-table-column label="بازی‌ها" width="200">
         <template #default="{ row }">
           <el-popover

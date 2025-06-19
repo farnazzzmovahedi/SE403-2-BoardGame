@@ -22,31 +22,37 @@
       v-loading="loading"
       :row-class-name="getRowClassName"
     >
-      <el-table-column prop="table_number" label="شماره میز" />
+      <el-table-column prop=table_number label="شماره میز" >
+      <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.table_number) }}</span>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="تاریخ شروع">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span>{{ row.start_date }} </span>
+            <span>{{ toPersianDigits(row.start_date) }} </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="زمان شروع">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span> {{ row.start_time }}</span>
+            <span> {{ toPersianDigits(row.start_time) }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="زمان پایان">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span> {{ row.end_time }}</span>
+            <span> {{ toPersianDigits(row.end_time) }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="تعداد مشتریان">
         <template #default="{ row }">
-          {{ row.customers_num }}
+          {{ toPersianDigits(row.customers_num) }}
         </template>
       </el-table-column>
 
@@ -59,7 +65,7 @@
           >
             <template #reference>
               <el-tag type="info" class="cursor-pointer">
-                {{ row.games?.length || 0 }} بازی
+                {{ toPersianDigits(row.games?.length || 0) }} بازی
               </el-tag>
             </template>
             <div class="games-popover">
