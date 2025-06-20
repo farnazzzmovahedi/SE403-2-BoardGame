@@ -25,7 +25,7 @@
               <el-option
                 v-for="reservation in reservations"
                 :key="reservation.reservation_id"
-                :label="`${reservation.customer_name} - میز ${reservation.table_number} (${reservation.number_of_people} نفر)`"
+                :label="`${reservation.customer_name} - میز ${toPersianDigits(reservation.table_number)} (${toPersianDigits(reservation.number_of_people)} نفر)`"
                 :value="reservation"
                 class="text-gray-900"
               />
@@ -77,7 +77,7 @@
                       'text-red-700': item.count - item.in_use === 0,
                     }"
                   >
-                    موجودی: {{ item.count - item.in_use }} از {{ item.count }}
+                    موجودی: {{ toPersianDigits(item.count - item.in_use) }} از {{ toPersianDigits(item.count) }}
                   </span>
                 </div>
               </template>
@@ -148,7 +148,7 @@
               <el-option
                 v-for="table in tables"
                 :key="table.table_id"
-                :label="`میز ${table.table_number}`"
+                :label="`میز ${toPersianDigits(table.table_number)}`"
                 :value="table.table_id"
               />
             </el-select>

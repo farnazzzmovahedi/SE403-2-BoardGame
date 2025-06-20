@@ -41,7 +41,7 @@
               {{ item.game_name }}
             </h3>
             <p class="text-xs text-gray-400">
-              {{ item.usage_count }} بار بازی شده
+              {{ toPersianDigits(item.usage_count) }} بار بازی شده
             </p>
           </div>
         </NuxtLink>
