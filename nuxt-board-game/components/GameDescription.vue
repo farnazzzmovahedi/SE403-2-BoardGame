@@ -47,11 +47,11 @@
       <div class="grid sm:grid-cols-3 gap-2 text-gray-500 p-14">
         <div class="flex items-center gap-2">
           <Icon name="material-symbols:group" class="text-gray-600 w-5 h-5" />
-          <span>{{ max_players }}-{{ min_players }} نفره</span>
+          <span>{{ toPersianDigits(max_players) }}-{{ toPersianDigits(min_players) }} نفره</span>
         </div>
         <div class="flex items-center gap-2">
           <Icon name="material-symbols:alarm" class="text-gray-600 w-5 h-5" />
-          <span>{{ duration }} دقیقه </span>
+          <span>{{ toPersianDigits(duration) }} دقیقه </span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -86,13 +86,13 @@
             <button @click="decrease" class="px-2 py-1 bg-gray-100 rounded">
               -
             </button>
-            <span class="px-4">{{ editableCount }}</span>
+            <span class="px-4">{{ toPersianDigits(editableCount) }}</span>
             <button @click="increase" class="px-2 py-1 bg-gray-100 rounded">
               +
             </button>
           </template>
           <template v-else>
-            <span> {{ in_stock }} از {{ count }}</span>
+            <span> {{ toPersianDigits(in_stock) }} از {{ toPersianDigits(count) }}</span>
           </template>
         </div>
 

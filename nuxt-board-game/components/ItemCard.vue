@@ -30,11 +30,11 @@
       >
         <div class="flex items-center gap-1 whitespace-nowrap">
           <Icon name="material-symbols:group" class="text-gray-500 w-5 h-5" />
-          <span>{{ players }} نفر</span>
+          <span>{{ toPersianDigits(players[0]) }} تا {{ toPersianDigits(players[2]) }} نفر</span>
         </div>
         <div class="flex items-center gap-1 whitespace-nowrap">
           <Icon name="material-symbols:alarm" class="text-gray-500 w-5 h-5" />
-          <span>{{ duration }} ساعت</span>
+          <span>{{ toPersianDigits(duration) }} ساعت</span>
         </div>
       </div>
 
