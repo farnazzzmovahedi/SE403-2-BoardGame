@@ -28,7 +28,7 @@
           <el-option
             v-for="table in tableList"
             :key="table.table_id"
-            :label="`میز ${table.table_number} - ظرفیت ${table.capacity}`"
+            :label="`میز ${toPersianDigits(table.table_number)} - ظرفیت ${toPersianDigits(table.capacity)}`"
             :value="table.table_id"
           />
         </el-select>
@@ -62,6 +62,7 @@
 <script setup>
 import { ref } from "vue";
 import { useTable } from "@/composables/useTable";
+import { toPersianDigits } from '~/composables/usePersianText';
 
 const {
   tableList,
