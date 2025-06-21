@@ -9,7 +9,7 @@
         <div class="font-semibold text-2xl text[#000000C2]">
           به بوردینو خوش آمدید
         </div>
-        <div class="font-light text-grayText">ایمیل و رمز خود را وارد کنید</div>
+        <div class="font-light text-grayText">نام کاربری و رمز خود را وارد کنید</div>
       </div>
     </div>
 
@@ -22,10 +22,10 @@
         class="w-full"
       >
         <el-form-item
-          label="ایمیل"
+          label="نام کاربری"
           prop="username"
           :rules="[
-            { required: true, message: 'ایمیل را وارد کنید', trigger: 'blur' },
+            { required: true, message: 'نام کاربری را وارد کنید', trigger: 'blur' },
           ]"
         >
           <el-input
