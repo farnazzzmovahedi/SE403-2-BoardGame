@@ -46,7 +46,7 @@
               <el-option
                 v-for="n in 30"
                 :key="n"
-                :label="n + ' نفر'"
+                :label="toPersianDigits(n) + ' نفر'"
                 :value="n"
               />
             </el-select>
@@ -179,14 +179,14 @@
               <!-- قسمت بالا: شماره و ظرفیت با خط جداکننده وسط -->
               <div class="flex justify-between items-center mb-2">
                 <div class="flex-1 flex justify-center items-center gap-1">
-                  <span>میز {{ table.table_number }}</span>
+                  <span>میز {{ toPersianDigits(table.table_number) }}</span>
                 </div>
 
                 <!-- خط عمودی -->
                 <div class="w-px h-5 bg-gray-300"></div>
 
                 <div class="flex-1 flex justify-center items-center gap-1">
-                  <span>{{ table.capacity }} نفر</span>
+                  <span>{{ toPersianDigits(table.capacity) }} نفر</span>
                 </div>
               </div>
 
@@ -237,7 +237,7 @@
                     'text-red-700': game.count - game.in_use === 0,
                   }"
                 >
-                  موجودی: {{ game.count - game.in_use }} از {{ game.count }}
+                  موجودی: {{ toPersianDigits(game.count - game.in_use) }} از {{ toPersianDigits(game.count) }}
                 </span>
               </div>
             </div>
@@ -261,6 +261,7 @@ import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
+import { toPersianDigits } from "~/composables/usePersianText";
 import type {
   TableInfo,
   GameItemResponse,

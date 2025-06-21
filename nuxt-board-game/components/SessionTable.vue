@@ -47,7 +47,7 @@
       <el-table-column label="زمان پایان">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span> {{ (row.end_time) }}</span>
+            <span> {{ row.end_time ? toPersianDigits(row.end_time) : "-" }}</span>
           </div>
         </template>
       </el-table-column>
