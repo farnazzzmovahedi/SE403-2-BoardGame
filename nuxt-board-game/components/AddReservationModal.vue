@@ -42,7 +42,7 @@
               <el-option
                 v-for="n in 30"
                 :key="n"
-                :label="n + ' نفر'"
+                :label="toPersianDigits(n) + ' نفر'"
                 :value="n"
               />
             </el-select>
@@ -189,6 +189,7 @@ import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
 import type { TableInfo, GameItemResponse } from "~/types/api";
+import { toPersianDigits } from "~/composables/usePersianText";
 
 const {
   addReservationForm,
