@@ -198,7 +198,7 @@ const pageTitles = {
   "/tables": "میزها",
   "/boardgames": "بازی‌ها",
   "/management": "مدیریت میزها",
-  "/ddw": "گزارش‌دهی و تحلیل",
+  "/stats": "گزارش‌دهی و تحلیل",
   "/settings": "تنظیمات",
   "/settings/memberManagement": "مدیریت اعضا و کافه",
 };
