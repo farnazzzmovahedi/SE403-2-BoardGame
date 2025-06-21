@@ -1,0 +1,47 @@
+.rtl-notification {
+  direction: rtl !important;
+  text-align: center !important;
+  position: fixed !important;
+  top: 20px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  min-width: 300px !important;
+  max-width: 500px !important;
+}
+
+.rtl-notification .el-notification__title {
+  font-weight: bold !important;
+  margin-bottom: 8px !important;
+  text-align: center !important;
+}
+
+.rtl-notification .el-notification__content {
+  margin: 0 !important;
+  line-height: 1.5 !important;
+  text-align: center !important;
+}
+
+.rtl-notification .el-notification__closeBtn {
+  left: 16px !important;
+  right: auto !important;
+}
+
+/* Override Element Plus default styles */
+.el-notification {
+  padding: 14px 26px 14px 13px !important;
+  width: auto !important;
+  min-width: 300px !important;
+  max-width: 500px !important;
+  box-sizing: border-box !important;
+  border-radius: 8px !important;
+  position: fixed !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background-color: var(--el-bg-color-overlay) !important;
+  box-shadow: var(--el-box-shadow-light) !important;
+  transition: opacity var(--el-transition-duration), transform var(--el-transition-duration), left var(--el-transition-duration), right var(--el-transition-duration), top 0.4s, bottom var(--el-transition-duration) !important;
+  overflow-wrap: break-word !important;
+  overflow: hidden !important;
+  z-index: 9999 !important;
+} 

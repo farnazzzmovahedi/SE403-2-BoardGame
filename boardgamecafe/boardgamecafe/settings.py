@@ -63,9 +63,12 @@ ASGI_APPLICATION = 'boardgamecafe.asgi.application'
 
 # Optional: In-memory channel layer for development
 CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels.layers.InMemoryChannelLayer'
-    }
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": ["redis://localhost:6379/0"],
+        },
+    },
 }
 
 CELERY_BROKER_URL = 'redis://localhost:6379/0'

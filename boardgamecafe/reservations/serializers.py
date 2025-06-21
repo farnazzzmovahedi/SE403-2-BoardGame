@@ -37,7 +37,8 @@ class SessionCreateSerializer(serializers.ModelSerializer):
         try:
             table = Table.objects.get(table_id=data['table_id'], cafe=cafe)
         except Table.DoesNotExist:
-            raise serializers.ValidationError({"table_id": f"Table with ID {data['table_id']} not found in cafe {cafe.name}"})
+            raise serializers.ValidationError(
+                {"table_id": f"Table with ID {data['table_id']} not found in cafe {cafe.name}"})
 
         try:
             start_datetime = datetime.combine(data['start_date'], data['start_time'])
@@ -52,7 +53,8 @@ class SessionCreateSerializer(serializers.ModelSerializer):
             try:
                 reservation = Reservation.objects.get(reservation_id=data['reservation_id'])
                 if reservation.end_time is not None and start_datetime > reservation.end_time:
-                    raise serializers.ValidationError({"start_time": "Session start time must be before reservation end time"})
+                    raise serializers.ValidationError(
+                        {"start_time": "Session start time must be before reservation end time"})
             except Reservation.DoesNotExist:
                 raise serializers.ValidationError({"reservation_id": "Reservation not found"})
 
@@ -237,7 +239,6 @@ class SessionDetailSerializer(serializers.ModelSerializer):
             return date2jalali(obj.start_time).strftime('%Y/%m/%d')
         return None
 
-
     def get_start_time(self, obj):
         return obj.start_time.strftime('%H:%M:%S') if obj.start_time else None
 
@@ -313,11 +314,13 @@ class SessionUpdateSerializer(serializers.Serializer):
                 except (ValueError, TypeError):
                     raise serializers.ValidationError({"customers": f"Customer ID at index {i} must be an integer"})
                 except SessionCustomer.DoesNotExist:
-                    raise serializers.ValidationError({"customers": f"Customer with ID {customer_id} not found in this session"})
+                    raise serializers.ValidationError(
+                        {"customers": f"Customer with ID {customer_id} not found in this session"})
             else:
                 # افزودن مشتری جدید
                 if not customer_data.get('join_time'):
-                    raise serializers.ValidationError({"customers": f"Customer at index {i} must have a 'join_time' field for new customers"})
+                    raise serializers.ValidationError(
+                        {"customers": f"Customer at index {i} must have a 'join_time' field for new customers"})
 
             # Parse join_time
             join_time = customer_data.get('join_time')
@@ -329,9 +332,11 @@ class SessionUpdateSerializer(serializers.Serializer):
                             join_time = timezone.make_aware(join_time)
                     customer_data['join_time'] = join_time
                     if join_time < session.start_time:
-                        raise serializers.ValidationError({"customers": f"Customer {i}'s join time cannot be before session start time"})
+                        raise serializers.ValidationError(
+                            {"customers": f"Customer {i}'s join time cannot be before session start time"})
                 except ValueError:
-                    raise serializers.ValidationError({"customers": f"Invalid join_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
+                    raise serializers.ValidationError({
+                                                          "customers": f"Invalid join_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
 
             # Parse leave_time
             leave_time = customer_data.get('leave_time')
@@ -343,15 +348,18 @@ class SessionUpdateSerializer(serializers.Serializer):
                             leave_time = timezone.make_aware(leave_time)
                     customer_data['leave_time'] = leave_time
                     if leave_time < (join_time or session.start_time):
-                        raise serializers.ValidationError({"customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
+                        raise serializers.ValidationError({
+                                                              "customers": f"Customer {i}'s leave time cannot be before join time or session start time"})
                 except ValueError:
-                    raise serializers.ValidationError({"customers": f"Invalid leave_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
+                    raise serializers.ValidationError({
+                                                          "customers": f"Invalid leave_time format for customer {i}. Expected ISO 8601 format (e.g., '2025-05-22T14:00:00Z')"})
 
         games = data.get('games', [])
         for game_id in games:
             try:
                 cafe_game = CafeGame.objects.get(cafe_game_id=game_id, cafe=cafe)
-                if cafe_game.in_use >= cafe_game.count and not SessionGame.objects.filter(session=session, cafe_game=cafe_game).exists():
+                if cafe_game.in_use >= cafe_game.count and not SessionGame.objects.filter(session=session,
+                                                                                          cafe_game=cafe_game).exists():
                     raise serializers.ValidationError({"games": f"Game {cafe_game.game.name} is not available"})
             except CafeGame.DoesNotExist:
                 raise serializers.ValidationError({"games": f"Game with ID {game_id} not found in your cafe"})
@@ -373,7 +381,7 @@ class SessionUpdateSerializer(serializers.Serializer):
             session.end_time = self.validated_data['end_time']
             session.save()
             table = session.table
-            if Reservation.objects.filter(table=table, status= ReservationStatus.objects.get(name="رزرو شده")).exists():
+            if Reservation.objects.filter(table=table, status=ReservationStatus.objects.get(name="رزرو شده")).exists():
                 table.status = TableStatus.objects.get(name="رزرو شده")
             else:
                 table.status = TableStatus.objects.get(name="در دسترس")
@@ -397,14 +405,16 @@ class SessionUpdateSerializer(serializers.Serializer):
             if customer_id:
                 # ویرایش مشتری موجود
                 customer = SessionCustomer.objects.get(customer_id=customer_id, session=session)
-                customer.name = customer_data.get('name', customer.name) or f"مشتری {SessionCustomer.objects.filter(session=session).count()}"
+                customer.name = customer_data.get('name',
+                                                  customer.name) or f"مشتری {SessionCustomer.objects.filter(session=session).count()}"
                 customer.join_time = customer_data.get('join_time', customer.join_time)
                 customer.leave_time = customer_data.get('leave_time', customer.leave_time)
             else:
                 # افزودن مشتری جدید
                 customer = SessionCustomer.objects.create(
                     session=session,
-                    name=customer_data.get('name') or f"مشتری {SessionCustomer.objects.filter(session=session).count()+1}",
+                    name=customer_data.get(
+                        'name') or f"مشتری {SessionCustomer.objects.filter(session=session).count() + 1}",
                     join_time=customer_data.get('join_time'),
                     leave_time=customer_data.get('leave_time')
                 )
@@ -534,7 +544,8 @@ class ReservationSerializer(serializers.ModelSerializer):
             try:
                 data['status'] = ReservationStatus.objects.get(name=status_name)
             except ReservationStatus.DoesNotExist:
-                raise serializers.ValidationError({'status': 'وضعیت نامعتبر است. مقادیر مجاز رزرو شده یا تکمیل شده هستند.'})
+                raise serializers.ValidationError(
+                    {'status': 'وضعیت نامعتبر است. مقادیر مجاز رزرو شده یا تکمیل شده هستند.'})
 
         return data
 
@@ -587,6 +598,11 @@ class ReservationSerializer(serializers.ModelSerializer):
         instance.table = new_table
         instance.customer_name = validated_data.get('customer_name', instance.customer_name)
         instance.customer_phone = validated_data.get('customer_phone', instance.customer_phone)
+
+        # Reset alert_sent if start_time is changed
+        if 'start_time' in validated_data and validated_data['start_time'] != instance.start_time:
+            instance.alert_sent = False
+
         instance.start_time = validated_data.get('start_time', instance.start_time)
         instance.end_time = validated_data.get('end_time', instance.end_time)
         instance.number_of_people = validated_data.get('number_of_people', instance.number_of_people)
