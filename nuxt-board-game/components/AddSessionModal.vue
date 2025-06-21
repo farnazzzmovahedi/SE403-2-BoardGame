@@ -26,7 +26,7 @@
                 v-for="reservation in reservations"
                 :key="reservation.reservation_id"
                 :label="`${reservation.customer_name} - میز ${toPersianDigits(reservation.table_number)} (${toPersianDigits(reservation.number_of_people)} نفر)`"
-                :value="reservation"
+                :value="reservation.reservation_id"
                 class="text-gray-900"
               />
             </el-select>
@@ -313,7 +313,11 @@ const fetchReservations = async () => {
   reservations.value = data.value ?? [];
 };
 
-const handleReservationSelect = (reservation: ReservationListItem | null) => {
+const handleReservationSelect = (reservationId: number | null) => {
+  const reservation = reservationId
+    ? reservations.value.find(r => r.reservation_id === reservationId)
+    : null;
+
   if (reservation) {
     const selectedTable = tables.value.find(
       (t) => t.table_number === reservation.table_number
