@@ -13,7 +13,7 @@ class Invoice(models.Model):
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     total_amount_discounted = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    hourly_rate = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    hourly_rate = models.FloatField(default=0)
 
     def __str__(self):
         return f"Invoice {self.invoice_id} for session {self.session.session_id}"

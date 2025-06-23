@@ -4,13 +4,6 @@ from django.db import models
 
 
 class CustomUserManager(UserManager):
-    def create_user(self, username, email, password=None, **extra_fields):
-        if not email:
-            raise ValueError('ایمیل باید وارد شود.')
-        if self.filter(email=email).exists():
-            raise ValueError('این ایمیل قبلاً استفاده شده است.')
-        return super().create_user(username, email, password, **extra_fields)
-
     def create_superuser(self, username, email, password=None, **extra_fields):
         if not email:
             raise ValueError('ایمیل باید وارد شود.')
