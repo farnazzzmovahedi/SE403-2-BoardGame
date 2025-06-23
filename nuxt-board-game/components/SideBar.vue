@@ -99,7 +99,7 @@
         <el-menu-item
           class="flex flex-row items-center gap-5 transition-all duration-200 ease-in-out"
           :class="isCollapse ? 'justify-center' : 'justify-start'"
-          route="/report"
+          route="/stats"
           index="4"
         >
           <Icon size="22" name="simple-icons:googleanalytics" class="flex-shrink-0" />
@@ -147,7 +147,7 @@ const activeIndex = computed(() => {
   if (path.startsWith("/tables")) return "1";
   if (path.startsWith("/management")) return "2";
   if (path.startsWith("/boardgames")) return "3";
-  if (path.startsWith("/report")) return "4";
+  if (path.startsWith("/stats")) return "4";
   if (path.startsWith("/settings")) return "5";
 
   return "1";

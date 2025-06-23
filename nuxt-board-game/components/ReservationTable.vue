@@ -16,13 +16,42 @@
       :row-class-name="getRowClassName"
       :row-style="{ height: '60px' }"
     >
-      <el-table-column prop="table_number" label="شماره میز" />
+      <el-table-column prop=table_number label="شماره میز" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.table_number) }}</span>
+                </div>
+              </template>
+      </el-table-column>
       <el-table-column prop="customer_name" label="نام مشتری" />
-      <el-table-column prop="customer_phone" label="شماره تماس" />
-      <el-table-column prop="number_of_people" label="تعداد نفرات" />
-      <el-table-column prop="start_date" label="تاریخ شروع" />
-      <el-table-column prop="start_clock" label="ساعت شروع" />
-      
+      <el-table-column prop="customer_phone" label="شماره تماس" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.customer_phone) }}</span>
+                </div>
+              </template>
+      </el-table-column>
+      <el-table-column prop="number_of_people" label="تعداد نفرات" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.number_of_people) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
+      <el-table-column prop="start_date" label="تاریخ شروع" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.start_date) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
+      <el-table-column prop="start_clock" label="ساعت شروع" >
+            <template #default="{ row }">
+                <div class="flex flex-col">
+                  <span> {{ toPersianDigits(row.start_clock) }}</span>
+                </div>
+              </template>
+      </el-table-column>      
       <el-table-column label="بازی‌ها" width="200">
         <template #default="{ row }">
           <el-popover
@@ -105,57 +134,28 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { useFetch } from "#app";
 import type { ReservationInfo } from "~/types/api";
-
-const reservations = ref<ReservationInfo[]>([]);
-const loading = ref(false);
+import { useReservation } from "~/composables/useReservation";
+import { useAuth } from "~/composables/useAuth";
 
 const { accessToken } = useAuth();
 const config = useRuntimeConfig();
 const apiBase = config.public.apiBase;
 
-const sortReservations = (reservations: ReservationInfo[]) => {
-  return [...reservations].sort((a, b) => {
-    // اگر هر دو تکمیل شده باشند، بر اساس زمان مرتب کن
-    if (a.status === "تکمیل شده" && b.status === "تکمیل شده") {
-      const dateA = new Date(`${a.start_date}T${a.start_clock}`);
-      const dateB = new Date(`${b.start_date}T${b.start_clock}`);
-      return dateB.getTime() - dateA.getTime();
-    }
-    // اگر یکی تکمیل شده و دیگری نه، تکمیل شده را به آخر ببر
-    return a.status === "تکمیل شده" ? 1 : -1;
-  });
-};
-
-const fetchReservations = async () => {
-  loading.value = true;
-
-  const token = accessToken.value || localStorage.getItem("accessToken");
-  const { data, error } = await useFetch<ReservationInfo[]>(
-    `${apiBase}reservations/`,
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  if (error.value) {
-    ElMessage.error("خطا در دریافت اطلاعات رزروها");
-    loading.value = false;
-    return;
-  }
-
-  if (data.value) {
-    reservations.value = sortReservations(data.value);
-  }
-
-  loading.value = false;
-};
+const {
+  addReservationForm,
+  showAddReservationModal,
+  isEditMode,
+  editingReservationId,
+  openAddReservationModal,
+  submitReservation,
+  completeTheReservation,
+  loading,
+  reservations,
+  fetchReservations,
+} = useReservation();
 
 onMounted(() => {
   fetchReservations();
@@ -191,20 +191,7 @@ const handleDelete = async (id: number) => {
 
 const handleEdit = (row: ReservationInfo) => {
   // مقداردهی فرم بر اساس ردیف انتخاب‌شده
-  addReservationForm.value = {
-    table_number: row.table_number,
-    customer_name: row.customer_name,
-    customer_phone: row.customer_phone,
-    number_of_people: row.number_of_people,
-    start_date: row.start_date,
-    start_clock: row.start_clock,
-    end_date: row.end_date,
-    end_clock: row.end_clock,
-    status: row.status,
-    created_date: row.created_date,
-    created_clock: row.created_clock,
-    cafe_game_id: row.cafe_game_id
-  };
+  addReservationForm.value = { ...row };
 
   // فعال کردن حالت ویرایش و ذخیره آیدی
   isEditMode.value = true;
@@ -219,21 +206,14 @@ const handleComplete = (row: ReservationInfo) => {
   completeTheReservation(row);
 };
 
-import { useReservation } from "~/composables/useReservation";
-
-const {
-  addReservationForm,
-  showAddReservationModal,
-  isEditMode,
-  editingReservationId,
-  openAddReservationModal,
-  closeAddReservationModal,
-  submitReservation,
-  completeTheReservation,
-} = useReservation();
-
 const getRowClassName = ({ row }: { row: ReservationInfo }) => {
   return row.status === "تکمیل شده" ? "success-row" : "";
+};
+
+const toPersianDigits = (num: number | string) => {
+  if (num === null || num === undefined) return "";
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  return String(num).replace(/[0-9]/g, (w) => persianDigits[parseInt(w)]);
 };
 </script>
 

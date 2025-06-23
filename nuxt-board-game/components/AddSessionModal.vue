@@ -25,8 +25,8 @@
               <el-option
                 v-for="reservation in reservations"
                 :key="reservation.reservation_id"
-                :label="`${reservation.customer_name} - میز ${reservation.table_number} (${reservation.number_of_people} نفر)`"
-                :value="reservation"
+                :label="`${reservation.customer_name} - میز ${toPersianDigits(reservation.table_number)} (${toPersianDigits(reservation.number_of_people)} نفر)`"
+                :value="reservation.reservation_id"
                 class="text-gray-900"
               />
             </el-select>
@@ -46,7 +46,7 @@
               <el-option
                 v-for="n in 30"
                 :key="n"
-                :label="n + ' نفر'"
+                :label="toPersianDigits(n) + ' نفر'"
                 :value="n"
               />
             </el-select>
@@ -77,7 +77,7 @@
                       'text-red-700': item.count - item.in_use === 0,
                     }"
                   >
-                    موجودی: {{ item.count - item.in_use }} از {{ item.count }}
+                    موجودی: {{ toPersianDigits(item.count - item.in_use) }} از {{ toPersianDigits(item.count) }}
                   </span>
                 </div>
               </template>
@@ -148,7 +148,7 @@
               <el-option
                 v-for="table in tables"
                 :key="table.table_id"
-                :label="`میز ${table.table_number}`"
+                :label="`میز ${toPersianDigits(table.table_number)}`"
                 :value="table.table_id"
               />
             </el-select>
@@ -179,14 +179,14 @@
               <!-- قسمت بالا: شماره و ظرفیت با خط جداکننده وسط -->
               <div class="flex justify-between items-center mb-2">
                 <div class="flex-1 flex justify-center items-center gap-1">
-                  <span>میز {{ table.table_number }}</span>
+                  <span>میز {{ toPersianDigits(table.table_number) }}</span>
                 </div>
 
                 <!-- خط عمودی -->
                 <div class="w-px h-5 bg-gray-300"></div>
 
                 <div class="flex-1 flex justify-center items-center gap-1">
-                  <span>{{ table.capacity }} نفر</span>
+                  <span>{{ toPersianDigits(table.capacity) }} نفر</span>
                 </div>
               </div>
 
@@ -237,7 +237,7 @@
                     'text-red-700': game.count - game.in_use === 0,
                   }"
                 >
-                  موجودی: {{ game.count - game.in_use }} از {{ game.count }}
+                  موجودی: {{ toPersianDigits(game.count - game.in_use) }} از {{ toPersianDigits(game.count) }}
                 </span>
               </div>
             </div>
@@ -261,6 +261,7 @@ import { useSession } from "~/composables/useSession";
 import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
+import { toPersianDigits } from "~/composables/usePersianText";
 import type {
   TableInfo,
   GameItemResponse,
@@ -312,7 +313,11 @@ const fetchReservations = async () => {
   reservations.value = data.value ?? [];
 };
 
-const handleReservationSelect = (reservation: ReservationListItem | null) => {
+const handleReservationSelect = (reservationId: number | null) => {
+  const reservation = reservationId
+    ? reservations.value.find(r => r.reservation_id === reservationId)
+    : null;
+
   if (reservation) {
     const selectedTable = tables.value.find(
       (t) => t.table_number === reservation.table_number

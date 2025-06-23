@@ -24,6 +24,7 @@ interface Reservation {
   created_clock: string;
 }
 
+const reservations = ref<Reservation[]>([]);
 const showAddReservationModal = ref(false);
 const tableList = ref<TableInfo[]>([]);
 const isEditMode = ref(false);
@@ -68,6 +69,24 @@ export function useReservation() {
     };
   };
 
+  const fetchReservations = async () => {
+    loading.value = true;
+    const token = accessToken.value || localStorage.getItem("accessToken");
+
+    const { data, error } = await useFetch(`${apiBase}reservations/`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (error.value) {
+      ElMessage.error("خطا در دریافت لیست رزروها");
+    } else {
+      reservations.value = data.value as Reservation[];
+    }
+    loading.value = false;
+  };
+
   const completeTheReservation = async (row: ReservationInfo) => {
     const token = accessToken.value || localStorage.getItem("accessToken");
 
@@ -103,7 +122,10 @@ export function useReservation() {
       ElMessage.error("خطا در تکمیل رزرو");
     } else {
       ElMessage.success("رزرو با موفقیت تکمیل شد");
+      await fetchReservations();
     }
+    isEditMode.value = false;
+    loading.value = false;
   };
 
   const openAddReservationModal = () => {
@@ -184,6 +206,7 @@ export function useReservation() {
         isEditMode.value ? "رزرو با موفقیت ویرایش شد" : "رزرو با موفقیت ثبت شد"
       );
       closeAddReservationModal();
+      await fetchReservations();
     }
     isEditMode.value = false;
     loading.value = false;
@@ -220,6 +243,8 @@ export function useReservation() {
     setTables,
     completeTheReservation,
     upcomingReservations,
-    fetchTableReservations
+    fetchTableReservations,
+    reservations,
+    fetchReservations
   };
 }

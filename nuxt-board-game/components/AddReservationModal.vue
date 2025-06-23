@@ -42,7 +42,7 @@
               <el-option
                 v-for="n in 30"
                 :key="n"
-                :label="n + ' نفر'"
+                :label="toPersianDigits(n) + ' نفر'"
                 :value="n"
               />
             </el-select>
@@ -101,7 +101,7 @@
               <el-option
                 v-for="table in tables"
                 :key="table.table_id"
-                :label="`میز ${table.table_number}`"
+                :label="`میز ${toPersianDigits(table.table_number)}`"
                 :value="table.table_number"
               />
             </el-select>
@@ -149,14 +149,14 @@
             <!-- قسمت بالا: شماره و ظرفیت با خط جداکننده وسط -->
             <div class="flex justify-between items-center mb-2">
               <div class="flex-1 flex justify-center items-center gap-1">
-                <span>میز {{ table.table_number }}</span>
+                <span>میز {{ toPersianDigits(table.table_number) }}</span>
               </div>
 
               <!-- خط عمودی -->
               <div class="w-px h-5 bg-gray-300"></div>
 
               <div class="flex-1 flex justify-center items-center gap-1">
-                <span>{{ table.capacity }} نفر</span>
+                <span>{{ toPersianDigits(table.capacity) }} نفر</span>
               </div>
             </div>
 
@@ -189,6 +189,7 @@ import { useAuth } from "~/composables/useAuth";
 import { useFetch } from "#app";
 import { ElMessage } from "element-plus";
 import type { TableInfo, GameItemResponse } from "~/types/api";
+import { toPersianDigits } from "~/composables/usePersianText";
 
 const {
   addReservationForm,

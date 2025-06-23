@@ -16,13 +16,13 @@
         class="text-lg transition-all duration-300 group-hover:opacity-0"
         :class="textColor"
       >
-        میز شماره {{ table.table_number }}
+        میز شماره {{ toPersianDigits(table.table_number) }}
       </span>
       <span
         class="absolute text-2xl opacity-0 left-3 top-2 transition-all duration-300 group-hover:opacity-100"
         :class="textColor"
       >
-        {{ table.table_number }}
+        {{ toPersianDigits(table.table_number) }}
       </span>
     </div>
 
@@ -35,7 +35,7 @@
         class="transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 w-full px-5"
       >
         <p class="text-sm mb-2 text-center bg-black/20 py-2 px-3 rounded-md">
-          {{ elapsedTimeString }}
+          {{ toPersianDigits(elapsedTimeString) }}
         </p>
 
         <div class="relative">
@@ -70,8 +70,8 @@
         </div>
 
         <p class="text-sm text-center bg-black/20 py-2 px-3 rounded-md">
-          مشتریان: {{ sessionData[0].customers_num }} از
-          {{ table.capacity }} نفر
+          مشتریان: {{ toPersianDigits(sessionData[0].customers_num) }} از
+          {{ toPersianDigits(table.capacity) }} نفر
         </p>
       </div>
       <div
@@ -79,7 +79,7 @@
         class="transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 w-full px-5"
       >
         <p class="text-sm text-center bg-black/20 py-2 px-3 rounded-md">
-          ظرفیت میز: {{ table.capacity }} نفره
+          ظرفیت میز: {{ toPersianDigits(table.capacity) }} نفره
         </p>
       </div>
     </div>
@@ -108,7 +108,7 @@
         name="iconoir:warning-triangle-solid"
       ></Icon>
       <span class="text-xs font-normal text-gray-500">
-        رزرو ساعت {{ tableReservation.start_clock }}
+        رزرو ساعت {{ toPersianDigits(tableReservation.start_clock) }}
       </span>
     </div>
   </div>

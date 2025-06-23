@@ -22,31 +22,38 @@
       v-loading="loading"
       :row-class-name="getRowClassName"
     >
-      <el-table-column prop="table_number" label="شماره میز" />
+      <el-table-column prop="table_number" label="شماره میز">
+      <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.table_number) }}</span>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="تاریخ شروع">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span>{{ row.start_date }} </span>
+            <span>{{ toPersianDigits(row.start_date) }} </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="زمان شروع">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span> {{ row.start_time }}</span>
+            <span> {{ toPersianDigits(row.start_time) }}
+            </span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="زمان پایان">
         <template #default="{ row }">
           <div class="flex flex-col">
-            <span> {{ row.end_time }}</span>
+            <span> {{ row.end_time ? toPersianDigits(row.end_time) : "-" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="تعداد مشتریان">
         <template #default="{ row }">
-          {{ row.customers_num }}
+          {{ toPersianDigits(row.customers_num) }}
         </template>
       </el-table-column>
 
@@ -59,7 +66,7 @@
           >
             <template #reference>
               <el-tag type="info" class="cursor-pointer">
-                {{ row.games?.length || 0 }} بازی
+                {{ toPersianDigits(row.games?.length || 0) }} بازی
               </el-tag>
             </template>
             <div class="games-popover">
@@ -89,7 +96,7 @@
               v-if="!row.end_time"
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="success"
-              @click="handleComplete(row)"
+              @click="handleComplete(row)" :loading="loading"
             >
               <Icon size="27" name="material-symbols:check-rounded" />
             </el-button>
@@ -98,6 +105,7 @@
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="warning"
               @click="openFactorModal(row)"
+              :loading="loading"
             >
               <Icon size="20" name="material-symbols:receipt-long-rounded" />
             </el-button>
@@ -105,6 +113,7 @@
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="primary"
               @click="handleEdit(row)"
+              :loading="loading"
             >
               <Icon size="20" name="material-symbols:ink-pen-rounded" />
             </el-button>
@@ -112,6 +121,7 @@
               class="!rounded-full !w-10 !h-10 !p-0 !min-w-0 flex items-center justify-center"
               type="danger"
               @click="handleDelete(row.session_id)"
+              :loading="loading"
             >
               <Icon size="18" name="material-symbols:delete" />
             </el-button>
