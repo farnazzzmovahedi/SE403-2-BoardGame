@@ -1,4 +1,4 @@
-# permissions.py
+# cafe/permissions.py
 from rest_framework.permissions import BasePermission
 from reservations.models import Session
 from users.models import User

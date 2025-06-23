@@ -22,18 +22,17 @@ def send_upcoming_reservation_alerts():
 
     for reservation in upcoming_reservations:
         logger.info(
-            f"ALARM: Reservation {reservation.reservation_id} for table {reservation.table_id} starts at {reservation.start_time}"
+            f"ALARM: Reservation {reservation.reservation_id} for table {reservation.table.table_number} starts at {reservation.start_time}"
         )
         message = {
-            "type": "reservation.alert",
-            "table_id": reservation.table_id,
+            "type": "reservation_alert",
             "reservation_id": reservation.reservation_id,
+            "table_number": reservation.table.table_number,
             "customer_name": reservation.customer_name,
             "start_time": reservation.start_time.isoformat(),
-            "message": f"Reservation for Table {reservation.table_id} starts in 30 minutes.",
         }
         async_to_sync(channel_layer.group_send)(
-            f"table_{reservation.table_id}",
+            "notifications",
             {
                 "type": "send_alert",
                 "message": message

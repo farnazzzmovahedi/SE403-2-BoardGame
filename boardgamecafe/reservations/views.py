@@ -1,4 +1,6 @@
 # reservations/view.py
+from datetime import timedelta
+
 from django.utils import timezone
 from drf_yasg import openapi
 from drf_yasg.utils import swagger_auto_schema
@@ -434,7 +436,7 @@ class SessionViewSet(viewsets.ViewSet):
 
         # Update table status
         table = session.table
-        current_time = timezone.now()
+        current_time = timezone.now() + timedelta(hours=3, minutes=30)
         active_reservations = Reservation.objects.filter(
             table=table,
             start_time__lte=current_time,
@@ -462,7 +464,7 @@ class ReservationViewSet(viewsets.ViewSet):
         if not user.cafe:
             return Response({"error": "User is not associated with any cafe"}, status=status.HTTP_400_BAD_REQUEST)
 
-        now = timezone.now()
+        now = timezone.now() + timedelta(hours=3, minutes=30)
         reservations = Reservation.objects.filter(
             table__cafe=user.cafe,
             start_time__gte=now.date()  # include today and future
