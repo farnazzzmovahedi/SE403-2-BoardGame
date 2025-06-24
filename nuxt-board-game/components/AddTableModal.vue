@@ -40,7 +40,7 @@
         <template #prefix>
         <Icon size="18" name="ic:round-people-alt"></Icon>
         </template>
-          <el-option v-for="n in 30" :key="n" :label="n + ' نفر'" :value="n" />
+          <el-option v-for="n in 30" :key="n" :label="toPersianDigits(n) + ' نفر'" :value="n" />
         </el-select>
 
         <!-- دکمه‌ها -->
@@ -66,6 +66,7 @@
 
 <script setup>
 import { useTable } from "@/composables/useTable";
+import { toPersianDigits } from "~/composables/usePersianText";
 
 const {
   isModalOpen,

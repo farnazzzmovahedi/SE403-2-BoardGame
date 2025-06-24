@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row gap-8 h-[41rem] pt-3">
+  <div class="flex flex-row gap-8 h-[45rem] pt-3">
     <!-- Game Image Container -->
     <div
       class="relative w-64 h-full flex items-center justify-center overflow-hidden"
@@ -7,17 +7,15 @@
       <div class="absolute bg-[#6DB7B275] w-[85%] h-full rounded-[80px]"></div>
       <div class="relative z-10">
         <img
-          src="@/assets/images/wingspan.png"
+          :src="image ? image : defaultImg"
           alt="Boardgame box"
-          class="h-[90%] w-auto max-w-100 object-contain"
+          class="h-[90%] w-auto max-w-100 object-contain rounded-2xl"
         />
       </div>
     </div>
 
     <!-- Description Container -->
-    <div
-      class="flex-1 bg-white rounded-[80px] shadow-lg space-y-4 overflow-y-auto"
-    >
+    <div class="flex-1 bg-white rounded-[80px] shadow-lg space-y-4">
       <!-- Title and Rating -->
       <div
         class="flex items-center justify-between text-2xl text-gray-500 font-semibold p-14"
@@ -31,20 +29,29 @@
 
       <hr class="border-2 border-ghostWhite" />
 
-      <!-- Description -->
-      <p class="text-gray-500 leading-relaxed p-14">
-        {{ description }}
-      </p>
+      <div class="items-start flex flex-col gap-3 p-2">
+        <div v-if="is_ai_description"
+          class="flex-row flex items-center ml-5 gap-2 px-3 py-1 rounded-full text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-500 w-fit"
+        >
+          <!-- آیکون به عنوان SVG یا NuxtIcon -->
+          <Icon size="18" name="ph:open-ai-logo"></Icon>
+          <span>تولید شده با هوش  مصنوعی</span>
+        </div>
+        <!-- Description -->
+        <p class="text-gray-500 leading-relaxed p-14 overflow-y-auto h-44">
+          {{ description }}
+        </p>
+      </div>
 
       <!-- Game Info -->
       <div class="grid sm:grid-cols-3 gap-2 text-gray-500 p-14">
         <div class="flex items-center gap-2">
           <Icon name="material-symbols:group" class="text-gray-600 w-5 h-5" />
-          <span>{{ max_players }}-{{ min_players }} نفره</span>
+          <span>{{ toPersianDigits(max_players) }}-{{ toPersianDigits(min_players) }} نفره</span>
         </div>
         <div class="flex items-center gap-2">
           <Icon name="material-symbols:alarm" class="text-gray-600 w-5 h-5" />
-          <span>{{ duration }} دقیقه </span>
+          <span>{{ toPersianDigits(duration) }} دقیقه </span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -53,12 +60,18 @@
         </div>
 
         <div class="flex items-center gap-2">
-  <Icon name="material-symbols:swords-rounded" class="text-gray-600 w-5 h-5" />
-  <span>
-    {{ translatedDomains.length ? translatedDomains.join(', ') : 'بدون دسته‌بندی' }}
-  </span>
-</div>
-
+          <Icon
+            name="material-symbols:swords-rounded"
+            class="text-gray-600 w-5 h-5"
+          />
+          <span>
+            {{
+              translatedDomains.length
+                ? translatedDomains.join(", ")
+                : "بدون دسته‌بندی"
+            }}
+          </span>
+        </div>
       </div>
 
       <hr class="border-2 border-ghostWhite" />
@@ -70,20 +83,16 @@
           <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
           <span>تعداد نسخه موجود:</span>
           <template v-if="isEditing">
-            <button
-              @click="decrease"
-              class="px-2 py-1 bg-gray-100 rounded"
-
-            >
+            <button @click="decrease" class="px-2 py-1 bg-gray-100 rounded">
               -
             </button>
-            <span class="px-4">{{ editableCount }}</span>
+            <span class="px-4">{{ toPersianDigits(editableCount) }}</span>
             <button @click="increase" class="px-2 py-1 bg-gray-100 rounded">
               +
             </button>
           </template>
           <template v-else>
-            <span> {{ in_stock }} از {{ count }}</span>
+            <span> {{ toPersianDigits(in_stock) }} از {{ toPersianDigits(count) }}</span>
           </template>
         </div>
 
@@ -120,6 +129,7 @@
 <script setup>
 import { ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import defaultImg from "@/assets/images/default_img.png";
 
 const emit = defineEmits(["delete", "save"]);
 
@@ -136,6 +146,7 @@ const props = defineProps({
   image: String,
   domains: Array,
   in_stock: Number,
+  is_ai_description: Boolean
 });
 
 const isEditing = ref(false);
@@ -159,14 +170,15 @@ const saveChanges = () => {
   }
 
   if (editableCount.value < props.in_use) {
-    ElMessage.warning(`تعداد نمی‌تواند کمتر از نسخه‌های در حال استفاده (${props.in_use}) باشد.`);
+    ElMessage.warning(
+      `تعداد نمی‌تواند کمتر از نسخه‌های در حال استفاده (${props.in_use}) باشد.`
+    );
     return;
   }
 
   emit("save", editableCount.value);
   isEditing.value = false;
 };
-
 
 const increase = () => {
   editableCount.value++;
@@ -189,31 +201,31 @@ const domainTranslations = {
   "Party Games": "مهمانی",
   "Strategy Games": "استراتژیک",
   "Thematic Games": "موضوعی",
-  "Wargames": "جنگی"
+  Wargames: "جنگی",
 };
 
 const complexityTranslations = {
   easy: "آسان",
   medium: "متوسط",
-  hard: "سخت"
+  hard: "سخت",
 };
 
 const difficultyIconMap = {
   easy: "material-symbols:sentiment-satisfied",
   medium: "material-symbols:sentiment-neutral",
-  hard: "material-symbols:sentiment-dissatisfied"
+  hard: "material-symbols:sentiment-dissatisfied",
 };
 
 const translatedDomains = computed(() =>
   props.domains?.map((d) => domainTranslations[d] || d)
 );
 
-const translatedDifficulty = computed(() =>
-  complexityTranslations[props.difficulty] || props.difficulty
+const translatedDifficulty = computed(
+  () => complexityTranslations[props.difficulty] || props.difficulty
 );
 
-const difficultyIcon = computed(() =>
-  difficultyIconMap[props.difficulty] || "material-symbols:sentiment-neutral"
+const difficultyIcon = computed(
+  () =>
+    difficultyIconMap[props.difficulty] || "material-symbols:sentiment-neutral"
 );
-
 </script>

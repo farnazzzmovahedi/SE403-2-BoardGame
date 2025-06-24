@@ -11,6 +11,7 @@ import type {
   UpdateSessionRequest,
   SessionCustomer
 } from "~/types/api";
+import { toPersianDigits } from "./usePersianText";
 
 const showAddSessionModal = ref(false);
 const showEditSessionModal = ref(false);
@@ -219,8 +220,21 @@ export function useSession() {
     const sessionDetail = await fetchSessionDetail(sessionId);
   
     if (sessionDetail) {
-      console.log("Session detail received:", sessionDetail);
-      
+      // Convert default customer names to Persian
+      const processedCustomers = sessionDetail.customers.map(customer => {
+        if (customer.name) {
+          const match = customer.name.match(/^مشتری (\d+)$/);
+          if (match) {
+            const number = match[1];
+            return {
+              ...customer,
+              name: `مشتری ${toPersianDigits(number)}`
+            };
+          }
+        }
+        return customer;
+      });
+
       // Extract game IDs from the game objects if games is an array of objects
       let gameIds: number[] = [];
       
@@ -244,7 +258,7 @@ export function useSession() {
       console.log("Customers:", sessionDetail.customers);
       
       editSessionForm.value = {
-        customers: [...sessionDetail.customers],
+        customers: processedCustomers,
         games: gameIds
       };
       
@@ -296,11 +310,11 @@ export function useSession() {
     });
     
     const newCustomer: SessionCustomer = {
-      name: "",
+      name: `مشتری ${toPersianDigits(editSessionForm.value.customers.length + 1)}`,
       join_time: joinTime,
       leave_time: null
     };
-    
+  
     editSessionForm.value.customers.push(newCustomer);
   };
 

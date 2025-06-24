@@ -24,6 +24,7 @@
         ref="formRef"
         label-position="top"
         class="w-full"
+        @submit.prevent="handleSubmit"
       >
         <el-form-item
           label="ایمیل"
@@ -38,6 +39,9 @@
             class="w-full h-10"
             :style="{ '--el-input-border-radius': '0.7rem' }"
             dir="ltr"
+            type="email"
+            autocomplete="email"
+            name="email"
           />
         </el-form-item>
 

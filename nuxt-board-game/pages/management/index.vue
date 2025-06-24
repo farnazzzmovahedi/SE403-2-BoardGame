@@ -35,10 +35,37 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { useRoute } from 'vue-router';
+import { onMounted } from 'vue';
+
+const route = useRoute();
 import SessionTable from '~/components/SessionTable.vue';
 import ReservationTable from '~/components/ReservationTable.vue';
 import {useManagement} from '~/composables/useManagement';
-const {activeTab} = useManagement();
+import {useSession} from '~/composables/useSession';
+
+const {
+  openEditSessionModal
+} = useSession();
+const {activeTab, setActiveTab} = useManagement();
+
+// تابعی که می‌خواهید با شماره میز فراخوانی شود
+const openEditSession = (currentTableNumber) => {
+  if (currentTableNumber) {
+    console.log(`در حال بارگذاری اطلاعات برای میز شماره: ${currentTableNumber}`);
+    // در اینجا می‌توانید API کال بزنید یا هر عملیات دیگری انجام دهید
+  }
+};
+
+onMounted(() => {
+  // دسترسی به شماره میز هنگام بارگذاری کامپوننت
+
+  const querySessionId = route.query.session;
+  if (querySessionId) {
+    setActiveTab("sessions")
+    openEditSessionModal(querySessionId)
+  }
+});
+
 
 </script>

@@ -10,13 +10,13 @@
       <div class="session-info mb-6 p-4 bg-gray-50 rounded-lg">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <strong>شماره میز:</strong> {{ currentSessionDetail.table_number }}
+            <strong>شماره میز:</strong> {{ toPersianDigits(currentSessionDetail.table_number) }}
           </div>
           <div>
-            <strong>تاریخ شروع:</strong> {{ currentSessionDetail.start_date }}
+            <strong>تاریخ شروع:</strong> {{ toPersianDigits(currentSessionDetail.start_date) }}
           </div>
           <div>
-            <strong>زمان شروع:</strong> {{ currentSessionDetail.start_time }}
+            <strong>زمان شروع:</strong> {{ toPersianDigits(currentSessionDetail.start_time) }}
           </div>
         </div>
       </div>
@@ -51,7 +51,7 @@
               <div class="flex justify-between">
                 <span>{{ item.name || item.game }}</span>
                 <span class="text-gray-400"
-                  >{{ item.count - item.in_use }} موجود</span
+                  >{{ toPersianDigits(item.count - item.in_use) }} موجود</span
                 >
               </div>
             </template>
@@ -76,13 +76,13 @@
           </el-table-column>
           <el-table-column label="زمان ورود" min-width="180">
             <template #default="{ row }">
-              {{ formatDateTime(row.join_time) }}
+              {{ toPersianDigits(row.join_time) }}
             </template>
           </el-table-column>
           <el-table-column label="زمان خروج" min-width="180">
             <template #default="{ row }">
               <div v-if="row.leave_time">
-                {{ formatDateTime(row.leave_time) }}
+                {{ toPersianDigits(row.leave_time) }}
                 <el-button
                   type="text"
                   class="mr-2"
@@ -101,17 +101,7 @@
               </el-button>
             </template>
           </el-table-column>
-          <el-table-column label="عملیات" width="100">
-            <template #default="{ row }">
-              <el-button
-                type="danger"
-                size="small"
-                @click="removeCustomer(row.customer_id)"
-              >
-                <Icon name="material-symbols:delete" />
-              </el-button>
-            </template>
-          </el-table-column>
+
         </el-table>
       </div>
     </div>

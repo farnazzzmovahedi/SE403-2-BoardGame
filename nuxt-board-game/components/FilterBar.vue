@@ -1,8 +1,8 @@
 <template>
   <div
-    class="pt-10 h-auto flex flex-col items-center bg-white px-10 relative z-10 overflow-y-visible overflow-x-visible rounded-3xl"
+    class="pt-10 h-[calc(100vh-300px)] flex flex-col items-center bg-white px-10 relative z-10 overflow-y-scroll rounded-3xl"
   >
-    <el-form class="h-screen" label-position="top">
+    <el-form class="w-full  " label-position="top">
       <el-form-item label="سطح دشواری">
         <el-select
           multiple
@@ -178,7 +178,7 @@
           </el-form-item>
         </div>
       </el-form-item>
-      <div class="flex justify-center items-center px-5 mt-10">
+      <div class="flex justify-center items-center px-5 mt-10 mb-10">
         <el-button class="flex-1" type="primary" @click="applyFilters"
           >اعمال</el-button
         >
