@@ -23,7 +23,7 @@ definePageMeta({
 
 // Logout on mount
 const { logout } = useAuth();
-onMounted(() => {
+onBeforeMount(() => {
   logout();
 });
 

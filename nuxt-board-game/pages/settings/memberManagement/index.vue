@@ -10,7 +10,7 @@
       v-model="showEditModal"
       :show-close="false"
       width="500px"
-      class="edit-modal"
+      class="edit-modal !bg-transparent !shadow-none"
       :modal-class="'bg-black/50'"
     >
       <EmployeeForm
@@ -101,24 +101,7 @@ const handleMemberDeleted = (deletedId) => {
 </script>
 
 <style scoped>
-.edit-modal :deep(.el-dialog) {
-  border-radius: 30px !important;
-  overflow: hidden !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  box-shadow: 0 0 0 0 transparent !important;
-}
 
-.edit-modal :deep(.el-dialog__header) {
-  display: none;
-}
 
-.edit-modal :deep(.el-dialog__body) {
-  padding: 0;
-}
-
-.edit-modal :deep(.el-overlay) {
-  background: rgba(0, 0, 0, 0.5) !important;
-}
 </style>
 

@@ -12,8 +12,12 @@
           <el-upload
             class="upload-demo !rounded-3xl"
             drag
-            action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
-            multiple
+            :auto-upload="false"
+            :show-file-list="true"
+            :limit="1"
+            :file-list="fileList"
+            :on-change="handleUploadChange"
+            :on-remove="handleUploadRemove"
           >
             <Icon
               class="text-[#A8ABB2]"
@@ -80,22 +84,22 @@
           class="!w-full"
           controls-position="right"
         >
-          <el-option label="آسان" value="easy" />
-          <el-option label="متوسط" value="medium" />
-          <el-option label="سخت" value="hard" />
+          <el-option label="آسان" value="آسان" />
+          <el-option label="متوسط" value="متوسط" />
+          <el-option label="سخت" value="سخت" />
           <template #prefix>
             <Icon
-              v-if="form.complexity_average == 'easy'"
+              v-if="form.complexity_average == 'آسان'"
               size="25"
               name="ri:emotion-laugh-fill"
             ></Icon>
             <Icon
-              v-if="form.complexity_average == 'medium'"
+              v-if="form.complexity_average == 'متوسط'"
               size="25"
               name="mdi:emoticon-neutral"
             ></Icon>
             <Icon
-              v-if="form.complexity_average == 'hard'"
+              v-if="form.complexity_average == 'سخت'"
               size="24"
               name="ion:sad"
             ></Icon>
@@ -106,7 +110,6 @@
 
     <!-- چپ -->
     <div class="flex-[1.8] bg-white p-6 rounded-[2.5rem] shadow-md mr-14">
-
       <div class="flex gap-9">
         <!-- تعداد بازیکنان -->
         <el-form-item label="حداقل بازیکن">
@@ -177,7 +180,6 @@
             </div>
           </template>
           <el-input-number v-model="count" :min="1" class="!w-96" />
-          
         </el-form-item>
       </div>
 
@@ -274,6 +276,9 @@ const {
   querySearchAsync,
   handleSelect,
   handleInput,
+  fileList, // <-- Add this
+  handleUploadChange,
+  handleUploadRemove,
 } = useAddGame();
 </script>
 
