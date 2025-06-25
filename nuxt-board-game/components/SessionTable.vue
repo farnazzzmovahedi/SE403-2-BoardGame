@@ -14,7 +14,14 @@
       :form="factorForm"
       @submit="submitFactor"
       />
+    <template v-if="!loading && sortedSessions.length === 0">
+      <div class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center mt-20">
+        <Icon size="100" class="text-primary" name="material-symbols:sad-tab" />
+        <h1 class="text-grayText">موردی یافت نشد</h1>
+      </div>
+    </template>
     <el-table
+      v-else
       border
       class="rounded-3xl !w-full"
       :data="sortedSessions"
