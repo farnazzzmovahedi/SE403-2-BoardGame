@@ -12,10 +12,10 @@ if os.getenv("DJANGO_ENV") != "production":
 AVALAI_OPENAI_API_KEY = os.getenv("AVALAI_OPENAI_API_KEY")
 from decouple import config
 
-BUCKET_NAME = config('BUCKET_NAME')
-AWS_ENDPOINT_URL = config('AWS_ENDPOINT_URL')
-AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID')
-AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY')
+BUCKET_NAME = os.getenv("BUCKET_NAME")
+AWS_ENDPOINT_URL = os.getenv("AWS_ENDPOINT_URL")
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -119,7 +119,7 @@ WSGI_APPLICATION = 'boardgamecafe.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': BASE_DIR / 'database/db.sqlite3',
     }
 }
 
