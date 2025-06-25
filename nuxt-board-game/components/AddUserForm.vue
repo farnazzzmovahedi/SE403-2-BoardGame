@@ -141,7 +141,7 @@ const form = ref<NewEmployeeRequest>({
 });
 const loading = ref(false);
 
-// Validation rules
+// Validation rules for form fields
 const rules = ref({
   username: [
     {
@@ -207,7 +207,7 @@ const rules = ref({
   ],
 });
 
-// Form submission to API
+// Submit form data to API
 const submitForm = async () => {
   const token = accessToken.value || localStorage.getItem("accessToken");
 
@@ -225,44 +225,63 @@ const submitForm = async () => {
         });
 
         if (response.error.value) {
-          throw response.error.value;
-        }
-        ElMessage.success("کارمند با موفقیت ثبت شد");
-        
-        // Emit the new member data
-        emit('memberAdded', {
-          id: Date.now(), // Temporary ID until API is ready
-          first_name: form.value.first_name,
-          last_name: form.value.last_name,
-          email: form.value.email,
-        });
+          let errorMessage = "خطا در ثبت کارمند";
+          const errorData = response.error.value.data;
+          console.error("Error response from server:", errorData);
 
-        // Reset form
-        form.value = {
-          username: "",
-          email: "",
-          password: "",
-          password_confirm: "",
-          first_name: "",
-          last_name: "",
-        };
-        formRef.value.resetFields();
-      } catch (error) {
-        console.log("Submit error:", error);
-        let errorMessage = "خطا در ثبت کارمند";
-        if (error.data?.value) {
-          const errors = error.data.value;
-          if (errors.email) errorMessage = `ایمیل: ${errors.email[0]}`;
-          else if (errors.username) errorMessage = `نام کاربری: ${errors.username[0]}`;
-          else if (errors.password) errorMessage = `رمز عبور: ${errors.password[0]}`;
-          else if (errors.password_confirm)
-            errorMessage = `تکرار رمز عبور: ${errors.password_confirm[0]}`;
-          else if (errors.detail) errorMessage = errors.detail;
-          else if (errors.non_field_errors) errorMessage = errors.non_field_errors[0];
+          if (errorData) {
+            if (typeof errorData === "string") {
+              errorMessage = errorData;
+            } else if (errorData.detail) {
+              errorMessage = errorData.detail;
+            } else if (errorData.non_field_errors) {
+              errorMessage = errorData.non_field_errors.join("، ");
+            } else if (typeof errorData === "object") {
+              if (errorData.email) {
+                errorMessage = `ایمیل: ${errorData.email.join("، ")}`;
+              } else if (errorData.username) {
+                errorMessage = `نام کاربری: ${errorData.username.join("، ")}`;
+              } else if (errorData.password) {
+                errorMessage = `رمز عبور: ${errorData.password.join("، ")}`;
+              } else if (errorData.password_confirm) {
+                errorMessage = `تکرار رمز عبور: ${errorData.password_confirm.join("، ")}`;
+              } else if (errorData.first_name) {
+                errorMessage = `نام: ${errorData.first_name.join("، ")}`;
+              } else if (errorData.last_name) {
+                errorMessage = `نام خانوادگی: ${errorData.last_name.join("، ")}`;
+              } else {
+                errorMessage = Object.entries(errorData)
+                  .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join("، ") : value}`)
+                  .join("؛ ");
+              }
+            }
+          }
+          ElMessage.error(errorMessage);
         } else {
-          errorMessage = error.message || "خطا ناشناخته";
+          ElMessage.success("کارمند با موفقیت ثبت شد");
+          
+          // Emit the new member data
+          emit('memberAdded', {
+            id: response.data.value?.id || Date.now(), // Use API-provided ID if available
+            first_name: form.value.first_name,
+            last_name: form.value.last_name,
+            email: form.value.email,
+          });
+
+          // Reset form
+          form.value = {
+            username: "",
+            email: "",
+            password: "",
+            password_confirm: "",
+            first_name: "",
+            last_name: "",
+          };
+          formRef.value.resetFields();
         }
-        ElMessage.error(errorMessage);
+      } catch (error) {
+        console.error("Unexpected error:", error);
+        ElMessage.error("خطای ناگهانی در ثبت کارمند");
       } finally {
         loading.value = false;
       }
@@ -292,4 +311,4 @@ const submitForm = async () => {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-</style> 
+</style>

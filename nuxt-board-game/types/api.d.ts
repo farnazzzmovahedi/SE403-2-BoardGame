@@ -40,6 +40,7 @@ export type Boardgame = {
   domains: string[];
   description: string;
   image_url: string;
+  image_file: File | null;
 };
 
 export type GameItemResponse = {
