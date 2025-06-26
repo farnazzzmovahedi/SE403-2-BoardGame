@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row gap-8 h-[45rem] pt-3">
+  <div class="flex flex-row gap-8 h-[40rem]">
     <!-- Game Image Container -->
     <div
       class="relative w-64 h-full flex items-center justify-center overflow-hidden"
@@ -18,7 +18,7 @@
     <div class="flex-1 bg-white rounded-[80px] shadow-lg space-y-4">
       <!-- Title and Rating -->
       <div
-        class="flex items-center justify-between text-2xl text-gray-500 font-semibold p-14"
+        class="flex items-center justify-between text-2xl text-gray-500 font-semibold p-11"
       >
         <h1>{{ title }}</h1>
         <div class="flex items-center justify-between text-gray-400">
@@ -29,7 +29,7 @@
 
       <hr class="border-2 border-ghostWhite" />
 
-      <div class="items-start flex flex-col gap-3 p-2">
+      <div class="items-start flex flex-col gap-3">
         <div v-if="is_ai_description"
           class="flex-row flex items-center ml-5 gap-2 px-3 py-1 rounded-full text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-500 w-fit"
         >
@@ -79,7 +79,7 @@
       <!-- Stock Info and Buttons -->
       <div class="flex justify-between items-center p-14 pt-0">
         <!-- Stock Display -->
-        <div class="flex items-center text-gray-600 gap-2">
+        <div class="flex items-center text-gray-600 gap-2 pb-5">
           <Icon name="material-symbols:inventory-2" class="w-5 h-5" />
           <span>تعداد نسخه موجود:</span>
           <template v-if="isEditing">
