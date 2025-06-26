@@ -11,6 +11,7 @@
         <slot></slot>
       </div>
     </div>
+    <NotificationCenter />
   </div>
 </template>
 
