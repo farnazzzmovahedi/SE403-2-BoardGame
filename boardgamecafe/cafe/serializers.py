@@ -1,6 +1,7 @@
 # cafe/serializers.py
 import ast
 import json
+import os
 
 from openai import OpenAI
 
@@ -48,7 +49,7 @@ class CafeGameSerializer(serializers.ModelSerializer):
                 try:
                     client = OpenAI(
                         base_url="https://ai.liara.ir/api/v1/685d4fefd83a919cb2b0882c",
-                        api_key="<LIARA_API_KEY>",
+                        api_key=settings.LIARA_API_KEY,
                         default_headers={
                             "x-teamid": "685a63c1455b1dc4714a3197"
                         }
@@ -57,15 +58,14 @@ class CafeGameSerializer(serializers.ModelSerializer):
                     completion = client.chat.completions.create(
                         model="openai/gpt-4o-mini",
                         messages=[
-                            {
-                                "role": "user",
-                                "content": prompt
-                            }
-                        ]
+                            {"role": "system", "content": "شما یک فرد علاقه‌مند به بازی‌های رومیزی هستید"},
+                            {"role": "user", "content": prompt},
+                        ],
                     )
                     return completion.choices[0].message.content
                 except Exception as e:
-                    return "توضیحی یافت نشد."
+                    return e.__str__()
+                    # return "توضیحی یافت نشد."
         return None
 
     def validate(self, data):

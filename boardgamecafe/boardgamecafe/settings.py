@@ -7,9 +7,9 @@ from dotenv import load_dotenv
 
 # Load .env only if not in production
 if os.getenv("DJANGO_ENV") != "production":
-    env_path = Path(__file__).resolve().parent.parent / '.env.txt'
+    env_path = Path(__file__).resolve().parent.parent / '.env'
     load_dotenv(dotenv_path=env_path)
-AVALAI_OPENAI_API_KEY = os.getenv("AVALAI_OPENAI_API_KEY")
+LIARA_API_KEY = os.getenv("LIARA_API_KEY")
 from decouple import config
 
 BUCKET_NAME = os.getenv("BUCKET_NAME")
