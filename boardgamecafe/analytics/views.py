@@ -124,6 +124,12 @@ class InvoiceReportAPIView(APIView):
         try:
             start_date = parse_datetime(start_date_str)
             end_date = parse_datetime(end_date_str)
+
+            if timezone.is_naive(start_date):
+                start_date = timezone.make_aware(start_date, timezone.get_default_timezone())
+            if timezone.is_naive(end_date):
+                end_date = timezone.make_aware(end_date, timezone.get_default_timezone())
+
             assert period in ["weekly", "monthly", "yearly"]
         except Exception:
             return Response({"error": "ورودی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)

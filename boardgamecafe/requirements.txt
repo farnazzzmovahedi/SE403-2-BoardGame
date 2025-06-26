@@ -11,6 +11,7 @@ django_jalali_date==2.0.0
 djangorestframework==3.16.0
 djangorestframework_simplejwt==5.5.0
 drf_yasg==1.21.10
+httptools==0.6.4
 numpy==2.3.0
 openai==1.86.0
 pandas==2.3.0
@@ -18,3 +19,6 @@ python-decouple==3.8
 python-dotenv==1.1.0
 python_dateutil==2.8.2
 s3transfer==0.13.0
+uvicorn==0.22.0
+websockets==8.1
+
