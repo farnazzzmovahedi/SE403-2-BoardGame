@@ -38,6 +38,8 @@
 import { ref, watch, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useAuth } from '@/composables/useAuth'
+import { useRuntimeConfig } from "#imports";
+
 
 const hourlyRate = ref(0)
 const editedRate = ref(0)
@@ -45,12 +47,14 @@ const isEditing = ref(false)
 const loading = ref(false)
 
 const { accessToken } = useAuth()
+const config = useRuntimeConfig();
+const apiBase = config.public.apiBase;
 
 async function fetchHourlyRate() {
   if (!accessToken.value) return
   loading.value = true
   try {
-    const res = await fetch('http://localhost:8000/api/me/', {
+    const res = await fetch(`${apiBase}me/`, {
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
         Accept: 'application/json',
