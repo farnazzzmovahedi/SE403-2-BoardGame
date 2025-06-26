@@ -47,15 +47,21 @@ class CafeGameSerializer(serializers.ModelSerializer):
                 prompt = f"در مورد بازی {obj.game.name} در حدود ۱۰۰ کلمه بنویس."
                 try:
                     client = OpenAI(
-                        api_key=settings.AVALAI_OPENAI_API_KEY,
-                        base_url="https://api.avalai.ir/v1",
+                        base_url="https://ai.liara.ir/api/v1/685d4fefd83a919cb2b0882c",
+                        api_key="<LIARA_API_KEY>",
+                        default_headers={
+                            "x-teamid": "685a63c1455b1dc4714a3197"
+                        }
                     )
+
                     completion = client.chat.completions.create(
-                        model="gpt-4.1-nano",
+                        model="openai/gpt-4o-mini",
                         messages=[
-                            {"role": "system", "content": "شما یک فرد علاقه‌مند به بازی‌های رومیزی هستید"},
-                            {"role": "user", "content": prompt},
-                        ],
+                            {
+                                "role": "user",
+                                "content": prompt
+                            }
+                        ]
                     )
                     return completion.choices[0].message.content
                 except Exception as e:
