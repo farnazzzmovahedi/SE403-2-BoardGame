@@ -1,8 +1,8 @@
 <template>  
     <div class="flex h-full w-full gap-5 mx-auto">
       <!-- Revenue Panel -->
-      <div class="w-3/4">
-        <el-card class="flex flex-col rounded-[40px] h-[83%] box-shadow-sm gap-40"
+      <div class="w-4/5">
+        <el-card class="flex flex-col rounded-[40px] h-[81%] box-shadow-sm gap-40"
           style=" border-radius: 40px; box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.04)">
             <!-- Header -->
     <div class="flex items-center gap-4 text-gray-600 m-3">

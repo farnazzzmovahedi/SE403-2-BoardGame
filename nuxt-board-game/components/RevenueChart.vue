@@ -37,7 +37,7 @@
     </div>
 
     <!-- Chart -->
-    <div class="relative !w-full h-[450px] pb-6 flex items-center justify-center">
+    <div class="relative !w-full h-[79%] flex-1 pb-5 pt-2 flex items-center justify-center min-h-[60%] ">
       <Line v-if="chartData" :data="chartData" :options="chartOptions" />
       <div v-else-if="loading" class="text-gray-500">در حال بارگذاری...</div>
     </div>
