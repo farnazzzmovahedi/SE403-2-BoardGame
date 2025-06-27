@@ -18,28 +18,7 @@
         :table="table"
         :table-id="table.table_id"
       />
-      </div>
-          <el-pagination
-          v-if="tableList.length !== 0"
-          background
-          layout="prev, pager, next"
-          :page-size="pageSize"
-          :total="tableList.length"
-          v-model:current-page="currentPage"
-          class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-50"
-          style="direction: ltr"
-        />
-      <div
-          class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center mt-20"
-          v-else
-        >
-          <Icon
-            size="100"
-            class="text-primary"
-            name="material-symbols:sad-tab"
-          />
-          <h1 class="text-grayText">موردی یافت نشد</h1>
-        </div>
+    </div>
     <div>
       <AddTableModal></AddTableModal>
       <DeleteTableModal></DeleteTableModal>
