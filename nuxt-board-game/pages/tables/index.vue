@@ -19,7 +19,7 @@
         :table-id="table.table_id"
       />
       </div>
-            <el-pagination
+          <el-pagination
           v-if="tableList.length !== 0"
           background
           layout="prev, pager, next"

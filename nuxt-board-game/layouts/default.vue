@@ -7,7 +7,7 @@
     </div>
     <div class="flex flex-col w-full gap-10">
       <NavBar></NavBar>
-      <div class="rounded-tl-[2.5rem] p-5 h-screen overflow-hidden">
+      <div class="rounded-tl-[2.5rem] p-5 h-screen overflow-auto">
         <slot></slot>
       </div>
     </div>
