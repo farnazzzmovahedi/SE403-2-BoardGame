@@ -68,8 +68,10 @@
                 :column="1"
                 placeholder="تاریخ را انتخاب کنید"
                 class="!rounded-xl border border-gray-300 text-[#606266] !h-10 w-full pl-3"
+                format="YYYY-MM-DD"
+
               >
-                <template #icon> </template>
+                <template #icon></template>
               </DatePicker>
 
               <!-- TimePicker -->
@@ -109,7 +111,10 @@
           <el-form-item>
             <template #label>
               <div class="flex items-center gap-2">
-                <Icon name="material-symbols-light:toys-and-games" class="w-4 h-4" />
+                <Icon
+                  name="material-symbols-light:toys-and-games"
+                  class="w-4 h-4"
+                />
                 <span>بازی</span>
               </div>
             </template>
@@ -165,7 +170,10 @@
 
             <!-- وضعیت میز -->
             <div class="flex items-center gap-1 mt-2">
-              <Icon name="iconamoon:information-circle-duotone" class="w-4 h-4" />
+              <Icon
+                name="iconamoon:information-circle-duotone"
+                class="w-4 h-4"
+              />
               <span>{{ table.status }}</span>
             </div>
           </div>
@@ -251,6 +259,7 @@ const fetchTables = async () => {
 onMounted(async () => {
   await Promise.all([fetchTables(), fetchGames()]);
   setTables(tables.value);
+  console.log(addReservationForm.value.start_date);
 });
 </script>
 
@@ -277,5 +286,4 @@ onMounted(async () => {
 .el-input__prefix {
   display: none;
 }
-
 </style>

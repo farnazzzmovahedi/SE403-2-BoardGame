@@ -131,10 +131,10 @@ export function useReservation() {
   const openAddReservationModal = () => {
     resetForm();
     showAddReservationModal.value = true;
-    console.log("dwa");
   };
 
   const closeAddReservationModal = () => {
+    resetForm();
     showAddReservationModal.value = false;
   };
 
@@ -180,7 +180,7 @@ export function useReservation() {
       customer_phone: addReservationForm.value.customer_phone,
       start_time: start_time_iso,
       number_of_people: addReservationForm.value.number_of_people,
-      cafe_game_id: addReservationForm.value.cafe_game_id
+      cafe_game_id: addReservationForm.value.cafe_game_id,
     };
 
     const url = isEditMode.value
@@ -205,7 +205,10 @@ export function useReservation() {
       ElMessage.success(
         isEditMode.value ? "رزرو با موفقیت ویرایش شد" : "رزرو با موفقیت ثبت شد"
       );
+        resetForm();
       closeAddReservationModal();
+      isEditMode.value = false;
+      loading.value = false;
       await fetchReservations();
     }
     isEditMode.value = false;
@@ -216,11 +219,14 @@ export function useReservation() {
     loading.value = true;
     const token = accessToken.value || localStorage.getItem("accessToken");
 
-    const { data, error } = await useFetch(`${apiBase}tables/${tableId}/reservations/upcoming/`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const { data, error } = await useFetch(
+      `${apiBase}tables/${tableId}/reservations/upcoming/`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
     if (error.value) {
       ElMessage.error("خطا در دریافت اطلاعات رزرو");
@@ -245,6 +251,6 @@ export function useReservation() {
     upcomingReservations,
     fetchTableReservations,
     reservations,
-    fetchReservations
+    fetchReservations,
   };
 }

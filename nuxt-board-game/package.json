@@ -18,6 +18,7 @@
     "@pinia/nuxt": "^0.11.0",
     "axios": "^1.9.0",
     "chart.js": "^4.5.0",
+    "jalaali-js": "^1.2.8",
     "moment-jalaali": "^0.10.4",
     "nuxt": "^3.16.1",
     "pinia": "^3.0.2",

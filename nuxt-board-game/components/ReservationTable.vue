@@ -8,7 +8,9 @@
     />
 
     <template v-if="!loading && reservations.length === 0">
-      <div class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center mt-20">
+      <div
+        class="font-extrabold text-3xl top-0 flex flex-col justify-center items-center mt-20"
+      >
         <Icon size="100" class="text-primary" name="material-symbols:sad-tab" />
         <h1 class="text-grayText">موردی یافت نشد</h1>
       </div>
@@ -23,58 +25,64 @@
       :row-class-name="getRowClassName"
       :row-style="{ height: '60px' }"
     >
-      <el-table-column prop=table_number label="شماره میز" >
-            <template #default="{ row }">
-                <div class="flex flex-col">
-                  <span> {{ toPersianDigits(row.table_number) }}</span>
-                </div>
-              </template>
+      <el-table-column prop="table_number" label="شماره میز">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.table_number) }}</span>
+          </div>
+        </template>
       </el-table-column>
       <el-table-column prop="customer_name" label="نام مشتری" />
-      <el-table-column prop="customer_phone" label="شماره تماس" >
-            <template #default="{ row }">
-                <div class="flex flex-col">
-                  <span> {{ toPersianDigits(row.customer_phone) }}</span>
-                </div>
-              </template>
+      <el-table-column prop="customer_phone" label="شماره تماس">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.customer_phone) }}</span>
+          </div>
+        </template>
       </el-table-column>
-      <el-table-column prop="number_of_people" label="تعداد نفرات" >
-            <template #default="{ row }">
-                <div class="flex flex-col">
-                  <span> {{ toPersianDigits(row.number_of_people) }}</span>
-                </div>
-              </template>
-      </el-table-column>      
-      <el-table-column prop="start_date" label="تاریخ شروع" >
-            <template #default="{ row }">
-                <div class="flex flex-col">
-                  <span> {{ toPersianDigits(row.start_date) }}</span>
-                </div>
-              </template>
-      </el-table-column>      
-      <el-table-column prop="start_clock" label="ساعت شروع" >
-            <template #default="{ row }">
-                <div class="flex flex-col">
-                  <span> {{ toPersianDigits(row.start_clock) }}</span>
-                </div>
-              </template>
-      </el-table-column>      
+      <el-table-column prop="number_of_people" label="تعداد نفرات">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.number_of_people) }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="start_date" label="تاریخ شروع">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.start_date) }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column prop="start_clock" label="ساعت شروع">
+        <template #default="{ row }">
+          <div class="flex flex-col">
+            <span> {{ toPersianDigits(row.start_clock) }}</span>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="بازی‌ها" width="200">
         <template #default="{ row }">
-          <el-popover
-            placement="top"
-            :width="300"
-            trigger="hover"
-          >
+          <el-popover placement="top" :width="300" trigger="hover">
             <template #reference>
               <el-tag type="info" class="cursor-pointer">
-                {{ row.cafe_games?.length ? `${row.cafe_games.length} بازی` : (row.cafe_game?.game_name ? '۱ بازی' : 'بدون بازی') }}
+                {{
+                  row.cafe_games?.length
+                    ? `${row.cafe_games.length} بازی`
+                    : row.cafe_game?.game_name
+                    ? "۱ بازی"
+                    : "بدون بازی"
+                }}
               </el-tag>
             </template>
             <div class="games-popover">
               <!-- اگر آرایه بازی‌ها وجود داشت -->
               <template v-if="row.cafe_games && row.cafe_games.length">
-                <el-card v-for="game in row.cafe_games" :key="game.id" class="mb-2">
+                <el-card
+                  v-for="game in row.cafe_games"
+                  :key="game.id"
+                  class="mb-2"
+                >
                   <div class="flex justify-between items-center">
                     <span>{{ game.game_name }}</span>
                   </div>
@@ -96,7 +104,7 @@
           </el-popover>
         </template>
       </el-table-column>
-      
+
       <el-table-column prop="status" label="وضعیت">
         <template #default="{ row }">
           <el-tag :type="row.status === 'تکمیل شده' ? 'success' : 'warning'">
@@ -198,7 +206,10 @@ const handleDelete = async (id: number) => {
 
 const handleEdit = (row: ReservationInfo) => {
   // مقداردهی فرم بر اساس ردیف انتخاب‌شده
-  addReservationForm.value = { ...row };
+  addReservationForm.value = {
+    ...row,
+    start_date: toGregorian(row.start_date)
+  };
 
   // فعال کردن حالت ویرایش و ذخیره آیدی
   isEditMode.value = true;
@@ -250,6 +261,4 @@ const toPersianDigits = (num: number | string) => {
 .games-popover :deep(.el-card__body) {
   padding: 8px 12px;
 }
-
-
 </style>
