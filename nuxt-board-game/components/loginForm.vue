@@ -14,69 +14,76 @@
     </div>
 
     <div class="w-full">
-      <el-form
-        :model="loginForm"
-        ref="loginFormRef"
-        label-width="80px"
-        label-position="top"
-        class="w-full"
-      >
-        <el-form-item
-          label="نام کاربری"
-          prop="username"
-          :rules="[
-            { required: true, message: 'نام کاربری را وارد کنید', trigger: 'blur' },
-          ]"
+      <form @submit.prevent="handleLogin">
+        <el-form
+          :model="loginForm"
+          ref="loginFormRef"
+          label-width="80px"
+          label-position="top"
+          class="w-full"
         >
-          <el-input
-            class="w-full h-10"
-            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
-            v-model="loginForm.username"
-            type="string"
-            dir="ltr"
-          />
-        </el-form-item>
-
-        <el-form-item
-          label="رمز عبور"
-          prop="password"
-          :rules="[
-            {
-              required: true,
-              message: 'رمز عبور را وارد کنید',
-              trigger: 'blur',
-            },
-          ]"
-        >
-          <el-input
-            class="w-full h-10"
-            :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
-            v-model="loginForm.password"
-            type="password"
-            show-password
-            dir="ltr"
-          />
-        </el-form-item>
-
-        <el-form-item class="-mt-2">
-          <div class="text-left">
-            رمز را
-            <span class="text-primary cursor-pointer">
-              <button @click="goToForgotPassword">فراموش</button>
-            </span>
-            کردم!
-          </div>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button
-            @click="handleLogin"
-            class="w-full !rounded-xl !h-10 !bg-primary !text-white hover:bg-primary-dark transition duration-300"
+          <el-form-item
+            label="نام کاربری"
+            prop="username"
+            :rules="[
+              { required: true, message: 'نام کاربری را وارد کنید', trigger: 'blur' },
+            ]"
           >
-            ورود
-          </el-button>
-        </el-form-item>
-      </el-form>
+            <el-input
+              class="w-full h-10"
+              :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
+              v-model="loginForm.username"
+              type="string"
+              dir="ltr"
+              @keydown.enter="focusPassword"
+              ref="usernameInput"
+            />
+          </el-form-item>
+
+          <el-form-item
+            label="رمز عبور"
+            prop="password"
+            :rules="[
+              {
+                required: true,
+                message: 'رمز عبور را وارد کنید',
+                trigger: 'blur',
+              },
+            ]"
+          >
+            <el-input
+              class="w-full h-10"
+              :style="{ '--el-input-border-radius': '0.7rem', 'text-align': 'left' }"
+              v-model="loginForm.password"
+              type="password"
+              show-password
+              dir="ltr"
+              @keydown.enter="handleLogin"
+              ref="passwordInput"
+            />
+          </el-form-item>
+
+          <el-form-item class="-mt-2">
+            <div class="text-left">
+              رمز را
+              <span class="text-primary cursor-pointer">
+                <button type="button" @click="goToForgotPassword">فراموش</button>
+              </span>
+              کردم!
+            </div>
+          </el-form-item>
+
+          <el-form-item>
+            <el-button
+              @click="handleLogin"
+              type="submit"
+              class="w-full !rounded-xl !h-10 !bg-primary !text-white hover:bg-primary-dark transition duration-300"
+            >
+              ورود
+            </el-button>
+          </el-form-item>
+        </el-form>
+      </form>
     </div>
   </div>
 </template>
@@ -99,6 +106,8 @@ const loginForm = ref({
   password: "",
 });
 const loginFormRef = ref(null);
+const usernameInput = ref(null);
+const passwordInput = ref(null);
 
 const { login } = useAuth();
 
@@ -112,6 +121,10 @@ const handleLogin = async () => {
       ElMessage.error("اطلاعات ورود اشتباه است");
     }
   });
+};
+
+const focusPassword = () => {
+  passwordInput.value?.focus();
 };
 </script>
 
