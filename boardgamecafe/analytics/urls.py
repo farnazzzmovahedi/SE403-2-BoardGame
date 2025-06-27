@@ -1,8 +1,10 @@
 # analytics/urls.py
 from django.urls import path
-from analytics.views import GameUsageCountView, InvoiceReportAPIView
+from rest_framework.routers import DefaultRouter
+from .views import GameUsageViewSet, InvoiceReportViewSet
 
-urlpatterns = [
-    path('analytics/', GameUsageCountView.as_view(), name='game-usage-list'),
-    path('analytics/invoice/', InvoiceReportAPIView.as_view()),
-]
+router = DefaultRouter()
+router.register(r'analytics', GameUsageViewSet, basename='game-usage')
+router.register(r'analytics/invoice', InvoiceReportViewSet, basename='invoice-reports')
+
+urlpatterns = router.urls
