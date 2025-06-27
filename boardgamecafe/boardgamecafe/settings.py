@@ -205,9 +205,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'boardino.system@gmail.com'
-EMAIL_HOST_PASSWORD = 'knoa yfth slfl zlfs'  # Replace with the App Password you just generated
-DEFAULT_FROM_EMAIL = 'boardino.system@gmail.com'
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
 
 # Frontend URL for password reset
 FRONTEND_URL = 'http://localhost:3000/login'  # Change this to your frontend URL in production
