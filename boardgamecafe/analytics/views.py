@@ -22,8 +22,10 @@ from billings.models import Invoice
 from .serializers import GameUsageCountSerializer
 
 
-class GameUsageCountView(APIView):
-    def get(self, request):
+class GameUsageViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def list(self, request):
         user = request.user
         cafe = getattr(user, 'cafe', None)
         if not cafe:
@@ -44,7 +46,7 @@ class GameUsageCountView(APIView):
                     'game_name': cafe_game.game.name,
                     'cafe_name': cafe.name,
                     'usage_count': usage_count,
-                    'image_url': cafe_game.game.image_url  # اضافه کردن image_url
+                    'image_url': cafe_game.game.image_url
                 })
             except CafeGame.DoesNotExist:
                 continue
@@ -65,7 +67,9 @@ def jalali_year_start_end_gregorian(year: int):
     return start, end
 
 
-class InvoiceReportAPIView(APIView):
+class InvoiceReportViewSet(viewsets.ViewSet):
+    permission_classes = [IsAuthenticated]
+
     @swagger_auto_schema(
         operation_description="محاسبه مجموع مبالغ فاکتورها بر اساس بازه‌ی زمانی و نوع گزارش.",
         request_body=openapi.Schema(
@@ -92,28 +96,11 @@ class InvoiceReportAPIView(APIView):
             },
         ),
         responses={
-            200: openapi.Response(
-                description="لیست گزارش‌ها و مجموع کل",
-                examples={
-                    "application/json": {
-                        "reports": [
-                            {
-                                "label": "1403/01/04 - 1403/01/10",
-                                "total_amount": 2500000.0,
-                                "total_amount_discounted": 2000000.0
-                            }
-                        ],
-                        "grand_total": {
-                            "total_amount": 10000000.0,
-                            "total_amount_discounted": 8000000.0
-                        }
-                    }
-                }
-            ),
+            200: openapi.Response(description="لیست گزارش‌ها و مجموع کل"),
             400: openapi.Response(description="خطای ورودی نامعتبر")
         }
     )
-    def post(self, request):
+    def create(self, request):
         start_date_str = request.data.get("start_date")
         end_date_str = request.data.get("end_date")
         period = request.data.get("period_type")
@@ -134,7 +121,6 @@ class InvoiceReportAPIView(APIView):
         except Exception:
             return Response({"error": "ورودی نامعتبر است."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # محاسبه مجموع کل برای بازه
         grand_total = Invoice.objects.filter(
             session__start_time__gte=start_date,
             session__start_time__lte=end_date
@@ -144,9 +130,8 @@ class InvoiceReportAPIView(APIView):
         )
 
         result = []
-
         if period == "weekly":
-            weekday = date2jalali(start_date).weekday()  # شنبه = 0
+            weekday = date2jalali(start_date).weekday()
             label_start = start_date - timedelta(days=weekday)
 
             while label_start <= end_date:
@@ -173,16 +158,13 @@ class InvoiceReportAPIView(APIView):
 
         elif period == "monthly":
             current = timezone.localtime(start_date)
-
             while current <= timezone.localtime(end_date):
                 j_start = date2jalali(current)
 
-                # اول ماه شمسی
                 start = current
                 while date2jalali(start).day != 1:
                     start -= timedelta(days=1)
 
-                # آخر ماه شمسی
                 end = current
                 if j_start.month == 12:
                     while date2jalali(end).year != j_start.year + 1:
@@ -238,13 +220,10 @@ class InvoiceReportAPIView(APIView):
                     "total_amount_discounted": float(invoices['total_discounted'] or 0),
                 })
 
-        # ساختار پاسخ با اضافه کردن مجموع کل
-        response_data = {
+        return Response({
             "reports": result,
             "grand_total": {
                 "total_amount": float(grand_total['total'] or 0),
                 "total_amount_discounted": float(grand_total['total_discounted'] or 0)
             }
-        }
-
-        return Response(response_data, status=status.HTTP_200_OK)
+        }, status=status.HTTP_200_OK)
