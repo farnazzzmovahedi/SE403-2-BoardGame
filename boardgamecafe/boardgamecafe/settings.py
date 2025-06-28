@@ -7,9 +7,9 @@ from dotenv import load_dotenv
 
 # Load .env only if not in production
 if os.getenv("DJANGO_ENV") != "production":
-    env_path = Path(__file__).resolve().parent.parent / '.env.txt'
+    env_path = Path(__file__).resolve().parent.parent / '.env'
     load_dotenv(dotenv_path=env_path)
-AVALAI_OPENAI_API_KEY = os.getenv("AVALAI_OPENAI_API_KEY")
+LIARA_API_KEY = os.getenv("LIARA_API_KEY")
 from decouple import config
 
 BUCKET_NAME = os.getenv("BUCKET_NAME")
@@ -66,7 +66,7 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": ["redis://localhost:6379/0"],
+            "hosts": [("localhost", 6379)],
         },
     },
 }
@@ -205,9 +205,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'farnazmovahedi97@gmail.com'
-EMAIL_HOST_PASSWORD = 'rogv xjkb kcmz cxzu'  # Replace with the App Password you just generated
-DEFAULT_FROM_EMAIL = 'farnazmovahedi97@gmail.com'
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
 
 # Frontend URL for password reset
 FRONTEND_URL = 'http://localhost:3000/login'  # Change this to your frontend URL in production
